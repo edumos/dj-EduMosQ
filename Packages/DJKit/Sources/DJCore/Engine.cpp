@@ -48,6 +48,12 @@ struct DJEngine {
             static_cast<float>(1.0 - std::exp(-1.0 / (kLimiterReleaseSeconds * rate)));
 
         for (Deck &deck : decks) deck.beginBlock();
+        for (int d = 0; d < DJ_DECK_COUNT; ++d) {
+            const int master = decks[d].syncRequest.exchange(-1, std::memory_order_relaxed);
+            if (master >= 0 && master < DJ_DECK_COUNT && master != d) {
+                decks[d].alignBeatsTo(decks[master]);
+            }
+        }
 
         float peakLeft = 0.0f;
         float peakRight = 0.0f;
@@ -228,6 +234,23 @@ void dj_deck_set_tempo(DJEngine *engine, int32_t deck, float ratio) {
     if (Deck *d = deckAt(engine, deck)) {
         d->tempo.store(std::clamp(ratio, 0.5f, 1.5f), std::memory_order_relaxed);
     }
+}
+
+void dj_deck_set_key_lock(DJEngine *engine, int32_t deck, bool enabled) {
+    if (Deck *d = deckAt(engine, deck)) d->keyLock.store(enabled, std::memory_order_relaxed);
+}
+
+void dj_deck_set_beatgrid(DJEngine *engine, int32_t deck, double bpm, double first_beat_seconds) {
+    Deck *d = deckAt(engine, deck);
+    if (d == nullptr) return;
+    d->firstBeatSeconds.store(first_beat_seconds, std::memory_order_relaxed);
+    d->beatPeriodSeconds.store(bpm > 0.0 ? 60.0 / bpm : 0.0, std::memory_order_relaxed);
+}
+
+void dj_deck_sync_phase(DJEngine *engine, int32_t deck, int32_t master_deck) {
+    Deck *d = deckAt(engine, deck);
+    if (d == nullptr || deckAt(engine, master_deck) == nullptr || deck == master_deck) return;
+    d->syncRequest.store(master_deck, std::memory_order_relaxed);
 }
 
 void dj_deck_set_trim(DJEngine *engine, int32_t deck, float linear_gain) {

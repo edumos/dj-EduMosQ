@@ -102,6 +102,51 @@ DJEngine *engineWithSine(double frequency, double amplitude = 0.5, double second
     return engine;
 }
 
+double fraction(double x) {
+    return x - std::floor(x);
+}
+
+// Distance between two phases in [0, 1), going the short way round.
+double phaseDistance(double a, double b) {
+    const double d = std::fabs(fraction(a) - fraction(b));
+    return std::min(d, 1.0 - d);
+}
+
+// Kick drum on every beat, quieter hi-hat on the off-beats.
+std::function<float(double)> drumLoop(double bpm, double firstBeat) {
+    const double period = 60.0 / bpm;
+    return [=](double t) {
+        if (t < firstBeat) return 0.0f;
+        const double sinceKick = fraction((t - firstBeat) / period) * period;
+        double sample = 0.8 * std::exp(-sinceKick * 25.0) * std::sin(2.0 * kPi * 60.0 * sinceKick);
+        const double sinceHat = sinceKick - period / 2.0;
+        if (sinceHat >= 0.0) {
+            sample += 0.15 * std::exp(-sinceHat * 150.0) * std::sin(2.0 * kPi * 7919.0 * t) *
+                      std::sin(2.0 * kPi * 10007.0 * t);
+        }
+        return static_cast<float>(sample);
+    };
+}
+
+// Four triads, two seconds each, looping. Notes are MIDI numbers.
+std::function<float(double)> chordLoop(const std::vector<std::vector<int>> &chords) {
+    return [=](double t) {
+        const auto &chord = chords[static_cast<size_t>(t / 2.0) % chords.size()];
+        double sample = 0.0;
+        for (const int note : chord) {
+            const double hz = 440.0 * std::pow(2.0, (note - 69) / 12.0);
+            for (int harmonic = 1; harmonic <= 3; ++harmonic) {
+                sample += 0.08 / harmonic * std::sin(2.0 * kPi * hz * harmonic * t);
+            }
+        }
+        return static_cast<float>(sample);
+    };
+}
+
+std::vector<int> triad(int root, bool minor) {
+    return {root, root + (minor ? 3 : 4), root + 7};
+}
+
 void test(const char *name, const std::function<void()> &body) {
     currentTest = name;
     body();
@@ -344,6 +389,202 @@ int main() {
         dj_deck_set_playing(e, 0, true);
         CHECK(render(e, 0.2).peak(0.1) == 0.0);
         CHECK(dj_deck_get_duration(e, 0) == 0.0);
+        dj_engine_destroy(e);
+    });
+
+    test("tempo and first beat detection", [] {
+        struct Case { double bpm; double firstBeat; };
+        for (const Case c : {Case{128.0, 0.21}, Case{100.0, 0.05}, Case{123.45, 0.30},
+                             Case{140.0, 0.0}, Case{174.0, 0.10}, Case{87.0, 0.40}}) {
+            DJTrack *track = makeTrack(40.0, 44100.0, drumLoop(c.bpm, c.firstBeat));
+            DJAnalysis *analysis = dj_analyze(track);
+            double bpm = dj_analysis_bpm(analysis);
+            // Half or double time is an acceptable reading at the edges of the range.
+            if (std::fabs(bpm * 2.0 - c.bpm) < 0.2) bpm *= 2.0;
+            if (std::fabs(bpm / 2.0 - c.bpm) < 0.2) bpm /= 2.0;
+            CHECK_NEAR(bpm, c.bpm, 0.06);
+            // Compare on the finer of the two grids, so a double-time reading still counts.
+            const double period = 60.0 / std::max(c.bpm, dj_analysis_bpm(analysis));
+            const double error =
+                phaseDistance(dj_analysis_first_beat(analysis) / period, c.firstBeat / period) * period;
+            CHECK(error < 0.008);
+            CHECK(dj_analysis_first_beat(analysis) >= 0.0);
+            CHECK(dj_analysis_first_beat(analysis) < 60.0 / dj_analysis_bpm(analysis));
+            dj_analysis_destroy(analysis);
+            dj_track_destroy(track);
+        }
+    });
+
+    test("tempo detection at a 48 kHz file rate", [] {
+        DJTrack *track = makeTrack(40.0, 48000.0, drumLoop(126.0, 0.25));
+        DJAnalysis *analysis = dj_analyze(track);
+        CHECK_NEAR(dj_analysis_bpm(analysis), 126.0, 0.06);
+        const double period = 60.0 / 126.0;
+        CHECK(phaseDistance(dj_analysis_first_beat(analysis) / period, 0.25 / period) * period < 0.008);
+        dj_analysis_destroy(analysis);
+        dj_track_destroy(track);
+    });
+
+    test("key detection", [] {
+        struct Case { int tonic; bool minor; };
+        for (const Case c : {Case{60, false}, Case{57, true}, Case{54, true}, Case{63, false},
+                             Case{67, false}, Case{62, true}}) {
+            // I-IV-V-I, or i-iv-v-i in minor.
+            DJTrack *track = makeTrack(32.0, 44100.0,
+                                       chordLoop({triad(c.tonic, c.minor), triad(c.tonic + 5, c.minor),
+                                                  triad(c.tonic + 7, c.minor), triad(c.tonic, c.minor)}));
+            DJAnalysis *analysis = dj_analyze(track);
+            CHECK(dj_analysis_key(analysis) == (c.minor ? 12 : 0) + c.tonic % 12);
+            dj_analysis_destroy(analysis);
+            dj_track_destroy(track);
+        }
+    });
+
+    test("analysis of silence and of very short tracks", [] {
+        DJTrack *silence = makeTrack(20.0, 44100.0, [](double) { return 0.0f; });
+        DJAnalysis *analysis = dj_analyze(silence);
+        CHECK(dj_analysis_bpm(analysis) == 0.0);
+        CHECK(dj_analysis_key(analysis) == -1);
+        CHECK(dj_analysis_waveform_columns(analysis) == 3000);
+        dj_analysis_destroy(analysis);
+        dj_track_destroy(silence);
+
+        DJTrack *blip = makeTrack(0.01, 44100.0, sine(1000, 0.5));
+        analysis = dj_analyze(blip);
+        CHECK(dj_analysis_bpm(analysis) == 0.0);
+        CHECK(dj_analysis_waveform_columns(analysis) == 2);
+        dj_analysis_destroy(analysis);
+        dj_track_destroy(blip);
+    });
+
+    test("waveform separates frequency bands", [] {
+        DJTrack *track = makeTrack(2.0, 44100.0, [](double t) {
+            return static_cast<float>(std::sin(2.0 * kPi * (t < 1.0 ? 60.0 : 8000.0) * t));
+        });
+        DJAnalysis *analysis = dj_analyze(track);
+        CHECK(dj_analysis_waveform_rate(analysis) == 150.0);
+        CHECK(dj_analysis_waveform_columns(analysis) == 300);
+        const uint8_t *data = dj_analysis_waveform_data(analysis);
+        const uint8_t *bass = data + 75 * 3;
+        const uint8_t *treble = data + 225 * 3;
+        CHECK(bass[0] > 220 && bass[1] < 90 && bass[2] < 10);
+        CHECK(treble[0] < 10 && treble[1] < 90 && treble[2] > 220);
+        dj_analysis_destroy(analysis);
+        dj_track_destroy(track);
+    });
+
+    test("key lock changes tempo without changing pitch", [] {
+        for (const float tempo : {1.25f, 1.08f, 0.92f, 0.8f}) {
+            DJEngine *e = engineWithSine(1000);
+            dj_deck_set_key_lock(e, 0, true);
+            dj_deck_set_tempo(e, 0, tempo);
+            const Output out = render(e, 2.0);
+            CHECK_NEAR(out.frequency(1.0), 1000.0, 6.0);
+            CHECK_NEAR(dj_deck_get_position(e, 0), 2.0 * tempo, 0.03);
+            // No dips or bumps where segments are joined.
+            const size_t window = 480;
+            for (size_t start = 24000; start + window <= out.left.size(); start += window) {
+                double sum = 0.0;
+                for (size_t i = start; i < start + window; ++i) sum += out.left[i] * out.left[i];
+                const double level = std::sqrt(2.0 * sum / window);
+                if (level < 0.45 || level > 0.55) {
+                    CHECK_NEAR(level, 0.5, 0.05);
+                    break;
+                }
+            }
+            dj_engine_destroy(e);
+        }
+    });
+
+    test("key lock at original speed is transparent", [] {
+        DJEngine *plain = engineWithSine(1000);
+        DJEngine *locked = engineWithSine(1000);
+        dj_deck_set_key_lock(locked, 0, true);
+        const Output x = render(plain, 1.0);
+        const Output y = render(locked, 1.0);
+        double difference = 0.0;
+        for (size_t i = 0; i < x.left.size(); ++i) {
+            difference = std::max<double>(difference, std::fabs(x.left[i] - y.left[i]));
+        }
+        CHECK(difference < 1e-5);
+        dj_engine_destroy(plain);
+        dj_engine_destroy(locked);
+    });
+
+    test("key lock keeps drums on the beat and survives toggling, seeking and the end", [] {
+        DJEngine *e = dj_engine_create(kRate);
+        dj_engine_set_crossfader(e, -1.0f);
+        dj_deck_load(e, 0, makeTrack(6.0, 44100.0, drumLoop(120.0, 0.0)));
+        dj_deck_set_key_lock(e, 0, true);
+        dj_deck_set_tempo(e, 0, 1.25f);
+        dj_deck_set_playing(e, 0, true);
+        const Output out = render(e, 2.0);
+        // At 1.25x, 120 BPM kicks land every 0.4 s. Each should be the loudest thing around it.
+        for (int beat = 1; beat < 5; ++beat) {
+            const auto centre = static_cast<size_t>(beat * 0.4 * kRate);
+            size_t loudest = 0;
+            double peak = 0.0;
+            for (size_t i = centre - 4800; i < centre + 4800; ++i) {
+                if (std::fabs(out.left[i]) > peak) {
+                    peak = std::fabs(out.left[i]);
+                    loudest = i;
+                }
+            }
+            CHECK(peak > 0.4);
+            CHECK(std::fabs(static_cast<double>(loudest) - static_cast<double>(centre)) < 0.02 * kRate);
+        }
+        dj_deck_set_key_lock(e, 0, false);
+        render(e, 0.2);
+        dj_deck_set_key_lock(e, 0, true);
+        dj_deck_seek(e, 0, 5.5);
+        render(e, 0.1);
+        CHECK_NEAR(dj_deck_get_position(e, 0), 5.625, 0.01);
+        render(e, 1.0);
+        CHECK(!dj_deck_is_playing(e, 0));
+        CHECK_NEAR(dj_deck_get_position(e, 0), 6.0, 1e-6);
+        dj_engine_destroy(e);
+    });
+
+    test("phase sync lines up the beats of both decks", [] {
+        struct Case { double bpm; float tempo; double masterPeriod; double deckPeriod; };
+        // Same tempo; then a deck at half the master's tempo (aligns to every second master beat).
+        for (const Case c : {Case{120.0, 1.0f, 0.5, 0.5}, Case{60.0, 1.0f, 1.0, 1.0},
+                             Case{100.0, 1.2f, 0.5, 0.6}}) {
+            DJEngine *e = dj_engine_create(kRate);
+            dj_deck_load(e, 0, makeTrack(8.0, 44100.0, sine(300, 0.2)));
+            dj_deck_load(e, 1, makeTrack(8.0, 48000.0, sine(500, 0.2)));
+            dj_deck_set_beatgrid(e, 0, 120.0, 0.10);
+            dj_deck_set_beatgrid(e, 1, c.bpm, 0.33);
+            dj_deck_set_tempo(e, 1, c.tempo);
+            dj_deck_set_playing(e, 0, true);
+            render(e, 0.37);
+            dj_deck_set_playing(e, 1, true);
+            render(e, 0.9);
+            const double before = dj_deck_get_position(e, 1);
+
+            dj_deck_sync_phase(e, 1, 0);
+            render(e, 0.25);
+            const double master = (dj_deck_get_position(e, 0) - 0.10) / c.masterPeriod;
+            const double deck = (dj_deck_get_position(e, 1) - 0.33) / c.deckPeriod;
+            CHECK(phaseDistance(master, deck) < 1e-4);
+            // It moved by at most half a beat, and stays aligned.
+            CHECK(std::fabs(dj_deck_get_position(e, 1) - (before + 0.25 * c.tempo)) <= 0.5 * c.deckPeriod + 1e-3);
+            render(e, 2.0);
+            CHECK(phaseDistance((dj_deck_get_position(e, 0) - 0.10) / c.masterPeriod,
+                                (dj_deck_get_position(e, 1) - 0.33) / c.deckPeriod) < 1e-4);
+            dj_engine_destroy(e);
+        }
+
+        // Without a beat grid on both decks, nothing moves.
+        DJEngine *e = engineWithSine(300);
+        dj_deck_load(e, 1, makeTrack(4.0, 44100.0, sine(500, 0.2)));
+        dj_deck_set_beatgrid(e, 1, 120.0, 0.0);
+        render(e, 0.5);
+        dj_deck_sync_phase(e, 0, 1);
+        dj_deck_sync_phase(e, 0, 0);
+        dj_deck_sync_phase(e, 0, 7);
+        render(e, 0.5);
+        CHECK_NEAR(dj_deck_get_position(e, 0), 1.0, 0.01);
         dj_engine_destroy(e);
     });
 

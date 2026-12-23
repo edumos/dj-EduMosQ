@@ -1,10 +1,13 @@
+import Analysis
 import AudioEngine
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// One deck: track info, playhead, transport and tempo.
+/// One deck: track info, waveforms, transport and tempo.
 struct DeckView: View {
     let deck: Deck
+    /// The opposite deck, which SYNC follows.
+    let other: Deck
     let tint: Color
 
     @State private var isImporting = false
@@ -13,9 +16,12 @@ struct DeckView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             header
-            ScrubBar(deck: deck, tint: tint)
-                .frame(height: 44)
+            ScrollingWaveform(deck: deck)
+                .frame(height: 110)
+            WaveformOverview(deck: deck, tint: tint)
+                .frame(height: 40)
             times
+            analysisRow
             HStack(alignment: .bottom, spacing: 16) {
                 transport
                 Spacer(minLength: 0)
@@ -79,6 +85,39 @@ struct DeckView: View {
             Text("-" + Self.clock(max(deck.duration - deck.position, 0)))
         }
         .font(.system(.callout, design: .monospaced))
+    }
+
+    private var analysisRow: some View {
+        HStack(spacing: 10) {
+            readout("BPM", deck.bpm.map { String(format: "%.1f", $0) } ?? "--")
+            readout("KEY", deck.analysis?.key?.camelot ?? "--")
+                .accessibilityValue(deck.analysis?.key?.name ?? "desconocida")
+
+            Spacer(minLength: 0)
+
+            Button("SYNC") { deck.sync(to: other) }
+                .buttonStyle(.bordered)
+                .tint(tint)
+                .disabled(!deck.canSync(to: other))
+                .accessibilityLabel("Sincronizar deck \(deck.name) con deck \(other.name)")
+
+            Toggle(isOn: Binding(get: { deck.keyLockEnabled }, set: { deck.setKeyLock($0) })) {
+                Label("KEY LOCK", systemImage: deck.keyLockEnabled ? "lock.fill" : "lock.open")
+            }
+            .toggleStyle(.button)
+            .tint(tint)
+            .accessibilityLabel("Bloqueo de tono, deck \(deck.name)")
+        }
+        .font(.system(size: 13, weight: .semibold))
+    }
+
+    private func readout(_ label: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(label).font(.system(size: 10, weight: .semibold)).foregroundStyle(.secondary)
+            Text(value).font(.system(.title3, design: .monospaced).weight(.semibold))
+        }
+        .frame(minWidth: 62, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 
     private var transport: some View {
@@ -149,54 +188,5 @@ struct DeckView: View {
     private static func clock(_ seconds: TimeInterval) -> String {
         let tenths = Int((seconds * 10).rounded(.down))
         return String(format: "%02d:%02d.%d", tenths / 600, (tenths / 10) % 60, tenths % 10)
-    }
-}
-
-/// Playhead bar. Touch or drag anywhere to seek. Replaced by the waveform in Phase 2.
-private struct ScrubBar: View {
-    let deck: Deck
-    let tint: Color
-
-    private var progress: CGFloat {
-        deck.duration > 0 ? CGFloat(min(deck.position / deck.duration, 1)) : 0
-    }
-
-    var body: some View {
-        GeometryReader { proxy in
-            ZStack(alignment: .leading) {
-                RoundedRectangle(cornerRadius: 6).fill(Color(white: 0.16))
-                RoundedRectangle(cornerRadius: 6)
-                    .fill(tint.opacity(0.45))
-                    .frame(width: proxy.size.width * progress)
-                if deck.hasTrack {
-                    Rectangle()
-                        .fill(Color.orange)
-                        .frame(width: 2)
-                        .offset(x: proxy.size.width * CGFloat(deck.cuePoint / deck.duration) - 1)
-                    Rectangle()
-                        .fill(Color.white)
-                        .frame(width: 2)
-                        .offset(x: proxy.size.width * progress - 1)
-                }
-            }
-            .contentShape(Rectangle())
-            .gesture(
-                DragGesture(minimumDistance: 0).onChanged { gesture in
-                    guard deck.hasTrack, proxy.size.width > 0 else { return }
-                    let fraction = min(max(gesture.location.x / proxy.size.width, 0), 1)
-                    deck.seek(to: Double(fraction) * deck.duration)
-                }
-            )
-        }
-        .accessibilityElement()
-        .accessibilityLabel("Posición, deck \(deck.name)")
-        .accessibilityValue("\(Int((progress * 100).rounded())) por ciento")
-        .accessibilityAdjustableAction { direction in
-            switch direction {
-            case .increment: deck.seek(to: deck.position + 5)
-            case .decrement: deck.seek(to: deck.position - 5)
-            @unknown default: break
-            }
-        }
     }
 }

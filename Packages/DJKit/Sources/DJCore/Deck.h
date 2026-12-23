@@ -43,6 +43,10 @@ public:
     std::atomic<bool> playing{false};
     std::atomic<double> pendingSeekSeconds{-1.0}; // negative = no request
     std::atomic<float> tempo{1.0f};
+    std::atomic<bool> keyLock{false};
+    std::atomic<double> beatPeriodSeconds{0.0}; // 0 = no beat grid
+    std::atomic<double> firstBeatSeconds{0.0};
+    std::atomic<int> syncRequest{-1}; // index of the deck to align to, or -1
     std::atomic<float> trim{1.0f};
     std::atomic<float> fader{1.0f};
     std::atomic<float> filterAmount{0.0f};
@@ -55,6 +59,8 @@ public:
     // ---- Audio thread ----
     // Once per render call: adopts a newly loaded track and applies seeks.
     void beginBlock();
+    // Shifts the playhead by less than a beat to match the master's beat phase.
+    void alignBeatsTo(const Deck &master);
     // Adds up to kChunkFrames of this deck's output into the bus.
     void renderChunk(float *busLeft, float *busRight, int frameCount, double outputRate,
                      float crossfaderGain);
@@ -63,6 +69,13 @@ private:
     static constexpr int kSeekFadeFrames = 256;
 
     void updateFilters(double outputRate);
+    bool hasTrack() const { return current != nullptr && current->frames > 0; }
+    void jump(double seconds);
+    void startTail();
+    void resetStretch();
+    void readOrSilence(double at, float &left, float &right) const;
+    void renderStretched(float &left, float &right, int segmentFrames, int overlapFrames);
+    double findBestMatch(double nominal, double reference, double overlapSourceFrames) const;
 
     // Track hand-off. `pending` is written by the control side and taken by
     // the audio thread; `retired` is written by the audio thread and freed by
@@ -72,14 +85,29 @@ private:
     DJTrack *current = nullptr;
     const SincTable *sinc = &sincTable();
 
-    double position = 0.0; // in track frames
-    double rate = 0.0;     // track frames per output frame; 0 = snap to target
+    // Playhead in track frames. With key lock on this is the nominal position;
+    // the audio heard comes from the stretch heads, which stay within a few
+    // milliseconds of it.
+    double position = 0.0;
+    double rate = 0.0;        // playhead advance per output frame; 0 = snap to target
+    double naturalRate = 0.0; // advance per output frame at original speed
     float playGain = 0.0f; // declick ramp for play/pause
 
     // Short fade-out of the audio at the old position after a seek.
     double tailPosition = 0.0;
+    double tailRate = 0.0;
     float tailGain = 0.0f;
     int tailRemaining = 0;
+
+    // Key lock (time-stretch): plays short segments at original speed and
+    // crossfades between them, choosing each new segment where the waveform
+    // best continues the previous one.
+    bool stretching = false;
+    double headA = 0.0;         // read head of the current segment
+    double headB = 0.0;         // read head of the incoming segment while crossfading
+    int segmentCountdown = 0;   // output frames until the next segment is chosen
+    int crossfadeRemaining = 0; // output frames left in the current crossfade
+    int crossfadeLength = 1;
 
     float trimCurrent = 1.0f;
     float outputGainCurrent = 0.0f;

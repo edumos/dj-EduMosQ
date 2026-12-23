@@ -1,4 +1,5 @@
 import AVFoundation
+import Analysis
 import DJCore
 
 public enum TrackLoadError: LocalizedError {
@@ -22,30 +23,57 @@ struct LoadedTrack: @unchecked Sendable {
     let title: String
     let artist: String?
     let duration: TimeInterval
+    let analysis: AnalysisResult
+    let waveform: WaveformData?
 
     func discard() {
         dj_track_destroy(handle)
     }
 }
 
-/// Decodes audio files (MP3, AAC, WAV, AIFF, FLAC, ALAC) into memory.
+/// Decodes audio files (MP3, AAC, WAV, AIFF, FLAC, ALAC) into memory and analyses them.
 enum TrackLoader {
     static let maximumDuration: TimeInterval = 60 * 60
 
-    /// Slow: decodes the whole file. Call it off the main actor.
+    /// Slow: decodes and analyses the whole file. Call it off the main actor.
     static func load(url: URL) async throws -> LoadedTrack {
         // Files picked through the document browser need this to be readable.
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
 
         let (handle, duration) = try decode(url: url)
+        let (analysis, waveform) = analyse(handle)
         let (title, artist) = await metadata(url: url)
         return LoadedTrack(
             handle: handle,
             title: title ?? url.deletingPathExtension().lastPathComponent,
             artist: artist,
-            duration: duration
+            duration: duration,
+            analysis: analysis,
+            waveform: waveform
         )
+    }
+
+    private static func analyse(_ track: OpaquePointer) -> (AnalysisResult, WaveformData?) {
+        guard let result = dj_analyze(track) else {
+            return (AnalysisResult(bpm: nil, firstBeatOffset: 0, key: nil), nil)
+        }
+        defer { dj_analysis_destroy(result) }
+
+        let bpm = dj_analysis_bpm(result)
+        let analysis = AnalysisResult(
+            bpm: bpm > 0 ? bpm : nil,
+            firstBeatOffset: dj_analysis_first_beat(result),
+            key: MusicalKey(analyserIndex: Int(dj_analysis_key(result)))
+        )
+
+        let columns = Int(dj_analysis_waveform_columns(result))
+        guard columns > 0, let data = dj_analysis_waveform_data(result) else { return (analysis, nil) }
+        let waveform = WaveformData(
+            columnsPerSecond: dj_analysis_waveform_rate(result),
+            interleaved: UnsafeBufferPointer(start: data, count: columns * 3)
+        )
+        return (analysis, waveform)
     }
 
     private static func decode(url: URL) throws -> (OpaquePointer, TimeInterval) {

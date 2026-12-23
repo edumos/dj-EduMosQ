@@ -20,6 +20,7 @@ extern "C" {
 
 typedef struct DJEngine DJEngine;
 typedef struct DJTrack DJTrack;
+typedef struct DJAnalysis DJAnalysis;
 
 // ---------------------------------------------------------------- Engine
 
@@ -62,6 +63,27 @@ void dj_track_truncate(DJTrack *track, int64_t frame_count);
 // Only for tracks that were never passed to dj_deck_load().
 void dj_track_destroy(DJTrack *track);
 
+// -------------------------------------------------------------- Analysis
+
+// Analyses a track: tempo, beat grid, key and a waveform summary. Slow (around
+// a second per few minutes of audio); call from a background thread, before
+// the track is handed to a deck. Returns NULL only if memory is unavailable.
+DJAnalysis *dj_analyze(DJTrack *track);
+void dj_analysis_destroy(DJAnalysis *analysis);
+
+// Beats per minute, assuming a constant tempo. 0 if none was found.
+double dj_analysis_bpm(const DJAnalysis *analysis);
+// Time of the first beat, in seconds. Beats follow every 60 / bpm seconds.
+double dj_analysis_first_beat(const DJAnalysis *analysis);
+// 0-11 = C major … B major, 12-23 = C minor … B minor, -1 = unknown.
+int32_t dj_analysis_key(const DJAnalysis *analysis);
+
+// Waveform summary: for each column, three bytes with the peak level (0-255,
+// linear) of the low, mid and high bands.
+double dj_analysis_waveform_rate(const DJAnalysis *analysis); // columns per second
+int64_t dj_analysis_waveform_columns(const DJAnalysis *analysis);
+const uint8_t *dj_analysis_waveform_data(const DJAnalysis *analysis);
+
 // ---------------------------------------------------------------- Decks
 // `deck` is 0 or 1. Out-of-range indices are ignored.
 
@@ -78,8 +100,22 @@ void dj_deck_seek(DJEngine *engine, int32_t deck, double seconds);
 double dj_deck_get_position(DJEngine *engine, int32_t deck);
 double dj_deck_get_duration(DJEngine *engine, int32_t deck);
 
-// Playback speed ratio, clamped to [0.5, 1.5]. Changes pitch along with tempo.
+// Playback speed ratio, clamped to [0.5, 1.5]. Changes pitch along with
+// tempo unless key lock is on.
 void dj_deck_set_tempo(DJEngine *engine, int32_t deck, float ratio);
+
+// Key lock: tempo changes keep the original pitch (time-stretching).
+void dj_deck_set_key_lock(DJEngine *engine, int32_t deck, bool enabled);
+
+// Beat grid of the loaded track, used by dj_deck_sync_phase(). Cleared when a
+// track is loaded; bpm <= 0 clears it.
+void dj_deck_set_beatgrid(DJEngine *engine, int32_t deck, double bpm, double first_beat_seconds);
+
+// Moves `deck` by less than a beat so its beats line up with those of
+// `master_deck`. Both need a beat grid. Applied on the audio thread, so the
+// alignment is exact. Tempo is not changed: match it first with
+// dj_deck_set_tempo().
+void dj_deck_sync_phase(DJEngine *engine, int32_t deck, int32_t master_deck);
 
 // Input gain (trim), linear, clamped to [0, 4].
 void dj_deck_set_trim(DJEngine *engine, int32_t deck, float linear_gain);

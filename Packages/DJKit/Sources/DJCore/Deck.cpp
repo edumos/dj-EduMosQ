@@ -16,12 +16,22 @@ constexpr double kFilterQ = 0.9;
 constexpr double kPlayRampSeconds = 0.003;
 constexpr float kSilentGain = 1.0e-4f;
 
+// Key lock timing.
+constexpr double kSegmentSeconds = 0.060;
+constexpr double kOverlapSeconds = 0.010;
+constexpr double kSearchSeconds = 0.012;
+constexpr int kMaxCorrelationFrames = 1024;
+
 // Moves `current` towards `target`; returns true if it changed.
 inline bool approach(float &current, float target, float snapDistance) {
     if (current == target) return false;
     current += (target - current) * 0.3f;
     if (std::fabs(target - current) < snapDistance) current = target;
     return true;
+}
+
+inline double fraction(double x) {
+    return x - std::floor(x);
 }
 
 } // namespace
@@ -36,6 +46,8 @@ void Deck::load(DJTrack *track) {
     collectGarbage();
     playing.store(false, std::memory_order_relaxed);
     pendingSeekSeconds.store(-1.0, std::memory_order_relaxed);
+    syncRequest.store(-1, std::memory_order_relaxed);
+    beatPeriodSeconds.store(0.0, std::memory_order_relaxed);
     durationSeconds.store(static_cast<double>(track->frames) / track->sampleRate,
                           std::memory_order_relaxed);
     positionSeconds.store(0.0, std::memory_order_relaxed);
@@ -58,22 +70,61 @@ void Deck::beginBlock() {
             rate = 0.0;
             playGain = 0.0f;
             tailRemaining = 0;
+            resetStretch();
             for (Biquad &band : eq) band.reset();
             filter.reset();
         }
     }
 
     const double seek = pendingSeekSeconds.exchange(-1.0, std::memory_order_relaxed);
-    if (seek >= 0.0 && current != nullptr && current->frames > 0) {
-        if (playGain > kSilentGain) {
-            tailPosition = position;
-            tailGain = playGain;
-            tailRemaining = kSeekFadeFrames;
-        }
-        position = std::min(seek * current->sampleRate, static_cast<double>(current->frames));
-        playGain = 0.0f;
-        positionSeconds.store(position / current->sampleRate, std::memory_order_relaxed);
+    if (seek >= 0.0) jump(seek);
+}
+
+void Deck::startTail() {
+    if (playGain <= kSilentGain) return;
+    tailPosition = stretching ? headA : position;
+    tailRate = stretching ? naturalRate : rate;
+    tailGain = playGain;
+    tailRemaining = kSeekFadeFrames;
+}
+
+void Deck::jump(double seconds) {
+    if (!hasTrack()) return;
+    startTail();
+    position = std::clamp(seconds * current->sampleRate, 0.0, static_cast<double>(current->frames));
+    playGain = 0.0f;
+    resetStretch();
+    positionSeconds.store(position / current->sampleRate, std::memory_order_relaxed);
+}
+
+void Deck::alignBeatsTo(const Deck &master) {
+    if (!hasTrack() || !master.hasTrack()) return;
+    double period = beatPeriodSeconds.load(std::memory_order_relaxed);
+    double masterPeriod = master.beatPeriodSeconds.load(std::memory_order_relaxed);
+    if (period <= 0.0 || masterPeriod <= 0.0) return;
+
+    // If one deck runs at half or double the other's tempo, align every
+    // second beat of the faster one.
+    const double heard = period / tempo.load(std::memory_order_relaxed);
+    const double masterHeard = masterPeriod / master.tempo.load(std::memory_order_relaxed);
+    if (heard / masterHeard > 1.5) {
+        masterPeriod *= 2.0;
+    } else if (heard / masterHeard < 1.0 / 1.5) {
+        period *= 2.0;
     }
+
+    const double seconds = position / current->sampleRate;
+    const double masterSeconds = master.position / master.current->sampleRate;
+    const double phase =
+        fraction((seconds - firstBeatSeconds.load(std::memory_order_relaxed)) / period);
+    const double masterPhase = fraction(
+        (masterSeconds - master.firstBeatSeconds.load(std::memory_order_relaxed)) / masterPeriod);
+
+    double shift = masterPhase - phase;
+    shift -= std::round(shift); // shortest way round: at most half a beat
+    double target = seconds + shift * period;
+    if (target < 0.0) target += period;
+    jump(target);
 }
 
 void Deck::updateFilters(double outputRate) {
@@ -105,12 +156,127 @@ void Deck::updateFilters(double outputRate) {
     filterActive = active;
 }
 
+// ------------------------------------------------------------- Key lock
+
+void Deck::resetStretch() {
+    headA = position;
+    headB = position;
+    crossfadeRemaining = 0;
+    segmentCountdown = 0; // choose a segment on the next frame
+}
+
+void Deck::readOrSilence(double at, float &left, float &right) const {
+    if (at < 0.0 || at >= static_cast<double>(current->frames)) {
+        left = right = 0.0f;
+        return;
+    }
+    sinc->read(current->channel(0), current->channel(1), at, left, right);
+}
+
+// Finds where, near `nominal`, the track best matches what follows
+// `reference`, so a crossfade from one to the other stays in phase.
+double Deck::findBestMatch(double nominal, double reference, double overlapSourceFrames) const {
+    const int64_t frames = current->frames;
+    const double fallback = std::clamp(nominal, 0.0, static_cast<double>(frames - 1));
+
+    const auto referenceIndex = static_cast<int64_t>(reference);
+    const auto length = static_cast<int>(std::min<int64_t>(
+        {static_cast<int64_t>(overlapSourceFrames), kMaxCorrelationFrames, frames - referenceIndex}));
+    if (length < 64) return fallback;
+
+    const auto search = static_cast<int64_t>(kSearchSeconds * current->sampleRate);
+    const auto centre = static_cast<int64_t>(fallback);
+    const int64_t low = std::max<int64_t>(centre - search, 0);
+    const int64_t high = std::min<int64_t>(centre + search, frames - length);
+    if (centre < low || centre > high) return fallback;
+
+    const float *left = current->channel(0);
+    const float *right = current->channel(1);
+
+    // Every second sample is enough to judge the match and halves the cost.
+    float referenceSamples[kMaxCorrelationFrames / 2];
+    const int count = length / 2;
+    for (int i = 0; i < count; ++i) {
+        referenceSamples[i] = left[referenceIndex + 2 * i] + right[referenceIndex + 2 * i];
+    }
+    const auto score = [&](int64_t candidate) {
+        float correlation = 0.0f, energy = 1.0e-9f;
+        const float *l = left + candidate;
+        const float *r = right + candidate;
+        for (int i = 0; i < count; ++i) {
+            const float sample = l[2 * i] + r[2 * i];
+            correlation += referenceSamples[i] * sample;
+            energy += sample * sample;
+        }
+        return correlation / std::sqrt(energy);
+    };
+
+    // Coarse pass outwards from the centre, so ties go to the smallest shift.
+    int64_t best = centre;
+    float bestScore = score(centre);
+    for (int64_t distance = 2; distance <= search; distance += 2) {
+        for (const int64_t candidate : {centre + distance, centre - distance}) {
+            if (candidate < low || candidate > high) continue;
+            const float value = score(candidate);
+            if (value > bestScore) {
+                bestScore = value;
+                best = candidate;
+            }
+        }
+    }
+    for (const int64_t candidate : {best - 1, best + 1}) {
+        if (candidate < low || candidate > high) continue;
+        const float value = score(candidate);
+        if (value > bestScore) {
+            bestScore = value;
+            best = candidate;
+        }
+    }
+
+    // Keep the reference's sub-sample offset so the alignment found holds.
+    return static_cast<double>(best) + (reference - static_cast<double>(referenceIndex));
+}
+
+void Deck::renderStretched(float &left, float &right, int segmentFrames, int overlapFrames) {
+    readOrSilence(headA, left, right);
+    headA += naturalRate;
+
+    if (crossfadeRemaining > 0) {
+        float incomingLeft, incomingRight;
+        readOrSilence(headB, incomingLeft, incomingRight);
+        headB += naturalRate;
+        const float outgoing = static_cast<float>(crossfadeRemaining) / static_cast<float>(crossfadeLength);
+        left = left * outgoing + incomingLeft * (1.0f - outgoing);
+        right = right * outgoing + incomingRight * (1.0f - outgoing);
+        if (--crossfadeRemaining == 0) {
+            headA = headB;
+            segmentCountdown = segmentFrames - overlapFrames;
+        }
+        return;
+    }
+
+    if (--segmentCountdown > 0) return;
+
+    // Time for the next segment. The head has drifted from the playhead by
+    // playing at original speed; aim half a segment's drift past the playhead
+    // so the audio stays centred on it.
+    const double nominal = position + 0.5 * segmentFrames * (rate - naturalRate);
+    if (std::fabs(nominal - headA) < 1.0) {
+        segmentCountdown = segmentFrames - overlapFrames; // at original speed: nothing to do
+        return;
+    }
+    headB = findBestMatch(nominal, headA, overlapFrames * naturalRate);
+    crossfadeLength = crossfadeRemaining = std::max(overlapFrames, 1);
+}
+
+// --------------------------------------------------------------- Render
+
 void Deck::renderChunk(float *busLeft, float *busRight, int frameCount, double outputRate,
                        float crossfaderGain) {
     const float outputGainTarget = fader.load(std::memory_order_relaxed) * crossfaderGain;
     const float trimTarget = trim.load(std::memory_order_relaxed);
 
-    if (current == nullptr || current->frames == 0) {
+    if (!hasTrack()) {
         trimCurrent = trimTarget;
         outputGainCurrent = outputGainTarget;
         return;
@@ -119,12 +285,20 @@ void Deck::renderChunk(float *busLeft, float *busRight, int frameCount, double o
     updateFilters(outputRate);
 
     const double frames = static_cast<double>(current->frames);
-    const float *sourceLeft = current->channel(0);
-    const float *sourceRight = current->channel(1);
-
-    const double targetRate =
-        current->sampleRate / outputRate * tempo.load(std::memory_order_relaxed);
+    naturalRate = current->sampleRate / outputRate;
+    const double targetRate = naturalRate * tempo.load(std::memory_order_relaxed);
     rate = rate == 0.0 ? targetRate : rate + (targetRate - rate) * 0.25;
+
+    const bool wantStretch = keyLock.load(std::memory_order_relaxed);
+    if (wantStretch != stretching) {
+        // Switching mode changes the pitch at once; fade across the switch.
+        startTail();
+        playGain = 0.0f;
+        stretching = wantStretch;
+        resetStretch();
+    }
+    const int segmentFrames = static_cast<int>(kSegmentSeconds * outputRate);
+    const int overlapFrames = static_cast<int>(kOverlapSeconds * outputRate);
 
     const float playCoefficient =
         static_cast<float>(1.0 - std::exp(-1.0 / (kPlayRampSeconds * outputRate)));
@@ -145,7 +319,11 @@ void Deck::renderChunk(float *busLeft, float *busRight, int frameCount, double o
                 wantPlay = false;
                 playing.store(false, std::memory_order_relaxed);
             } else {
-                sinc->read(sourceLeft, sourceRight, position, l, r);
+                if (stretching) {
+                    renderStretched(l, r, segmentFrames, overlapFrames);
+                } else {
+                    sinc->read(current->channel(0), current->channel(1), position, l, r);
+                }
                 l *= playGain;
                 r *= playGain;
                 position += rate;
@@ -155,14 +333,12 @@ void Deck::renderChunk(float *busLeft, float *busRight, int frameCount, double o
         }
 
         if (tailRemaining > 0) {
-            if (tailPosition < frames) {
-                const float g = tailGain * static_cast<float>(tailRemaining) / kSeekFadeFrames;
-                float tailLeft, tailRight;
-                sinc->read(sourceLeft, sourceRight, tailPosition, tailLeft, tailRight);
-                l += tailLeft * g;
-                r += tailRight * g;
-                tailPosition += rate;
-            }
+            float tailLeft, tailRight;
+            readOrSilence(tailPosition, tailLeft, tailRight);
+            const float g = tailGain * static_cast<float>(tailRemaining) / kSeekFadeFrames;
+            l += tailLeft * g;
+            r += tailRight * g;
+            tailPosition += tailRate;
             --tailRemaining;
         }
 
@@ -194,5 +370,6 @@ void Deck::renderChunk(float *busLeft, float *busRight, int frameCount, double o
 
     storeMax(peak[0], peakLeft);
     storeMax(peak[1], peakRight);
-    positionSeconds.store(position / current->sampleRate, std::memory_order_relaxed);
+    positionSeconds.store(std::min(position, frames) / current->sampleRate,
+                          std::memory_order_relaxed);
 }

@@ -1,3 +1,4 @@
+import Analysis
 import DJCore
 import Foundation
 import Observation
@@ -32,6 +33,15 @@ public final class Deck {
     public private(set) var loadError: String?
     public var hasTrack: Bool { duration > 0 }
 
+    // Analysis
+    public private(set) var analysis: AnalysisResult?
+    /// Full-resolution waveform, for the scrolling view.
+    public private(set) var waveform: WaveformData?
+    /// Coarse waveform of the whole track, for the overview.
+    public private(set) var overview: WaveformData?
+    /// Tempo as currently heard: the track's BPM scaled by the tempo fader.
+    public var bpm: Double? { analysis?.bpm.map { $0 * Double(tempoRatio) } }
+
     // Transport
     public private(set) var isPlaying = false
     public private(set) var position: TimeInterval = 0
@@ -42,6 +52,8 @@ public final class Deck {
     public private(set) var tempoRange: TempoRange = .narrow
     public var tempoRatio: Float { 1 + tempoSlider * tempoRange.rawValue }
     public var tempoPercent: Float { (tempoRatio - 1) * 100 }
+    /// When on, tempo changes keep the track's original pitch.
+    public private(set) var keyLockEnabled = false
 
     // Mixer channel
     public private(set) var trimKnob: Float = 0 // -1…1 → ±12 dB
@@ -83,6 +95,12 @@ public final class Deck {
                 return
             }
             dj_deck_load(core.pointer, deckIndex, loaded.handle)
+            if let bpm = loaded.analysis.bpm {
+                dj_deck_set_beatgrid(core.pointer, deckIndex, bpm, loaded.analysis.firstBeatOffset)
+            }
+            analysis = loaded.analysis
+            waveform = loaded.waveform
+            overview = loaded.waveform?.reduced(toAtMost: 1_000)
             title = loaded.title
             artist = loaded.artist
             duration = loaded.duration
@@ -100,6 +118,9 @@ public final class Deck {
     public func unload() {
         loadGeneration += 1
         dj_deck_load(core.pointer, deckIndex, nil)
+        analysis = nil
+        waveform = nil
+        overview = nil
         title = nil
         artist = nil
         duration = 0
@@ -165,6 +186,36 @@ public final class Deck {
         setTempoSlider(offset / range.rawValue)
     }
 
+    public func setKeyLock(_ enabled: Bool) {
+        keyLockEnabled = enabled
+        dj_deck_set_key_lock(core.pointer, deckIndex, enabled)
+    }
+
+    // MARK: - Sync
+
+    public func canSync(to master: Deck) -> Bool {
+        master !== self && analysis?.bpm != nil && master.analysis?.bpm != nil
+    }
+
+    /// Matches this deck's tempo to `master` and lines up their beats. A
+    /// one-off adjustment: later tempo changes on either deck are not followed.
+    public func sync(to master: Deck) {
+        guard canSync(to: master), let ownBPM = analysis?.bpm, let masterBPM = master.bpm else { return }
+
+        // Tracks an octave apart in tempo are matched at half or double time.
+        var ratio = masterBPM / ownBPM
+        while ratio > 1.42 { ratio /= 2 }
+        while ratio < 0.71 { ratio *= 2 }
+        let offset = Float(ratio - 1)
+
+        // Keep the current fader range if it reaches; otherwise the smallest that does.
+        guard let needed = TempoRange.allCases.first(where: { abs(offset) <= $0.rawValue }) else { return }
+        tempoRange = abs(offset) <= tempoRange.rawValue ? tempoRange : needed
+        setTempoSlider(offset / tempoRange.rawValue)
+
+        dj_deck_sync_phase(core.pointer, deckIndex, Int32(master.index))
+    }
+
     // MARK: - Mixer channel
 
     public func setTrimKnob(_ value: Float) {
@@ -202,6 +253,12 @@ public final class Deck {
     }
 
     // MARK: - Display refresh
+
+    /// The playhead right now, straight from the audio engine. For views that
+    /// redraw every frame; `position` only updates about 30 times a second.
+    public func livePosition() -> TimeInterval {
+        dj_deck_get_position(core.pointer, deckIndex)
+    }
 
     /// Pulls playhead and meters from the core. Called by `MixerEngine` at display rate.
     func refresh() {

@@ -14,16 +14,16 @@ struct MixScreen: View {
             Group {
                 if sideBySide {
                     HStack(alignment: .top, spacing: 12) {
-                        DeckView(deck: mixer.decks[0], tint: DeckTint.a)
+                        DeckView(deck: mixer.decks[0], other: mixer.decks[1], tint: DeckTint.a)
                         MixerView().fixedSize(horizontal: true, vertical: false)
-                        DeckView(deck: mixer.decks[1], tint: DeckTint.b)
+                        DeckView(deck: mixer.decks[1], other: mixer.decks[0], tint: DeckTint.b)
                     }
                     .padding(12)
                 } else {
                     ScrollView {
                         VStack(spacing: 12) {
-                            DeckView(deck: mixer.decks[0], tint: DeckTint.a)
-                            DeckView(deck: mixer.decks[1], tint: DeckTint.b)
+                            DeckView(deck: mixer.decks[0], other: mixer.decks[1], tint: DeckTint.a)
+                            DeckView(deck: mixer.decks[1], other: mixer.decks[0], tint: DeckTint.b)
                             MixerView().frame(height: 560)
                         }
                         .padding(12)

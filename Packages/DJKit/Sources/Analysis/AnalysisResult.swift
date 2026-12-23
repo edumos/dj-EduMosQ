@@ -1,16 +1,22 @@
 import Foundation
 
-/// Result of analysing one track. Produced by the analyser arriving in Phase 2.
+/// What the analyser found in one track.
 public struct AnalysisResult: Codable, Equatable, Sendable {
-    public var bpm: Double
-    /// Position of the first downbeat, in seconds from the start of the file.
+    /// Tempo, assuming it is constant. `nil` if none was found.
+    public var bpm: Double?
+    /// Time of the first beat, in seconds. Beats follow every `60 / bpm` seconds.
     public var firstBeatOffset: TimeInterval
-    /// Musical key in Camelot notation, e.g. "8A".
-    public var camelotKey: String?
+    public var key: MusicalKey?
 
-    public init(bpm: Double, firstBeatOffset: TimeInterval, camelotKey: String? = nil) {
+    public init(bpm: Double?, firstBeatOffset: TimeInterval, key: MusicalKey?) {
         self.bpm = bpm
         self.firstBeatOffset = firstBeatOffset
-        self.camelotKey = camelotKey
+        self.key = key
+    }
+
+    /// Seconds between beats, if a tempo was found.
+    public var beatInterval: TimeInterval? {
+        guard let bpm, bpm > 0 else { return nil }
+        return 60 / bpm
     }
 }
