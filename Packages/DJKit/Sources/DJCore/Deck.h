@@ -1,0 +1,95 @@
+#ifndef DJCORE_DECK_H
+#define DJCORE_DECK_H
+
+#include "Biquad.h"
+#include "DJCore.h"
+#include "Resampler.h"
+
+#include <atomic>
+#include <cstdint>
+#include <memory>
+
+// Internal processing block size. Parameters are smoothed once per chunk.
+constexpr int kChunkFrames = 64;
+
+// Decoded audio held fully in memory. Each channel is padded with silence so
+// the interpolator can read past both ends of the audio.
+struct DJTrack {
+    static constexpr int kPadBefore = SincTable::kHalf;
+    static constexpr int kPadAfter = SincTable::kHalf;
+
+    int64_t frames = 0;
+    double sampleRate = 44100.0;
+    std::unique_ptr<float[]> storage[2];
+
+    float *channel(int index) { return storage[index].get() + kPadBefore; }
+};
+
+inline void storeMax(std::atomic<float> &target, float value) {
+    float current = target.load(std::memory_order_relaxed);
+    while (value > current &&
+           !target.compare_exchange_weak(current, value, std::memory_order_relaxed)) {
+    }
+}
+
+class Deck {
+public:
+    ~Deck();
+
+    // ---- Control side (any non-realtime thread) ----
+    void load(DJTrack *track); // takes ownership; must not be null
+    void collectGarbage();
+
+    std::atomic<bool> playing{false};
+    std::atomic<double> pendingSeekSeconds{-1.0}; // negative = no request
+    std::atomic<float> tempo{1.0f};
+    std::atomic<float> trim{1.0f};
+    std::atomic<float> fader{1.0f};
+    std::atomic<float> filterAmount{0.0f};
+    std::atomic<float> eqDecibels[3] = {{0.0f}, {0.0f}, {0.0f}};
+
+    std::atomic<double> positionSeconds{0.0};
+    std::atomic<double> durationSeconds{0.0};
+    std::atomic<float> peak[2] = {{0.0f}, {0.0f}};
+
+    // ---- Audio thread ----
+    // Once per render call: adopts a newly loaded track and applies seeks.
+    void beginBlock();
+    // Adds up to kChunkFrames of this deck's output into the bus.
+    void renderChunk(float *busLeft, float *busRight, int frameCount, double outputRate,
+                     float crossfaderGain);
+
+private:
+    static constexpr int kSeekFadeFrames = 256;
+
+    void updateFilters(double outputRate);
+
+    // Track hand-off. `pending` is written by the control side and taken by
+    // the audio thread; `retired` is written by the audio thread and freed by
+    // the control side. The audio thread never allocates or frees.
+    std::atomic<DJTrack *> pending{nullptr};
+    std::atomic<DJTrack *> retired{nullptr};
+    DJTrack *current = nullptr;
+    const SincTable *sinc = &sincTable();
+
+    double position = 0.0; // in track frames
+    double rate = 0.0;     // track frames per output frame; 0 = snap to target
+    float playGain = 0.0f; // declick ramp for play/pause
+
+    // Short fade-out of the audio at the old position after a seek.
+    double tailPosition = 0.0;
+    float tailGain = 0.0f;
+    int tailRemaining = 0;
+
+    float trimCurrent = 1.0f;
+    float outputGainCurrent = 0.0f;
+
+    Biquad eq[3];
+    Biquad filter;
+    float eqCurrent[3] = {0.0f, 0.0f, 0.0f};
+    float filterCurrent = 0.0f;
+    bool filterActive = false;
+    double designedRate = 0.0; // output rate the coefficients were computed for
+};
+
+#endif

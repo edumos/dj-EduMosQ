@@ -1,0 +1,104 @@
+import DJCore
+import XCTest
+
+final class DJCoreTests: XCTestCase {
+    private let sampleRate = 48_000.0
+    private var engine: OpaquePointer!
+
+    override func setUp() {
+        engine = dj_engine_create(sampleRate)
+    }
+
+    override func tearDown() {
+        dj_engine_destroy(engine)
+    }
+
+    /// Renders `seconds` of audio in 256-frame blocks and returns the peak of the last block.
+    @discardableResult
+    private func render(seconds: Double) -> Float {
+        let frames = 256
+        var left = [Float](repeating: 1, count: frames)
+        var right = [Float](repeating: 1, count: frames)
+        let blocks = max(1, Int(seconds * sampleRate) / frames)
+        for _ in 0..<blocks {
+            dj_engine_render(engine, &left, &right, Int32(frames))
+        }
+        XCTAssertEqual(left, right)
+        return left.map(abs).max() ?? 0
+    }
+
+    func testSilentByDefault() {
+        XCTAssertEqual(render(seconds: 0.1), 0)
+        XCTAssertEqual(dj_engine_get_peak(engine, 0), 0)
+    }
+
+    func testToneReachesExpectedLevel() {
+        dj_engine_set_test_tone(engine, true, 1_000)
+        XCTAssertEqual(render(seconds: 0.5), 0.25, accuracy: 0.005)
+    }
+
+    func testToneFadesOutWithoutHardStop() {
+        dj_engine_set_test_tone(engine, true, 1_000)
+        render(seconds: 0.5)
+        dj_engine_set_test_tone(engine, false, 1_000)
+        XCTAssertLessThan(render(seconds: 0.5), 0.0001)
+    }
+
+    func testMasterGainScalesOutput() {
+        dj_engine_set_test_tone(engine, true, 1_000)
+        dj_engine_set_master_gain(engine, 0.5)
+        XCTAssertEqual(render(seconds: 0.5), 0.125, accuracy: 0.005)
+    }
+
+    func testMasterGainIsClamped() {
+        dj_engine_set_master_gain(engine, 10)
+        XCTAssertEqual(dj_engine_get_master_gain(engine), 2)
+        dj_engine_set_master_gain(engine, -1)
+        XCTAssertEqual(dj_engine_get_master_gain(engine), 0)
+    }
+
+    // The core's behaviour is covered in depth by CoreTests/core_tests.cpp.
+    // These two check that the deck API works when called from Swift.
+
+    private func loadSine(deck: Int32, seconds: Double) {
+        let rate = 44_100.0
+        let frames = Int(seconds * rate)
+        let track = dj_track_create(Int64(frames), rate)!
+        let left = dj_track_channel(track, 0)!
+        let right = dj_track_channel(track, 1)!
+        for i in 0..<frames {
+            let sample = Float(0.5 * sin(2 * Double.pi * 1_000 * Double(i) / rate))
+            left[i] = sample
+            right[i] = sample
+        }
+        dj_deck_load(engine, deck, track)
+    }
+
+    func testDeckPlaysLoadedTrack() {
+        loadSine(deck: 0, seconds: 2)
+        dj_engine_set_crossfader(engine, -1)
+        XCTAssertEqual(dj_deck_get_duration(engine, 0), 2, accuracy: 0.001)
+        XCTAssertEqual(render(seconds: 0.2), 0)
+
+        dj_deck_set_playing(engine, 0, true)
+        XCTAssertEqual(render(seconds: 0.5), 0.5, accuracy: 0.01)
+        XCTAssertEqual(dj_deck_get_position(engine, 0), 0.5, accuracy: 0.01)
+    }
+
+    func testDeckStopsAtEndOfTrack() {
+        loadSine(deck: 1, seconds: 0.25)
+        dj_deck_set_playing(engine, 1, true)
+        render(seconds: 0.5)
+        XCTAssertFalse(dj_deck_is_playing(engine, 1))
+        XCTAssertEqual(dj_deck_get_position(engine, 1), 0.25, accuracy: 0.001)
+    }
+
+    func testPeakResetsAfterRead() {
+        dj_engine_set_test_tone(engine, true, 1_000)
+        render(seconds: 0.5)
+        XCTAssertEqual(dj_engine_get_peak(engine, 0), 0.25, accuracy: 0.005)
+        XCTAssertEqual(dj_engine_get_peak(engine, 0), 0)
+        XCTAssertEqual(dj_engine_get_peak(engine, 1), 0.25, accuracy: 0.005)
+        XCTAssertEqual(dj_engine_get_peak(engine, 7), 0)
+    }
+}

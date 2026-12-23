@@ -1,0 +1,42 @@
+# Cabina
+
+App de DJ para iOS y iPadOS. "Cabina" es un nombre provisional.
+
+## Requisitos
+
+- Mac con Xcode 16 o posterior
+- [XcodeGen](https://github.com/yonaskolb/XcodeGen): `brew install xcodegen`
+
+## Puesta en marcha
+
+```sh
+xcodegen generate      # crea Cabina.xcodeproj a partir de project.yml
+open Cabina.xcodeproj
+```
+
+Antes de instalar en un dispositivo, cambia `bundleIdPrefix` en `project.yml` y
+elige tu equipo de firma en Xcode.
+
+## Pruebas
+
+```sh
+Scripts/test-core.sh                        # núcleo C++; también funciona en Linux
+swift test --package-path Packages/DJKit    # requiere macOS
+```
+
+## Estructura
+
+| Ruta | Contenido |
+|---|---|
+| `App/` | App SwiftUI |
+| `Packages/DJKit/Sources/DJCore` | Núcleo de audio en tiempo real (C++ con API en C) |
+| `CoreTests/` | Pruebas del núcleo en C++, independientes de la plataforma |
+| `Packages/DJKit/Sources/AudioEngine` | Sesión de audio y grafo de AVAudioEngine |
+| `Packages/DJKit/Sources/Analysis` | BPM, beatgrid y tonalidad (Fase 2) |
+| `Packages/DJKit/Sources/MusicLibrary` | Pistas y playlists (Fase 4) |
+
+## Regla del hilo de audio
+
+`dj_engine_render` se ejecuta en el hilo de audio en tiempo real. Ahí dentro no
+se bloquea, no se reserva memoria y no se llama a Swift ni a Objective-C. Los
+parámetros cruzan entre hilos solo mediante `std::atomic`.

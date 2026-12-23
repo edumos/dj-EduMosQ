@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test audio core
+        run: Scripts/test-core.sh
+
+      - name: Test DJKit
+        run: swift test --package-path Packages/DJKit
+
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build app for the iOS Simulator
+        run: |
+          xcodebuild build \
+            -project Cabina.xcodeproj \
+            -scheme Cabina \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO

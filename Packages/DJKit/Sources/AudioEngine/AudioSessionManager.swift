@@ -1,0 +1,66 @@
+#if os(iOS)
+import AVFoundation
+
+/// Configures the shared audio session for low-latency playback that keeps
+/// running in the background, and reports interruptions and route changes.
+public final class AudioSessionManager {
+    public enum Event: Sendable {
+        case interruptionBegan
+        case interruptionEnded(shouldResume: Bool)
+        case routeChanged
+    }
+
+    /// Called on the main queue.
+    public var onEvent: ((Event) -> Void)?
+
+    private var observers: [NSObjectProtocol] = []
+    private var session: AVAudioSession { .sharedInstance() }
+
+    public init() {}
+
+    deinit {
+        observers.forEach(NotificationCenter.default.removeObserver)
+    }
+
+    public var sampleRate: Double { session.sampleRate }
+    public var ioBufferDuration: TimeInterval { session.ioBufferDuration }
+    public var outputLatency: TimeInterval { session.outputLatency }
+
+    /// Safe to call repeatedly, e.g. to reactivate after an interruption.
+    public func activate(preferredBufferDuration: TimeInterval = 0.005) throws {
+        try session.setCategory(.playback, mode: .default, options: [])
+        // A preference only: the system picks the closest duration the route supports.
+        try session.setPreferredIOBufferDuration(preferredBufferDuration)
+        try session.setActive(true)
+        observeIfNeeded()
+    }
+
+    private func observeIfNeeded() {
+        guard observers.isEmpty else { return }
+        let center = NotificationCenter.default
+
+        observers.append(center.addObserver(
+            forName: AVAudioSession.interruptionNotification, object: session, queue: .main
+        ) { [weak self] note in
+            guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+                  let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
+            switch type {
+            case .began:
+                self?.onEvent?(.interruptionBegan)
+            case .ended:
+                let rawOptions = note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0
+                let options = AVAudioSession.InterruptionOptions(rawValue: rawOptions)
+                self?.onEvent?(.interruptionEnded(shouldResume: options.contains(.shouldResume)))
+            @unknown default:
+                break
+            }
+        })
+
+        observers.append(center.addObserver(
+            forName: AVAudioSession.routeChangeNotification, object: session, queue: .main
+        ) { [weak self] _ in
+            self?.onEvent?(.routeChanged)
+        })
+    }
+}
+#endif

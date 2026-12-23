@@ -1,0 +1,108 @@
+import AVFoundation
+import DJCore
+
+public enum TrackLoadError: LocalizedError {
+    case empty
+    case tooLong
+    case outOfMemory
+
+    public var errorDescription: String? {
+        switch self {
+        case .empty: "El archivo no contiene audio."
+        case .tooLong: "La pista supera la duración máxima de 60 minutos."
+        case .outOfMemory: "No hay memoria suficiente para cargar la pista."
+        }
+    }
+}
+
+/// A fully decoded track, ready to hand to a deck.
+struct LoadedTrack: @unchecked Sendable {
+    /// Owned by this value until it is passed to `dj_deck_load`.
+    let handle: OpaquePointer
+    let title: String
+    let artist: String?
+    let duration: TimeInterval
+
+    func discard() {
+        dj_track_destroy(handle)
+    }
+}
+
+/// Decodes audio files (MP3, AAC, WAV, AIFF, FLAC, ALAC) into memory.
+enum TrackLoader {
+    static let maximumDuration: TimeInterval = 60 * 60
+
+    /// Slow: decodes the whole file. Call it off the main actor.
+    static func load(url: URL) async throws -> LoadedTrack {
+        // Files picked through the document browser need this to be readable.
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+
+        let (handle, duration) = try decode(url: url)
+        let (title, artist) = await metadata(url: url)
+        return LoadedTrack(
+            handle: handle,
+            title: title ?? url.deletingPathExtension().lastPathComponent,
+            artist: artist,
+            duration: duration
+        )
+    }
+
+    private static func decode(url: URL) throws -> (OpaquePointer, TimeInterval) {
+        let file = try AVAudioFile(forReading: url)
+        let format = file.processingFormat // deinterleaved Float32 at the file's rate
+        let totalFrames = file.length
+        guard totalFrames > 0, format.channelCount > 0 else { throw TrackLoadError.empty }
+        guard Double(totalFrames) / format.sampleRate <= maximumDuration else {
+            throw TrackLoadError.tooLong
+        }
+        guard let track = dj_track_create(totalFrames, format.sampleRate),
+              let left = dj_track_channel(track, 0),
+              let right = dj_track_channel(track, 1),
+              let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 32_768)
+        else { throw TrackLoadError.outOfMemory }
+
+        var written: Int64 = 0
+        do {
+            while written < totalFrames {
+                try file.read(into: buffer)
+                guard buffer.frameLength > 0, let channels = buffer.floatChannelData else { break }
+                let count = Int(min(Int64(buffer.frameLength), totalFrames - written))
+                let sourceLeft = channels[0]
+                let sourceRight = format.channelCount > 1 ? channels[1] : channels[0]
+                let byteCount = count * MemoryLayout<Float>.stride
+                memcpy(left + Int(written), sourceLeft, byteCount)
+                memcpy(right + Int(written), sourceRight, byteCount)
+                written += Int64(count)
+            }
+        } catch {
+            // A damaged tail still leaves a playable track; a failure at the start does not.
+            if written == 0 {
+                dj_track_destroy(track)
+                throw error
+            }
+        }
+
+        guard written > 0 else {
+            dj_track_destroy(track)
+            throw TrackLoadError.empty
+        }
+        dj_track_truncate(track, written)
+        return (track, Double(written) / format.sampleRate)
+    }
+
+    private static func metadata(url: URL) async -> (title: String?, artist: String?) {
+        let asset = AVURLAsset(url: url)
+        guard let items = try? await asset.load(.commonMetadata) else { return (nil, nil) }
+
+        func string(_ identifier: AVMetadataIdentifier) async -> String? {
+            let matches = AVMetadataItem.metadataItems(from: items, filteredByIdentifier: identifier)
+            guard let item = matches.first, let value = try? await item.load(.stringValue) else {
+                return nil
+            }
+            return value.isEmpty ? nil : value
+        }
+
+        return (await string(.commonIdentifierTitle), await string(.commonIdentifierArtist))
+    }
+}
