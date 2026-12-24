@@ -30,6 +30,9 @@ targets:
         CFBundleDisplayName: Cabina
         UILaunchScreen: {}
         UIBackgroundModes: [audio]
+        # Show the app's Documents folder in Files, so music can be copied in.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft

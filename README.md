@@ -33,7 +33,7 @@ swift test --package-path Packages/DJKit    # requiere macOS
 | `CoreTests/` | Pruebas del núcleo en C++, independientes de la plataforma |
 | `Packages/DJKit/Sources/AudioEngine` | Sesión de audio y grafo de AVAudioEngine |
 | `Packages/DJKit/Sources/Analysis` | Tipos del análisis: tempo, tonalidad (Camelot) y waveform |
-| `Packages/DJKit/Sources/MusicLibrary` | Pistas y playlists (Fase 4) |
+| `Packages/DJKit/Sources/MusicLibrary` | Biblioteca: pistas, playlists, búsqueda, sugerencias y su guardado en disco |
 
 ## Regla del hilo de audio
 

@@ -1,7 +1,6 @@
 import Analysis
 import AudioEngine
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// One deck: track info, waveforms, transport and tempo.
 struct DeckView: View {
@@ -10,7 +9,7 @@ struct DeckView: View {
     let other: Deck
     let tint: Color
 
-    @State private var isImporting = false
+    @State private var showsLibrary = false
     @State private var isCueHeld = false
 
     var body: some View {
@@ -31,10 +30,8 @@ struct DeckView: View {
         }
         .padding(16)
         .background(Color(white: 0.09), in: RoundedRectangle(cornerRadius: 14))
-        .fileImporter(isPresented: $isImporting, allowedContentTypes: [.audio]) { result in
-            if case .success(let url) = result {
-                Task { await deck.load(url: url) }
-            }
+        .sheet(isPresented: $showsLibrary) {
+            LibraryView(target: deck)
         }
     }
 
@@ -53,7 +50,7 @@ struct DeckView: View {
                 if let error = deck.loadError {
                     Text(error).font(.subheadline).foregroundStyle(.red).lineLimit(2)
                 } else {
-                    Text(deck.artist ?? (deck.hasTrack ? "Artista desconocido" : "Carga un archivo de audio"))
+                    Text(deck.artist ?? (deck.hasTrack ? "Artista desconocido" : "Elige una pista de la biblioteca"))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -66,9 +63,9 @@ struct DeckView: View {
                 ProgressView()
             } else {
                 Button {
-                    isImporting = true
+                    showsLibrary = true
                 } label: {
-                    Label("Cargar", systemImage: "folder")
+                    Label("Cargar", systemImage: "music.note.list")
                 }
                 .buttonStyle(.bordered)
                 .tint(tint)

@@ -16,10 +16,11 @@ let package = Package(
         .target(name: "AudioEngine", dependencies: ["DJCore", "Analysis"]),
         // Value types for what the analyser finds: tempo, key, waveform.
         .target(name: "Analysis"),
-        // Tracks, playlists, cue points (Phase 4).
-        .target(name: "MusicLibrary"),
+        // Tracks, playlists, search, suggestions and their storage on disk.
+        .target(name: "MusicLibrary", dependencies: ["Analysis"]),
         .testTarget(name: "DJCoreTests", dependencies: ["DJCore"]),
         .testTarget(name: "AnalysisTests", dependencies: ["Analysis"]),
+        .testTarget(name: "MusicLibraryTests", dependencies: ["MusicLibrary", "Analysis"]),
     ],
     cxxLanguageStandard: .cxx17
 )

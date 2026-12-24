@@ -1,0 +1,201 @@
+import Analysis
+import AudioEngine
+import Foundation
+import MusicLibrary
+import Observation
+
+/// The library as the app uses it: keeps the catalogue saved, analyses new
+/// tracks in the background, loads tracks on decks and remembers their cues.
+@MainActor
+@Observable
+final class LibraryModel {
+    private(set) var library = Library()
+    private(set) var lastError: String?
+    /// The track being analysed in the background right now.
+    private(set) var analysingTrackID: UUID?
+    /// Which library track each deck holds, by deck index.
+    private(set) var deckTrackIDs: [Int: UUID] = [:]
+
+    @ObservationIgnored private let store: LibraryStore
+    @ObservationIgnored private var analysisTask: Task<Void, Never>?
+    /// Tracks whose analysis failed in this session; not retried until relaunch.
+    @ObservationIgnored private var failedAnalysis: Set<UUID> = []
+
+    init(store: LibraryStore = .standard()) {
+        self.store = store
+        library = store.load()
+        rescan()
+    }
+
+    var pendingAnalysisCount: Int {
+        library.tracks.filter { !$0.isAnalysed && !failedAnalysis.contains($0.id) }.count
+    }
+
+    // MARK: - Changes
+
+    private func mutate(_ change: (inout Library) -> Void) {
+        change(&library)
+        do {
+            try store.save(library)
+        } catch {
+            lastError = "No se pudo guardar la biblioteca: \(error.localizedDescription)"
+        }
+    }
+
+    /// Copies audio files into the app and adds them to the library.
+    func importFiles(_ urls: [URL]) {
+        var failures = 0
+        var added: [Track] = []
+        for url in urls {
+            do {
+                let name = try store.importFile(from: url)
+                added.append(Self.newTrack(fileName: name))
+            } catch {
+                failures += 1
+            }
+        }
+        lastError = failures > 0 ? "No se pudieron importar \(failures) archivo(s)." : nil
+        guard !added.isEmpty else { return }
+        mutate { library in added.forEach { library.add($0) } }
+        startAnalysis()
+    }
+
+    /// Picks up audio files put in the app's folder from outside (Files, Finder).
+    func rescan() {
+        let names = store.unlistedFiles(in: library)
+        if !names.isEmpty {
+            mutate { library in names.forEach { library.add(Self.newTrack(fileName: $0)) } }
+        }
+        startAnalysis()
+    }
+
+    private static func newTrack(fileName: String) -> Track {
+        let title = URL(fileURLWithPath: fileName).deletingPathExtension().lastPathComponent
+        return Track(fileName: fileName, title: title)
+    }
+
+    /// Removes the track from the library and deletes its audio file.
+    func delete(_ track: Track) {
+        store.deleteFiles(for: track)
+        mutate { $0.removeTrack(track.id) }
+    }
+
+    func createPlaylist(name: String) {
+        mutate { $0.createPlaylist(name: name) }
+    }
+
+    func deletePlaylist(_ id: UUID) {
+        mutate { $0.deletePlaylist(id) }
+    }
+
+    func add(_ track: Track, toPlaylist id: UUID) {
+        mutate { $0.addTrack(track.id, toPlaylist: id) }
+    }
+
+    func remove(_ track: Track, fromPlaylist id: UUID) {
+        mutate { $0.removeTrack(track.id, fromPlaylist: id) }
+    }
+
+    func moveTracks(inPlaylist id: UUID, fromOffsets offsets: IndexSet, toOffset destination: Int) {
+        mutate { $0.moveTracks(inPlaylist: id, fromOffsets: offsets, toOffset: destination) }
+    }
+
+    // MARK: - Decks
+
+    /// Saves cue points with their track whenever they change on a deck.
+    func attach(to mixer: MixerEngine) {
+        for deck in mixer.decks {
+            deck.onCuesChanged = { [weak self, weak deck] in
+                guard let self, let deck else { return }
+                self.saveCues(of: deck)
+            }
+        }
+    }
+
+    private func saveCues(of deck: Deck) {
+        guard let id = deckTrackIDs[deck.index] else { return }
+        let cuePoint = deck.cuePoint
+        let hotCues = deck.hotCues
+        mutate { library in
+            library.update(id) {
+                $0.cuePoint = cuePoint
+                $0.hotCues = hotCues
+            }
+        }
+    }
+
+    /// Loads a library track on a deck, reusing its saved analysis and cues.
+    func load(_ track: Track, into deck: Deck) async {
+        guard store.fileExists(for: track) else {
+            lastError = "No se encuentra el archivo de «\(track.title)»."
+            return
+        }
+        var known: TrackFacts?
+        if let analysis = track.analysis, let waveform = store.loadWaveform(for: track.id) {
+            known = TrackFacts(
+                title: track.title, artist: track.artist, duration: track.duration,
+                analysis: analysis, waveform: waveform
+            )
+        }
+
+        guard let facts = await deck.load(url: store.url(for: track), known: known) else { return }
+        deckTrackIDs[deck.index] = track.id
+        // The track may have gained cues, or been deleted, while it was loading.
+        guard let current = library.track(track.id) else { return }
+        deck.restoreCues(cuePoint: current.cuePoint ?? 0, hotCues: current.hotCues)
+
+        if known == nil { remember(facts, for: track.id) }
+        mutate { library in
+            library.update(track.id) {
+                $0.playCount += 1
+                $0.lastPlayed = Date()
+            }
+        }
+    }
+
+    private func remember(_ facts: TrackFacts, for id: UUID) {
+        if let waveform = facts.waveform {
+            try? store.saveWaveform(waveform, for: id)
+        }
+        mutate { library in
+            library.update(id) {
+                $0.title = facts.title
+                $0.artist = facts.artist
+                $0.duration = facts.duration
+                $0.analysis = facts.analysis
+            }
+        }
+    }
+
+    // MARK: - Background analysis
+
+    /// Analyses tracks one at a time until none are left. Each one is decoded
+    /// whole, so running several at once would cost too much memory.
+    private func startAnalysis() {
+        guard analysisTask == nil else { return }
+        analysisTask = Task { [weak self] in
+            while let next = self?.nextToAnalyse() {
+                await self?.analyse(next)
+            }
+            self?.analysingTrackID = nil
+            self?.analysisTask = nil
+        }
+    }
+
+    private func nextToAnalyse() -> Track? {
+        library.tracks.first { !$0.isAnalysed && !failedAnalysis.contains($0.id) }
+    }
+
+    private func analyse(_ track: Track) async {
+        analysingTrackID = track.id
+        do {
+            let facts = try await TrackInspector.inspect(url: store.url(for: track))
+            // Loading it on a deck meanwhile may already have filled it in.
+            if library.track(track.id)?.isAnalysed == false {
+                remember(facts, for: track.id)
+            }
+        } catch {
+            failedAnalysis.insert(track.id)
+        }
+    }
+}

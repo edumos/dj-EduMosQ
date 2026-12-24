@@ -112,6 +112,9 @@ public final class Deck {
 
     private let core: CoreHandle
     private var deckIndex: Int32 { Int32(index) }
+    /// Called when the cue point or a hot cue is set or cleared by the user,
+    /// so they can be saved with the track.
+    @ObservationIgnored public var onCuesChanged: (() -> Void)?
     @ObservationIgnored private var loadGeneration = 0
     @ObservationIgnored private var isCuePreviewing = false
 
@@ -122,20 +125,25 @@ public final class Deck {
 
     // MARK: - Loading
 
-    public func load(url: URL) async {
+    /// Loads an audio file. Pass `known` when the track was analysed before
+    /// (with its waveform) to skip the analysis. Returns what was found, or
+    /// `nil` if loading failed or a newer load replaced this one.
+    @discardableResult
+    public func load(url: URL, known: TrackFacts? = nil) async -> TrackFacts? {
         loadGeneration += 1
         let generation = loadGeneration
         isLoading = true
         loadError = nil
+        defer { if generation == loadGeneration { isLoading = false } }
 
         do {
             let loaded = try await Task.detached(priority: .userInitiated) {
-                try await TrackLoader.load(url: url)
+                try await TrackLoader.load(url: url, known: known)
             }.value
             // A newer load started while this one was decoding: drop this result.
             guard generation == loadGeneration else {
                 loaded.discard()
-                return
+                return nil
             }
             dj_deck_load(core.pointer, deckIndex, loaded.handle)
             if let bpm = loaded.analysis.bpm {
@@ -152,11 +160,22 @@ public final class Deck {
             isPlaying = false
             isCuePreviewing = false
             resetPerformanceState()
+            return loaded.facts
         } catch {
-            guard generation == loadGeneration else { return }
+            guard generation == loadGeneration else { return nil }
             loadError = error.localizedDescription
+            return nil
         }
-        isLoading = false
+    }
+
+    /// Puts back cue points saved with the track. Call right after `load`.
+    public func restoreCues(cuePoint: TimeInterval, hotCues saved: [TimeInterval?]) {
+        guard hasTrack else { return }
+        self.cuePoint = min(max(cuePoint, 0), duration)
+        for pad in hotCues.indices {
+            let time = pad < saved.count ? saved[pad] : nil
+            hotCues[pad] = time.map { min(max($0, 0), duration) }
+        }
     }
 
     public func unload() {
@@ -210,6 +229,7 @@ public final class Deck {
             seek(to: cuePoint)
         } else {
             cuePoint = dj_deck_get_position(core.pointer, deckIndex)
+            onCuesChanged?()
             isCuePreviewing = true
             setPlaying(true)
         }
@@ -297,12 +317,14 @@ public final class Deck {
             seek(to: time)
         } else {
             hotCues[pad] = quantized(livePosition())
+            onCuesChanged?()
         }
     }
 
     public func clearHotCue(_ pad: Int) {
         guard hotCues.indices.contains(pad) else { return }
         hotCues[pad] = nil
+        onCuesChanged?()
     }
 
     // MARK: - Loops

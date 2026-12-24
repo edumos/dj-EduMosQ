@@ -18,6 +18,39 @@ public enum TrackLoadError: LocalizedError {
     }
 }
 
+/// What is known about an audio file once it has been read and analysed.
+public struct TrackFacts: Sendable {
+    public var title: String
+    public var artist: String?
+    public var duration: TimeInterval
+    public var analysis: AnalysisResult
+    public var waveform: WaveformData?
+
+    public init(
+        title: String, artist: String?, duration: TimeInterval, analysis: AnalysisResult,
+        waveform: WaveformData?
+    ) {
+        self.title = title
+        self.artist = artist
+        self.duration = duration
+        self.analysis = analysis
+        self.waveform = waveform
+    }
+}
+
+/// Analyses audio files without loading them on a deck, e.g. to fill in the
+/// library in the background.
+public enum TrackInspector {
+    /// Slow: decodes and analyses the whole file, on a background thread.
+    public static func inspect(url: URL) async throws -> TrackFacts {
+        try await Task.detached(priority: .utility) {
+            let loaded = try await TrackLoader.load(url: url, known: nil)
+            loaded.discard()
+            return loaded.facts
+        }.value
+    }
+}
+
 /// A fully decoded track, ready to hand to a deck.
 struct LoadedTrack: @unchecked Sendable {
     /// Owned by this value until it is passed to `dj_deck_load`.
@@ -30,6 +63,10 @@ struct LoadedTrack: @unchecked Sendable {
 
     func discard() {
         dj_track_destroy(handle)
+    }
+
+    var facts: TrackFacts {
+        TrackFacts(title: title, artist: artist, duration: duration, analysis: analysis, waveform: waveform)
     }
 }
 
@@ -44,13 +81,20 @@ struct LoadedSample: @unchecked Sendable {
 enum TrackLoader {
     static let maximumDuration: TimeInterval = 60 * 60
 
-    /// Slow: decodes and analyses the whole file. Call it off the main actor.
-    static func load(url: URL) async throws -> LoadedTrack {
+    /// Slow: decodes the whole file and, unless `known` already carries the
+    /// analysis with its waveform, analyses it. Call it off the main actor.
+    static func load(url: URL, known: TrackFacts?) async throws -> LoadedTrack {
         // Files picked through the document browser need this to be readable.
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
 
         let (handle, duration) = try decode(url: url, limit: maximumDuration, tooLong: .tooLong)
+        if let known, let waveform = known.waveform {
+            return LoadedTrack(
+                handle: handle, title: known.title, artist: known.artist, duration: duration,
+                analysis: known.analysis, waveform: waveform
+            )
+        }
         let (analysis, waveform) = analyse(handle)
         let (title, artist) = await metadata(url: url)
         return LoadedTrack(
