@@ -65,6 +65,30 @@ struct Output {
     }
 };
 
+// Amplitude of a sine, from its RMS, between two times of an output.
+double amplitudeBetween(const Output &out, double from, double to) {
+    const auto first = static_cast<size_t>(from * kRate);
+    const auto last = std::min(out.left.size(), static_cast<size_t>(to * kRate));
+    double sum = 0.0;
+    for (size_t i = first; i < last; ++i) sum += out.left[i] * out.left[i];
+    return std::sqrt(2.0 * sum / static_cast<double>(last - first));
+}
+
+bool allFinite(const Output &out) {
+    for (size_t i = 0; i < out.left.size(); ++i) {
+        if (!std::isfinite(out.left[i]) || !std::isfinite(out.right[i])) return false;
+    }
+    return true;
+}
+
+double largestDifference(const Output &a, const Output &b) {
+    double result = 0.0;
+    for (size_t i = 0; i < std::min(a.left.size(), b.left.size()); ++i) {
+        result = std::max<double>(result, std::fabs(a.left[i] - b.left[i]));
+    }
+    return result;
+}
+
 Output render(DJEngine *engine, double seconds, int blockSize = 256) {
     Output out;
     const auto total = static_cast<size_t>(seconds * kRate);
@@ -588,6 +612,332 @@ int main() {
         dj_engine_destroy(e);
     });
 
+    test("loop repeats a region, releases it and pulls in a playhead that is past it", [] {
+        DJEngine *e = engineWithSine(1000, 0.5, 6.0, kRate);
+        dj_deck_seek(e, 0, 0.9);
+        dj_deck_set_loop(e, 0, 1.0, 1.5);
+        const Output looped = render(e, 2.0);
+        CHECK_NEAR(dj_deck_get_position(e, 0), 1.4, 0.01);
+        CHECK(looped.amplitude(1.0) > 0.47); // only brief dips where it wraps
+        CHECK(looped.peak(2.0) < 0.75);
+        CHECK(dj_deck_is_playing(e, 0));
+
+        dj_deck_clear_loop(e, 0);
+        render(e, 0.5);
+        CHECK_NEAR(dj_deck_get_position(e, 0), 1.9, 0.01);
+
+        dj_deck_set_loop(e, 0, 0.5, 0.75); // behind the playhead
+        render(e, 0.05);
+        CHECK_NEAR(dj_deck_get_position(e, 0), 0.70, 0.01);
+
+        dj_deck_clear_loop(e, 0);
+        dj_deck_set_loop(e, 0, 2.0, 2.0005); // too short to be a loop
+        dj_deck_seek(e, 0, 1.99);
+        render(e, 0.5);
+        CHECK_NEAR(dj_deck_get_position(e, 0), 2.49, 0.01);
+
+        // With key lock and a faster tempo the playhead still stays inside.
+        dj_deck_set_key_lock(e, 0, true);
+        dj_deck_set_tempo(e, 0, 1.25f);
+        dj_deck_set_loop(e, 0, 3.0, 3.25);
+        dj_deck_seek(e, 0, 3.0);
+        const Output stretched = render(e, 1.5);
+        const double position = dj_deck_get_position(e, 0);
+        CHECK(position >= 3.0 && position < 3.25);
+        CHECK(stretched.amplitude(0.5) > 0.4);
+        CHECK_NEAR(stretched.frequency(0.5), 1000.0, 15.0);
+        dj_engine_destroy(e);
+    });
+
+    test("beat jump moves relative to the playhead", [] {
+        DJEngine *e = engineWithSine(1000, 0.5, 8.0, kRate);
+        render(e, 1.0);
+        dj_deck_jump(e, 0, 2.0);
+        const Output out = render(e, 0.5);
+        CHECK_NEAR(dj_deck_get_position(e, 0), 3.5, 0.001);
+        CHECK_NEAR(out.amplitude(0.2), 0.5, 0.01);
+        dj_deck_jump(e, 0, -0.5);
+        dj_deck_jump(e, 0, -0.5); // requests add up
+        render(e, 0.25);
+        CHECK_NEAR(dj_deck_get_position(e, 0), 2.75, 0.001);
+        dj_deck_jump(e, 0, -100.0);
+        render(e, 0.1);
+        CHECK_NEAR(dj_deck_get_position(e, 0), 0.1, 0.001);
+        dj_deck_jump(e, 0, 100.0);
+        render(e, 0.1);
+        CHECK(!dj_deck_is_playing(e, 0));
+        CHECK_NEAR(dj_deck_get_position(e, 0), 8.0, 1e-6);
+        dj_engine_destroy(e);
+    });
+
+    test("slip mode continues where the track would have been", [] {
+        DJEngine *e = engineWithSine(1000, 0.5, 8.0, kRate);
+        dj_deck_set_slip(e, 0, true);
+        render(e, 0.5);
+        CHECK(dj_deck_get_slip_position(e, 0) == -1.0);
+        dj_deck_set_loop(e, 0, 0.25, 0.5);
+        render(e, 1.0);
+        const double position = dj_deck_get_position(e, 0);
+        CHECK(position >= 0.25 && position < 0.5);
+        CHECK_NEAR(dj_deck_get_slip_position(e, 0), 1.5, 0.01);
+        dj_deck_clear_loop(e, 0);
+        const Output out = render(e, 0.25);
+        CHECK_NEAR(dj_deck_get_position(e, 0), 1.75, 0.01);
+        CHECK(dj_deck_get_slip_position(e, 0) == -1.0);
+        CHECK_NEAR(out.amplitude(0.1), 0.5, 0.01);
+
+        // Without slip, leaving the loop just plays on from the loop.
+        dj_deck_set_slip(e, 0, false);
+        dj_deck_set_loop(e, 0, 2.0, 2.25);
+        dj_deck_seek(e, 0, 2.0);
+        render(e, 1.1);
+        dj_deck_clear_loop(e, 0);
+        render(e, 0.4);
+        CHECK_NEAR(dj_deck_get_position(e, 0), 2.5, 0.01);
+        dj_engine_destroy(e);
+    });
+
+    test("scratch follows the hand, forwards and backwards", [] {
+        DJEngine *e = dj_engine_create(kRate);
+        dj_engine_set_crossfader(e, -1.0f);
+        dj_deck_load(e, 0, makeTrack(4.0, kRate, sine(1000, 0.5)));
+        dj_deck_seek(e, 0, 1.0);
+        CHECK(render(e, 0.1).peak(0.1) == 0.0);
+
+        // Paused deck: the record is heard while it moves and silent when held.
+        dj_deck_set_scratching(e, 0, true);
+        dj_deck_scratch_move(e, 0, 0.5);
+        Output out = render(e, 0.3);
+        CHECK_NEAR(dj_deck_get_position(e, 0), 1.5, 0.002);
+        CHECK(amplitudeBetween(out, 0.0, 0.1) > 0.2);
+        CHECK(out.peak(0.05) < 0.01);
+        CHECK(allFinite(out));
+
+        dj_deck_scratch_move(e, 0, -1.0);
+        out = render(e, 0.4);
+        CHECK_NEAR(dj_deck_get_position(e, 0), 0.5, 0.002);
+        CHECK(amplitudeBetween(out, 0.0, 0.1) > 0.2);
+
+        dj_deck_scratch_move(e, 0, -100.0); // stops at the start
+        out = render(e, 0.5);
+        CHECK_NEAR(dj_deck_get_position(e, 0), 0.0, 0.001);
+        CHECK(allFinite(out));
+        dj_deck_scratch_move(e, 0, 0.25);
+        render(e, 0.3);
+
+        dj_deck_set_scratching(e, 0, false);
+        out = render(e, 0.2);
+        CHECK(out.peak(0.1) < 0.001);
+        CHECK(!dj_deck_is_playing(e, 0));
+        CHECK_NEAR(dj_deck_get_position(e, 0), 0.25, 0.002);
+
+        // Playing deck: holding stops it, letting go resumes at full speed.
+        dj_deck_set_playing(e, 0, true);
+        render(e, 0.25);
+        dj_deck_set_scratching(e, 0, true);
+        out = render(e, 0.5);
+        CHECK_NEAR(dj_deck_get_position(e, 0), 0.5, 0.003);
+        CHECK(out.peak(0.05) < 0.01);
+        dj_deck_set_scratching(e, 0, false);
+        out = render(e, 0.5);
+        CHECK_NEAR(dj_deck_get_position(e, 0), 1.0, 0.01);
+        CHECK_NEAR(out.frequency(0.25), 1000.0, 5.0);
+        CHECK_NEAR(out.amplitude(0.25), 0.5, 0.01);
+
+        // With slip the track carries on underneath the scratch.
+        dj_deck_set_slip(e, 0, true);
+        dj_deck_set_scratching(e, 0, true);
+        dj_deck_scratch_move(e, 0, -0.2);
+        render(e, 0.5);
+        CHECK_NEAR(dj_deck_get_slip_position(e, 0), 1.5, 0.01);
+        dj_deck_set_scratching(e, 0, false);
+        render(e, 0.1);
+        CHECK_NEAR(dj_deck_get_position(e, 0), 1.6, 0.01);
+
+        // Key lock is bypassed while scratching and comes back afterwards.
+        dj_deck_set_slip(e, 0, false);
+        dj_deck_set_key_lock(e, 0, true);
+        dj_deck_set_tempo(e, 0, 1.2f);
+        dj_deck_set_scratching(e, 0, true);
+        dj_deck_scratch_move(e, 0, 0.3);
+        CHECK(allFinite(render(e, 0.3)));
+        dj_deck_set_scratching(e, 0, false);
+        out = render(e, 0.5);
+        CHECK_NEAR(out.frequency(0.25), 1000.0, 15.0);
+        dj_engine_destroy(e);
+    });
+
+    test("echo repeats in time and rings out after switch-off", [] {
+        const auto burst = [](double t) {
+            return t < 0.1 ? static_cast<float>(0.5 * std::sin(2.0 * kPi * 1000.0 * t)) : 0.0f;
+        };
+        const auto start = [&](bool withGrid) {
+            DJEngine *e = dj_engine_create(kRate);
+            dj_engine_set_crossfader(e, -1.0f);
+            dj_deck_load(e, 0, makeTrack(4.0, kRate, burst));
+            if (withGrid) dj_deck_set_beatgrid(e, 0, 150.0, 0.0);
+            dj_deck_set_fx_type(e, 0, DJ_FX_ECHO);
+            dj_deck_set_fx_amount(e, 0, 0.5f);
+            dj_deck_set_playing(e, 0, true);
+            return e;
+        };
+
+        DJEngine *e = start(false); // effect off: nothing repeats
+        Output out = render(e, 2.0);
+        CHECK(amplitudeBetween(out, 0.2, 2.0) < 1e-4);
+        dj_engine_destroy(e);
+
+        e = start(false); // no grid: one beat is half a second
+        dj_deck_set_fx_enabled(e, 0, true);
+        out = render(e, 2.0);
+        CHECK_NEAR(amplitudeBetween(out, 0.02, 0.08), 0.5, 0.01);
+        CHECK(amplitudeBetween(out, 0.2, 0.45) < 1e-4);
+        CHECK_NEAR(amplitudeBetween(out, 0.52, 0.58), 0.25, 0.01);
+        CHECK_NEAR(amplitudeBetween(out, 1.02, 1.08), 0.25 * 0.525, 0.01);
+        dj_engine_destroy(e);
+
+        e = start(true); // 150 BPM, half a beat = 0.2 s
+        dj_deck_set_fx_beats(e, 0, 0.5f);
+        dj_deck_set_fx_enabled(e, 0, true);
+        out = render(e, 0.2);
+        dj_deck_set_fx_enabled(e, 0, false); // echo out
+        out = render(e, 1.0);
+        CHECK_NEAR(amplitudeBetween(out, 0.02, 0.08), 0.25, 0.01);
+        CHECK_NEAR(amplitudeBetween(out, 0.22, 0.28), 0.25 * 0.525, 0.01);
+        // Once it has rung out, switching it on again brings back nothing old.
+        render(e, 13.0);
+        dj_deck_set_fx_enabled(e, 0, true);
+        CHECK(render(e, 1.0).peak(1.0) < 1e-6);
+        dj_engine_destroy(e);
+    });
+
+    test("reverb leaves a decaying tail", [] {
+        DJEngine *e = dj_engine_create(kRate);
+        dj_engine_set_crossfader(e, -1.0f);
+        dj_deck_load(e, 0, makeTrack(8.0, kRate, [](double t) {
+            return t < 0.1 ? static_cast<float>(0.5 * std::sin(2.0 * kPi * 1000.0 * t)) : 0.0f;
+        }));
+        dj_deck_set_fx_type(e, 0, DJ_FX_REVERB);
+        dj_deck_set_fx_amount(e, 0, 1.0f);
+        dj_deck_set_fx_enabled(e, 0, true);
+        dj_deck_set_playing(e, 0, true);
+        const Output out = render(e, 6.0);
+        const double early = amplitudeBetween(out, 0.15, 0.4);
+        CHECK(allFinite(out));
+        CHECK(out.peak(6.0) < 1.0);
+        CHECK(early > 0.01);
+        CHECK(amplitudeBetween(out, 2.0, 2.3) < early * 0.3);
+        CHECK(amplitudeBetween(out, 5.5, 6.0) < early * 0.01);
+        dj_engine_destroy(e);
+    });
+
+    test("flanger, phaser, gate and crusher change the sound and bypass cleanly", [] {
+        const auto start = [] {
+            DJEngine *e = engineWithSine(440, 0.5, 6.0, kRate);
+            dj_deck_set_beatgrid(e, 0, 120.0, 0.0);
+            return e;
+        };
+        DJEngine *dryEngine = start();
+        const Output dry = render(dryEngine, 2.0);
+        dj_engine_destroy(dryEngine);
+
+        for (const int type : {DJ_FX_FLANGER, DJ_FX_PHASER, DJ_FX_GATE, DJ_FX_CRUSH}) {
+            currentTest = "effect type " + std::to_string(type);
+            DJEngine *e = start();
+            dj_deck_set_fx_type(e, 0, type);
+            dj_deck_set_fx_amount(e, 0, 1.0f);
+            dj_deck_set_fx_beats(e, 0, 1.0f);
+            dj_deck_set_fx_enabled(e, 0, true);
+            const Output wet = render(e, 2.0);
+            CHECK(allFinite(wet));
+            CHECK(wet.peak(2.0) < 0.98 + 1e-6);
+            CHECK(wet.peak(2.0) > 0.2);
+            CHECK(largestDifference(wet, dry) > 0.05);
+            if (type == DJ_FX_GATE) { // open on the beat, closed on the off-beat
+                CHECK_NEAR(amplitudeBetween(wet, 1.05, 1.2), 0.5, 0.01);
+                CHECK(amplitudeBetween(wet, 1.3, 1.45) < 0.01);
+            }
+            dj_deck_set_fx_enabled(e, 0, false);
+            const Output off = render(e, 1.0);
+            CHECK_NEAR(off.amplitude(0.25), 0.5, 0.005);
+            CHECK_NEAR(off.frequency(0.25), 440.0, 4.0);
+            dj_engine_destroy(e);
+        }
+
+        currentTest = "effect type none";
+        DJEngine *e = start();
+        dj_deck_set_fx_type(e, 0, DJ_FX_NONE);
+        dj_deck_set_fx_enabled(e, 0, true);
+        CHECK(largestDifference(render(e, 2.0), dry) == 0.0);
+        dj_deck_set_fx_type(e, 0, 99); // ignored
+        dj_engine_destroy(e);
+    });
+
+    test("sampler plays one-shots over the mix", [] {
+        DJEngine *e = dj_engine_create(kRate);
+        dj_sampler_load(e, 0, makeTrack(0.2, 44100.0, sine(1000, 0.5)));
+        CHECK(!dj_sampler_is_playing(e, 0));
+        CHECK(render(e, 0.1).peak(0.1) == 0.0);
+
+        dj_engine_set_crossfader(e, 1.0f); // the crossfader does not affect it
+        dj_sampler_trigger(e, 0);
+        CHECK(dj_sampler_is_playing(e, 0));
+        CHECK_NEAR(render(e, 0.1).amplitude(0.05), 0.5, 0.01);
+        Output out = render(e, 0.3);
+        CHECK(!dj_sampler_is_playing(e, 0));
+        CHECK(out.peak(0.1) == 0.0);
+
+        dj_sampler_set_gain(e, 0.5f);
+        dj_sampler_trigger(e, 0);
+        CHECK_NEAR(render(e, 0.1).amplitude(0.05), 0.25, 0.01);
+        dj_sampler_trigger(e, 0); // hit again: restarts
+        render(e, 0.15);
+        CHECK(dj_sampler_is_playing(e, 0));
+        dj_sampler_stop(e, 0);
+        out = render(e, 0.1);
+        CHECK(!dj_sampler_is_playing(e, 0));
+        CHECK(out.peak(0.05) == 0.0);
+
+        dj_sampler_trigger(e, 3); // empty slot
+        render(e, 0.05);
+        CHECK(!dj_sampler_is_playing(e, 3));
+
+        dj_sampler_trigger(e, 0);
+        render(e, 0.05);
+        dj_sampler_load(e, 0, nullptr); // emptied while sounding
+        out = render(e, 0.1);
+        dj_engine_collect_garbage(e);
+        CHECK(out.peak(0.05) == 0.0);
+        CHECK(!dj_sampler_is_playing(e, 0));
+
+        dj_sampler_trigger(e, -1);
+        dj_sampler_stop(e, 99);
+        dj_sampler_load(e, 99, makeTrack(0.1, 44100.0, sine(100, 0.1)));
+        CHECK(!dj_sampler_is_playing(e, 99));
+        dj_engine_destroy(e);
+    });
+
+    test("built-in samples are audible, bounded and end", [] {
+        DJEngine *e = dj_engine_create(kRate);
+        for (int kind = 0; kind < DJ_BUILTIN_SAMPLE_COUNT; ++kind) {
+            currentTest = "built-in sample " + std::to_string(kind);
+            DJTrack *sample = dj_sample_create_builtin(kind);
+            CHECK(sample != nullptr);
+            if (sample == nullptr) continue;
+            dj_sampler_load(e, kind, sample);
+            dj_sampler_trigger(e, kind);
+            const Output out = render(e, 2.5);
+            CHECK(allFinite(out));
+            CHECK(out.peak(2.5) > 0.2);
+            CHECK(out.peak(2.5) <= 0.98 + 1e-6);
+            CHECK(out.peak(0.2) == 0.0);
+            CHECK(!dj_sampler_is_playing(e, kind));
+        }
+        CHECK(dj_sample_create_builtin(-1) == nullptr);
+        CHECK(dj_sample_create_builtin(DJ_BUILTIN_SAMPLE_COUNT) == nullptr);
+        dj_engine_destroy(e);
+    });
+
     test("invalid arguments are ignored", [] {
         DJEngine *e = dj_engine_create(kRate);
         CHECK(dj_track_create(-1, 44100.0) == nullptr);
@@ -598,6 +948,15 @@ int main() {
         dj_deck_load(e, 9, makeTrack(0.1, 44100.0, sine(100, 0.1)));
         CHECK(!dj_deck_is_playing(e, 5));
         CHECK(dj_deck_get_peak(e, 0, 3) == 0.0f);
+        dj_deck_set_loop(e, 7, 0.0, 1.0);
+        dj_deck_set_loop(e, 0, 2.0, 1.0); // end before start
+        dj_deck_clear_loop(e, 7);
+        dj_deck_jump(e, 7, 1.0);
+        dj_deck_jump(e, 0, std::nan(""));
+        dj_deck_set_scratching(e, 7, true);
+        dj_deck_scratch_move(e, 7, 1.0);
+        dj_deck_set_fx_enabled(e, 7, true);
+        CHECK(dj_deck_get_slip_position(e, 7) == -1.0);
 
         DJTrack *track = makeTrack(1.0, 44100.0, sine(100, 0.5));
         CHECK(dj_track_channel(track, 2) == nullptr);

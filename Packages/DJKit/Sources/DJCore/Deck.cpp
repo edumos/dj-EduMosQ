@@ -22,6 +22,16 @@ constexpr double kOverlapSeconds = 0.010;
 constexpr double kSearchSeconds = 0.012;
 constexpr int kMaxCorrelationFrames = 1024;
 
+// Loops shorter than this many track frames are ignored.
+constexpr double kMinLoopFrames = 64.0;
+
+// Scratch: time constant of the playhead following the finger, the fastest
+// the record may move, and the speed (relative to normal) below which the
+// output fades, as a stopped record is silent.
+constexpr double kScratchFollowSeconds = 0.012;
+constexpr double kScratchMaxSpeed = 8.0;
+constexpr double kScratchSilentSpeed = 0.04;
+
 // Moves `current` towards `target`; returns true if it changed.
 inline bool approach(float &current, float target, float snapDistance) {
     if (current == target) return false;
@@ -48,6 +58,8 @@ void Deck::load(DJTrack *track) {
     pendingSeekSeconds.store(-1.0, std::memory_order_relaxed);
     syncRequest.store(-1, std::memory_order_relaxed);
     beatPeriodSeconds.store(0.0, std::memory_order_relaxed);
+    loopActive.store(false, std::memory_order_relaxed);
+    pendingJumpSeconds.store(0.0, std::memory_order_relaxed);
     durationSeconds.store(static_cast<double>(track->frames) / track->sampleRate,
                           std::memory_order_relaxed);
     positionSeconds.store(0.0, std::memory_order_relaxed);
@@ -70,6 +82,8 @@ void Deck::beginBlock() {
             rate = 0.0;
             playGain = 0.0f;
             tailRemaining = 0;
+            slipDetached = false;
+            scratchActive = false;
             resetStretch();
             for (Biquad &band : eq) band.reset();
             filter.reset();
@@ -77,7 +91,18 @@ void Deck::beginBlock() {
     }
 
     const double seek = pendingSeekSeconds.exchange(-1.0, std::memory_order_relaxed);
-    if (seek >= 0.0) jump(seek);
+    if (seek >= 0.0) {
+        jump(seek);
+        slipPosition = position;
+    }
+
+    const double delta = pendingJumpSeconds.exchange(0.0, std::memory_order_relaxed);
+    if (delta != 0.0 && hasTrack()) {
+        const double frames = delta * current->sampleRate;
+        jumpToFrame(position + frames);
+        slipPosition += frames;
+        scratchTarget += frames;
+    }
 }
 
 void Deck::startTail() {
@@ -89,9 +114,13 @@ void Deck::startTail() {
 }
 
 void Deck::jump(double seconds) {
+    if (hasTrack()) jumpToFrame(seconds * current->sampleRate);
+}
+
+void Deck::jumpToFrame(double frame) {
     if (!hasTrack()) return;
     startTail();
-    position = std::clamp(seconds * current->sampleRate, 0.0, static_cast<double>(current->frames));
+    position = std::clamp(frame, 0.0, static_cast<double>(current->frames));
     playGain = 0.0f;
     resetStretch();
     positionSeconds.store(position / current->sampleRate, std::memory_order_relaxed);
@@ -285,11 +314,58 @@ void Deck::renderChunk(float *busLeft, float *busRight, int frameCount, double o
     updateFilters(outputRate);
 
     const double frames = static_cast<double>(current->frames);
-    naturalRate = current->sampleRate / outputRate;
+    const double trackRate = current->sampleRate;
+    naturalRate = trackRate / outputRate;
     const double targetRate = naturalRate * tempo.load(std::memory_order_relaxed);
-    rate = rate == 0.0 ? targetRate : rate + (targetRate - rate) * 0.25;
+    bool wantPlay = playing.load(std::memory_order_relaxed);
 
-    const bool wantStretch = keyLock.load(std::memory_order_relaxed);
+    const double loopStart = loopStartSeconds.load(std::memory_order_relaxed) * trackRate;
+    const double loopEnd =
+        std::min(loopEndSeconds.load(std::memory_order_relaxed) * trackRate, frames);
+    const bool looping =
+        loopActive.load(std::memory_order_relaxed) && loopEnd - loopStart >= kMinLoopFrames;
+
+    // Scratch: on the first chunk the record is held where it is.
+    const bool wantScratch = scratching.load(std::memory_order_relaxed);
+    const double scratchDelta = scratchDeltaSeconds.exchange(0.0, std::memory_order_relaxed);
+    if (wantScratch && !scratchActive) {
+        scratchTarget = position;
+        if (!wantPlay) rate = 0.0;
+    }
+    if (!wantScratch && scratchActive && !wantPlay) {
+        // Let go of a paused deck: it stays where the hand left it.
+        if (std::fabs(rate) > kScratchSilentSpeed * naturalRate) startTail();
+        playGain = 0.0f;
+    }
+    scratchActive = wantScratch;
+    if (scratchActive) {
+        scratchTarget = std::clamp(scratchTarget + scratchDelta * trackRate, 0.0, frames);
+    }
+
+    // Slip: start the silent playhead when a loop or scratch begins, and
+    // continue from it when they end.
+    const bool slipOn = slip.load(std::memory_order_relaxed);
+    const bool detach = slipOn && (looping || scratchActive);
+    if (detach && !slipDetached) {
+        slipPosition = position;
+    } else if (!detach && slipDetached && slipOn) {
+        jumpToFrame(slipPosition);
+        rate = targetRate;
+    }
+    slipDetached = detach;
+
+    // A loop defined behind the playhead pulls it in straight away.
+    const int epoch = loopEpoch.load(std::memory_order_relaxed);
+    if (epoch != loopSeenEpoch) {
+        loopSeenEpoch = epoch;
+        if (looping && !scratchActive && position >= loopEnd) {
+            jumpToFrame(loopStart + std::fmod(position - loopStart, loopEnd - loopStart));
+        }
+    }
+
+    if (!scratchActive) rate = rate == 0.0 ? targetRate : rate + (targetRate - rate) * 0.25;
+
+    const bool wantStretch = keyLock.load(std::memory_order_relaxed) && !scratchActive;
     if (wantStretch != stretching) {
         // Switching mode changes the pitch at once; fade across the switch.
         startTail();
@@ -302,7 +378,9 @@ void Deck::renderChunk(float *busLeft, float *busRight, int frameCount, double o
 
     const float playCoefficient =
         static_cast<float>(1.0 - std::exp(-1.0 / (kPlayRampSeconds * outputRate)));
-    bool wantPlay = playing.load(std::memory_order_relaxed);
+    const double spring = 1.0 / (kScratchFollowSeconds * outputRate);
+    const double scratchMaxRate = kScratchMaxSpeed * naturalRate;
+    const double scratchGainSlope = 1.0 / (kScratchSilentSpeed * naturalRate);
 
     float left[kChunkFrames];
     float right[kChunkFrames];
@@ -310,9 +388,20 @@ void Deck::renderChunk(float *busLeft, float *busRight, int frameCount, double o
     for (int i = 0; i < frameCount; ++i) {
         float l = 0.0f, r = 0.0f;
 
-        playGain += ((wantPlay ? 1.0f : 0.0f) - playGain) * playCoefficient;
+        const bool audible = wantPlay || scratchActive;
+        playGain += ((audible ? 1.0f : 0.0f) - playGain) * playCoefficient;
         if (playGain > kSilentGain) {
-            if (position >= frames) {
+            if (scratchActive) {
+                readOrSilence(position, l, r);
+                // Critically damped spring towards the finger.
+                rate += spring * spring * (scratchTarget - position) - 2.0 * spring * rate;
+                rate = std::clamp(rate, -scratchMaxRate, scratchMaxRate);
+                position = std::clamp(position + rate, 0.0, frames);
+                const auto gain =
+                    playGain * static_cast<float>(std::min(1.0, std::fabs(rate) * scratchGainSlope));
+                l *= gain;
+                r *= gain;
+            } else if (position >= frames) {
                 // Reached the end: stop by ourselves.
                 position = frames;
                 playGain = 0.0f;
@@ -326,9 +415,13 @@ void Deck::renderChunk(float *busLeft, float *busRight, int frameCount, double o
                 }
                 l *= playGain;
                 r *= playGain;
+                const double before = position;
                 position += rate;
+                if (looping && before < loopEnd && position >= loopEnd) {
+                    jumpToFrame(loopStart + (position - loopEnd));
+                }
             }
-        } else if (!wantPlay) {
+        } else if (!audible) {
             playGain = 0.0f;
         }
 
@@ -346,6 +439,13 @@ void Deck::renderChunk(float *busLeft, float *busRight, int frameCount, double o
         right[i] = r;
     }
 
+    if (slipDetached) {
+        if (wantPlay) slipPosition = std::min(slipPosition + targetRate * frameCount, frames);
+        slipPositionSeconds.store(slipPosition / trackRate, std::memory_order_relaxed);
+    } else {
+        slipPositionSeconds.store(-1.0, std::memory_order_relaxed);
+    }
+
     const float trimStep = (trimTarget - trimCurrent) / static_cast<float>(frameCount);
     for (int i = 0; i < frameCount; ++i) {
         trimCurrent += trimStep;
@@ -356,6 +456,14 @@ void Deck::renderChunk(float *busLeft, float *busRight, int frameCount, double o
 
     for (Biquad &band : eq) band.process(left, right, frameCount);
     if (filterActive) filter.process(left, right, frameCount);
+
+    const double beatPeriod = beatPeriodSeconds.load(std::memory_order_relaxed);
+    const bool hasGrid = beatPeriod > 0.0;
+    const double heardSpeed = std::max<double>(tempo.load(std::memory_order_relaxed), 0.1);
+    fx.process(left, right, frameCount, outputRate, hasGrid ? beatPeriod / heardSpeed : 0.5, hasGrid,
+               hasGrid ? (position / trackRate - firstBeatSeconds.load(std::memory_order_relaxed)) /
+                             beatPeriod
+                       : 0.0);
 
     float peakLeft = 0.0f, peakRight = 0.0f;
     const float gainStep = (outputGainTarget - outputGainCurrent) / static_cast<float>(frameCount);

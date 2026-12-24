@@ -6,10 +6,11 @@ import SwiftUI
 struct MixScreen: View {
     @Environment(MixerEngine.self) private var mixer
     @State private var showsEngineStatus = false
+    @State private var showsSampler = false
 
     var body: some View {
         GeometryReader { proxy in
-            let sideBySide = proxy.size.width >= 900 && proxy.size.height >= 620
+            let sideBySide = proxy.size.width >= 900 && proxy.size.height >= 740
 
             Group {
                 if sideBySide {
@@ -46,8 +47,27 @@ struct MixScreen: View {
             .padding(12)
             .accessibilityLabel("Estado del motor de audio")
         }
+        .overlay(alignment: .bottomLeading) {
+            Button {
+                showsSampler = true
+            } label: {
+                Label("Sampler", systemImage: "square.grid.2x2.fill")
+                    .font(.system(size: 13, weight: .semibold))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 10)
+                    .background(Color(white: 0.16), in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .padding(12)
+        }
         .sheet(isPresented: $showsEngineStatus) {
             EngineStatusView()
+        }
+        .sheet(isPresented: $showsSampler) {
+            SamplerView()
+                .presentationDetents([.height(300)])
+                // The decks stay usable while the pads are showing.
+                .presentationBackgroundInteraction(.enabled)
         }
         .task { mixer.start() }
     }

@@ -3,6 +3,7 @@
 
 #include "Biquad.h"
 #include "DJCore.h"
+#include "Effects.h"
 #include "Resampler.h"
 
 #include <atomic>
@@ -24,6 +25,13 @@ struct DJTrack {
 
     float *channel(int index) { return storage[index].get() + kPadBefore; }
 };
+
+// Adds to an atomic double (std::atomic<double>::fetch_add needs C++20).
+inline void atomicAdd(std::atomic<double> &target, double amount) {
+    double current = target.load(std::memory_order_relaxed);
+    while (!target.compare_exchange_weak(current, current + amount, std::memory_order_relaxed)) {
+    }
+}
 
 inline void storeMax(std::atomic<float> &target, float value) {
     float current = target.load(std::memory_order_relaxed);
@@ -47,6 +55,21 @@ public:
     std::atomic<double> beatPeriodSeconds{0.0}; // 0 = no beat grid
     std::atomic<double> firstBeatSeconds{0.0};
     std::atomic<int> syncRequest{-1}; // index of the deck to align to, or -1
+    std::atomic<double> pendingJumpSeconds{0.0}; // relative move, 0 = none
+
+    // Loop region. `loopEpoch` changes whenever the loop is (re)defined.
+    std::atomic<bool> loopActive{false};
+    std::atomic<double> loopStartSeconds{0.0};
+    std::atomic<double> loopEndSeconds{0.0};
+    std::atomic<int> loopEpoch{0};
+
+    std::atomic<bool> slip{false};
+    std::atomic<double> slipPositionSeconds{-1.0}; // -1 = silent playhead not running
+    std::atomic<bool> scratching{false};
+    std::atomic<double> scratchDeltaSeconds{0.0};
+
+    EffectUnit fx;
+
     std::atomic<float> trim{1.0f};
     std::atomic<float> fader{1.0f};
     std::atomic<float> filterAmount{0.0f};
@@ -71,6 +94,7 @@ private:
     void updateFilters(double outputRate);
     bool hasTrack() const { return current != nullptr && current->frames > 0; }
     void jump(double seconds);
+    void jumpToFrame(double frame);
     void startTail();
     void resetStretch();
     void readOrSilence(double at, float &left, float &right) const;
@@ -92,6 +116,17 @@ private:
     double rate = 0.0;        // playhead advance per output frame; 0 = snap to target
     double naturalRate = 0.0; // advance per output frame at original speed
     float playGain = 0.0f; // declick ramp for play/pause
+
+    int loopSeenEpoch = 0;
+
+    // Slip: where playback would be had the loop or scratch not happened.
+    bool slipDetached = false;
+    double slipPosition = 0.0;
+
+    // Scratch: the playhead follows `scratchTarget` like a damped spring, so
+    // the coarse steps of touch events become smooth record movement.
+    bool scratchActive = false;
+    double scratchTarget = 0.0;
 
     // Short fade-out of the audio at the old position after a seek.
     double tailPosition = 0.0;

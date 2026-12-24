@@ -22,6 +22,28 @@ public final class Deck {
         case low = 0, mid = 1, high = 2
     }
 
+    public enum Effect: Int32, CaseIterable, Sendable {
+        case echo = 1, reverb, flanger, phaser, gate, crush
+
+        public var label: String {
+            switch self {
+            case .echo: "Eco"
+            case .reverb: "Reverb"
+            case .flanger: "Flanger"
+            case .phaser: "Phaser"
+            case .gate: "Gate"
+            case .crush: "Crusher"
+            }
+        }
+
+        /// Whether the effect has a length that follows the beat.
+        public var usesBeats: Bool { self != .reverb && self != .crush }
+    }
+
+    public static let hotCueCount = 8
+    /// Loop, beat-jump and effect lengths on offer, in beats.
+    public static let beatSizes: [Double] = [1.0 / 16, 1.0 / 8, 1.0 / 4, 1.0 / 2, 1, 2, 4, 8, 16, 32]
+
     public let index: Int
     public var name: String { index == 0 ? "A" : "B" }
 
@@ -54,6 +76,27 @@ public final class Deck {
     public var tempoPercent: Float { (tempoRatio - 1) * 100 }
     /// When on, tempo changes keep the track's original pitch.
     public private(set) var keyLockEnabled = false
+
+    // Performance
+    /// Hot cue positions in seconds; `nil` where a pad is empty.
+    public private(set) var hotCues: [TimeInterval?] = Array(repeating: nil, count: hotCueCount)
+    /// When on, hot cues and loops of a beat or more start on the nearest beat.
+    public private(set) var quantizeEnabled = true
+    /// The loop being repeated, if any.
+    public private(set) var loopRange: ClosedRange<TimeInterval>?
+    /// Start set with loop-in, waiting for loop-out.
+    public private(set) var loopInPoint: TimeInterval?
+    public private(set) var loopBeats: Double = 4
+    public private(set) var beatJumpBeats: Double = 4
+    public private(set) var slipEnabled = false
+    public private(set) var isScratching = false
+    public var isLooping: Bool { loopRange != nil }
+
+    // Effect
+    public private(set) var effect: Effect = .echo
+    public private(set) var effectEnabled = false
+    public private(set) var effectAmount: Float = 0.5
+    public private(set) var effectBeats: Double = 1
 
     // Mixer channel
     public private(set) var trimKnob: Float = 0 // -1…1 → ±12 dB
@@ -108,6 +151,7 @@ public final class Deck {
             cuePoint = 0
             isPlaying = false
             isCuePreviewing = false
+            resetPerformanceState()
         } catch {
             guard generation == loadGeneration else { return }
             loadError = error.localizedDescription
@@ -129,6 +173,15 @@ public final class Deck {
         isPlaying = false
         isLoading = false
         isCuePreviewing = false
+        resetPerformanceState()
+    }
+
+    /// Hot cues and loops belong to a track. (The library keeps them from Phase 4 on.)
+    private func resetPerformanceState() {
+        hotCues = Array(repeating: nil, count: Self.hotCueCount)
+        loopRange = nil
+        loopInPoint = nil
+        endScratch()
     }
 
     // MARK: - Transport
@@ -142,6 +195,8 @@ public final class Deck {
     public func seek(to seconds: TimeInterval) {
         guard hasTrack else { return }
         let target = min(max(seconds, 0), duration)
+        // Jumping out of a loop leaves it; otherwise it would never be reached again.
+        if let loopRange, !loopRange.contains(target) { exitLoop() }
         dj_deck_seek(core.pointer, deckIndex, target)
         position = target
     }
@@ -214,6 +269,180 @@ public final class Deck {
         setTempoSlider(offset / tempoRange.rawValue)
 
         dj_deck_sync_phase(core.pointer, deckIndex, Int32(master.index))
+    }
+
+    // MARK: - Beats
+
+    /// Length of a beat in track time. Half a second when the tempo is unknown.
+    private var beatLength: TimeInterval { analysis?.beatInterval ?? 0.5 }
+
+    /// The beat nearest to `time` when quantize is on and the track has a grid.
+    private func quantized(_ time: TimeInterval) -> TimeInterval {
+        guard quantizeEnabled, let interval = analysis?.beatInterval, let first = analysis?.firstBeatOffset
+        else { return time }
+        let beat = ((time - first) / interval).rounded()
+        return min(max(first + beat * interval, 0), duration)
+    }
+
+    public func setQuantize(_ enabled: Bool) {
+        quantizeEnabled = enabled
+    }
+
+    // MARK: - Hot cues
+
+    /// An empty pad stores the current position; a stored one jumps to it.
+    public func hotCuePressed(_ pad: Int) {
+        guard hasTrack, hotCues.indices.contains(pad) else { return }
+        if let time = hotCues[pad] {
+            seek(to: time)
+        } else {
+            hotCues[pad] = quantized(livePosition())
+        }
+    }
+
+    public func clearHotCue(_ pad: Int) {
+        guard hotCues.indices.contains(pad) else { return }
+        hotCues[pad] = nil
+    }
+
+    // MARK: - Loops
+
+    /// Starts a loop of `loopBeats` beats here, or leaves the current loop.
+    public func toggleLoop() {
+        guard hasTrack else { return }
+        if isLooping {
+            exitLoop()
+        } else {
+            // Short rolls start right where they are hit; longer loops on the beat.
+            let now = livePosition()
+            let start = loopBeats >= 1 ? quantized(now) : now
+            setLoop(from: start, to: start + loopBeats * beatLength)
+        }
+    }
+
+    public func loopIn() {
+        guard hasTrack else { return }
+        exitLoop()
+        loopInPoint = quantized(livePosition())
+    }
+
+    public func loopOut() {
+        guard hasTrack, let start = loopInPoint else { return }
+        setLoop(from: start, to: quantized(livePosition()))
+    }
+
+    public func exitLoop() {
+        loopRange = nil
+        loopInPoint = nil
+        dj_deck_clear_loop(core.pointer, deckIndex)
+    }
+
+    public func halveLoop() { resizeLoop(step: -1) }
+    public func doubleLoop() { resizeLoop(step: 1) }
+
+    public func setLoopBeats(_ beats: Double) {
+        loopBeats = beats
+        if let loopRange {
+            setLoop(from: loopRange.lowerBound, to: loopRange.lowerBound + beats * beatLength)
+        }
+    }
+
+    private func resizeLoop(step: Int) {
+        let sizes = Self.beatSizes
+        let current = sizes.firstIndex(of: loopBeats) ?? sizes.count / 2
+        let next = min(max(current + step, 0), sizes.count - 1)
+        guard next != current else { return }
+        loopBeats = sizes[next]
+        if let loopRange {
+            // Scale what is playing, so loops set by hand resize too.
+            let length = (loopRange.upperBound - loopRange.lowerBound) * (step > 0 ? 2 : 0.5)
+            setLoop(from: loopRange.lowerBound, to: loopRange.lowerBound + length)
+        }
+    }
+
+    private func setLoop(from start: TimeInterval, to end: TimeInterval) {
+        let start = max(start, 0)
+        let end = min(end, duration)
+        guard end - start >= 0.005 else { return }
+        loopRange = start...end
+        loopInPoint = nil
+        dj_deck_set_loop(core.pointer, deckIndex, start, end)
+    }
+
+    // MARK: - Beat jump
+
+    public func setBeatJumpBeats(_ beats: Double) {
+        beatJumpBeats = beats
+    }
+
+    /// Jumps `beatJumpBeats` beats back (`direction` < 0) or forward, keeping
+    /// the beat. An active loop moves along.
+    public func beatJump(direction: Int) {
+        guard hasTrack, direction != 0 else { return }
+        let delta = Double(direction.signum()) * beatJumpBeats * beatLength
+        if let loopRange {
+            let start = loopRange.lowerBound + delta
+            let end = loopRange.upperBound + delta
+            guard start >= 0, end <= duration else { return }
+            self.loopRange = start...end
+            dj_deck_set_loop(core.pointer, deckIndex, start, end)
+        }
+        dj_deck_jump(core.pointer, deckIndex, delta)
+    }
+
+    // MARK: - Slip and scratch
+
+    public func setSlip(_ enabled: Bool) {
+        slipEnabled = enabled
+        dj_deck_set_slip(core.pointer, deckIndex, enabled)
+    }
+
+    /// Where playback will continue when the loop or scratch ends, while slip
+    /// mode is keeping track of it.
+    public func liveSlipPosition() -> TimeInterval? {
+        let seconds = dj_deck_get_slip_position(core.pointer, deckIndex)
+        return seconds >= 0 ? seconds : nil
+    }
+
+    /// A finger landed on the record: hold it.
+    public func beginScratch() {
+        guard hasTrack, !isScratching else { return }
+        isScratching = true
+        dj_deck_set_scratching(core.pointer, deckIndex, true)
+    }
+
+    /// Moves the held record by `seconds` of track time (negative = backwards).
+    public func scratch(by seconds: TimeInterval) {
+        guard isScratching else { return }
+        dj_deck_scratch_move(core.pointer, deckIndex, seconds)
+    }
+
+    public func endScratch() {
+        guard isScratching else { return }
+        isScratching = false
+        dj_deck_set_scratching(core.pointer, deckIndex, false)
+    }
+
+    // MARK: - Effect
+
+    public func setEffect(_ effect: Effect) {
+        self.effect = effect
+        dj_deck_set_fx_type(core.pointer, deckIndex, effect.rawValue)
+    }
+
+    public func setEffectEnabled(_ enabled: Bool) {
+        effectEnabled = enabled
+        dj_deck_set_fx_enabled(core.pointer, deckIndex, enabled)
+    }
+
+    public func setEffectAmount(_ amount: Float) {
+        effectAmount = min(max(amount, 0), 1)
+        dj_deck_set_fx_amount(core.pointer, deckIndex, effectAmount)
+    }
+
+    public func setEffectBeats(_ beats: Double) {
+        effectBeats = beats
+        dj_deck_set_fx_beats(core.pointer, deckIndex, Float(beats))
     }
 
     // MARK: - Mixer channel

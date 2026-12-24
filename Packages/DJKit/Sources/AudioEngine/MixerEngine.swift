@@ -20,6 +20,8 @@ public final class MixerEngine {
     /// Deck A and deck B.
     public let decks: [Deck]
 
+    public let sampler: Sampler
+
     /// -1 = deck A only, 0 = centre, +1 = deck B only.
     public private(set) var crossfader: Float = 0
     public private(set) var masterGain: Float = 1
@@ -43,6 +45,7 @@ public final class MixerEngine {
         let core = CoreHandle(sampleRate: 48_000)
         self.core = core
         decks = (0..<Int(DJ_DECK_COUNT)).map { Deck(core: core, index: $0) }
+        sampler = Sampler(core: core)
 
         configurationObserver = NotificationCenter.default.addObserver(
             forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main
@@ -202,5 +205,6 @@ public final class MixerEngine {
         if right != peakRight { peakRight = right }
 
         for deck in decks { deck.refresh() }
+        sampler.refresh()
     }
 }

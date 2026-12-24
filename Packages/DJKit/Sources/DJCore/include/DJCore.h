@@ -17,6 +17,20 @@ extern "C" {
 #endif
 
 #define DJ_DECK_COUNT 2
+#define DJ_SAMPLER_SLOT_COUNT 8
+#define DJ_BUILTIN_SAMPLE_COUNT 8
+
+// Effect types for dj_deck_set_fx_type().
+enum {
+    DJ_FX_NONE = 0,
+    DJ_FX_ECHO = 1,    // repeats; keeps ringing after it is switched off
+    DJ_FX_REVERB = 2,  // room; keeps ringing after it is switched off
+    DJ_FX_FLANGER = 3, // sweeping comb filter
+    DJ_FX_PHASER = 4,  // sweeping notches
+    DJ_FX_GATE = 5,    // chops the sound in time with the beat
+    DJ_FX_CRUSH = 6,   // lower sample rate and bit depth
+    DJ_FX_COUNT = 7
+};
 
 typedef struct DJEngine DJEngine;
 typedef struct DJTrack DJTrack;
@@ -117,6 +131,39 @@ void dj_deck_set_beatgrid(DJEngine *engine, int32_t deck, double bpm, double fir
 // dj_deck_set_tempo().
 void dj_deck_sync_phase(DJEngine *engine, int32_t deck, int32_t master_deck);
 
+// Loop: when the playhead reaches `end_seconds` it returns to
+// `start_seconds`. If the playhead is already past the end it is wrapped into
+// the loop at once. Loops shorter than 64 samples are ignored.
+void dj_deck_set_loop(DJEngine *engine, int32_t deck, double start_seconds, double end_seconds);
+void dj_deck_clear_loop(DJEngine *engine, int32_t deck);
+
+// Moves the playhead by `delta_seconds` from wherever it is when the audio
+// thread handles the request, so a jump of whole beats keeps the beat.
+void dj_deck_jump(DJEngine *engine, int32_t deck, double delta_seconds);
+
+// Slip mode: while a loop or a scratch is active, a second, silent playhead
+// keeps running as if nothing had happened; when the loop or scratch ends,
+// playback continues from there.
+void dj_deck_set_slip(DJEngine *engine, int32_t deck, bool enabled);
+// Where the silent playhead is, in seconds, or -1 when it is not running.
+double dj_deck_get_slip_position(DJEngine *engine, int32_t deck);
+
+// Scratch: while on, the track is held like a record under a hand and only
+// moves when dj_deck_scratch_move() pushes it, forwards or backwards. It is
+// heard even if the deck is paused. Key lock is bypassed meanwhile.
+void dj_deck_set_scratching(DJEngine *engine, int32_t deck, bool scratching);
+// Moves the held record by `delta_seconds` of track time. Deltas add up.
+void dj_deck_scratch_move(DJEngine *engine, int32_t deck, double delta_seconds);
+
+// One effect per deck, after EQ and filter, before the fader.
+void dj_deck_set_fx_type(DJEngine *engine, int32_t deck, int32_t type); // DJ_FX_*
+void dj_deck_set_fx_enabled(DJEngine *engine, int32_t deck, bool enabled);
+// How much of the effect is heard, clamped to [0, 1].
+void dj_deck_set_fx_amount(DJEngine *engine, int32_t deck, float amount);
+// Echo time, or length of one sweep or gate cycle, in beats; clamped to
+// [1/16, 16]. Without a beat grid a beat is taken as half a second.
+void dj_deck_set_fx_beats(DJEngine *engine, int32_t deck, float beats);
+
 // Input gain (trim), linear, clamped to [0, 4].
 void dj_deck_set_trim(DJEngine *engine, int32_t deck, float linear_gain);
 // Channel fader, linear, clamped to [0, 1].
@@ -130,6 +177,23 @@ void dj_deck_set_filter(DJEngine *engine, int32_t deck, float amount);
 
 // Channel peak after trim, EQ and filter, before the fader. Reading resets it.
 float dj_deck_get_peak(DJEngine *engine, int32_t deck, int32_t channel);
+
+// --------------------------------------------------------------- Sampler
+// `slot` is 0 … DJ_SAMPLER_SLOT_COUNT - 1. The sampler is mixed into the
+// master after the crossfader.
+
+// Takes ownership of `sample`. Pass NULL to empty the slot.
+void dj_sampler_load(DJEngine *engine, int32_t slot, DJTrack *sample);
+// Plays the slot from its start, cutting off a previous hit.
+void dj_sampler_trigger(DJEngine *engine, int32_t slot);
+void dj_sampler_stop(DJEngine *engine, int32_t slot);
+bool dj_sampler_is_playing(DJEngine *engine, int32_t slot);
+// Linear gain for all slots, clamped to [0, 2].
+void dj_sampler_set_gain(DJEngine *engine, float linear_gain);
+
+// Synthesises built-in sound `kind` (0 … DJ_BUILTIN_SAMPLE_COUNT - 1: kick,
+// snare, clap, hi-hat, horn, siren, laser, riser). NULL if out of range.
+DJTrack *dj_sample_create_builtin(int32_t kind);
 
 #ifdef __cplusplus
 }

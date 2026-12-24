@@ -1,6 +1,7 @@
 #include "DJCore.h"
 
 #include "Deck.h"
+#include "Sampler.h"
 
 #include <algorithm>
 #include <atomic>
@@ -30,13 +31,17 @@ struct DJEngine {
     // Meters: written by the audio thread, consumed by control threads.
     std::atomic<float> peak[2] = {{0.0f}, {0.0f}};
 
+    std::atomic<float> samplerGain{1.0f};
+
     Deck decks[DJ_DECK_COUNT];
+    SamplerSlot sampler[DJ_SAMPLER_SLOT_COUNT];
 
     // Audio-thread-only state.
     float smoothedGain = 1.0f;
     float smoothedToneLevel = 0.0f;
     double tonePhase = 0.0;
     float limiterGain = 1.0f;
+    float samplerGainCurrent = 1.0f;
 
     void render(float *left, float *right, int32_t frameCount) {
         const double rate = sampleRate.load(std::memory_order_relaxed);
@@ -48,6 +53,9 @@ struct DJEngine {
             static_cast<float>(1.0 - std::exp(-1.0 / (kLimiterReleaseSeconds * rate)));
 
         for (Deck &deck : decks) deck.beginBlock();
+        for (SamplerSlot &slot : sampler) slot.beginBlock();
+        // One gain step per render call is fine for a volume knob.
+        samplerGainCurrent = samplerGain.load(std::memory_order_relaxed);
         for (int d = 0; d < DJ_DECK_COUNT; ++d) {
             const int master = decks[d].syncRequest.exchange(-1, std::memory_order_relaxed);
             if (master >= 0 && master < DJ_DECK_COUNT && master != d) {
@@ -68,6 +76,9 @@ struct DJEngine {
                                  static_cast<float>(std::cos(fade * kHalfPi)));
             decks[1].renderChunk(busLeft, busRight, count, rate,
                                  static_cast<float>(std::sin(fade * kHalfPi)));
+            for (SamplerSlot &slot : sampler) {
+                slot.renderChunk(busLeft, busRight, count, rate, samplerGainCurrent);
+            }
 
             for (int i = 0; i < count; ++i) {
                 smoothedGain += (targetGain - smoothedGain) * smoothing;
@@ -109,6 +120,10 @@ Deck *deckAt(DJEngine *engine, int32_t index) {
     return index >= 0 && index < DJ_DECK_COUNT ? &engine->decks[index] : nullptr;
 }
 
+SamplerSlot *slotAt(DJEngine *engine, int32_t index) {
+    return index >= 0 && index < DJ_SAMPLER_SLOT_COUNT ? &engine->sampler[index] : nullptr;
+}
+
 } // namespace
 
 // ---------------------------------------------------------------- Engine
@@ -133,6 +148,7 @@ void dj_engine_render(DJEngine *engine, float *left, float *right, int32_t frame
 
 void dj_engine_collect_garbage(DJEngine *engine) {
     for (Deck &deck : engine->decks) deck.collectGarbage();
+    for (SamplerSlot &slot : engine->sampler) slot.collectGarbage();
 }
 
 void dj_engine_set_master_gain(DJEngine *engine, float linear_gain) {
@@ -281,4 +297,91 @@ float dj_deck_get_peak(DJEngine *engine, int32_t deck, int32_t channel) {
     Deck *d = deckAt(engine, deck);
     if (d == nullptr || channel < 0 || channel > 1) return 0.0f;
     return d->peak[channel].exchange(0.0f, std::memory_order_relaxed);
+}
+
+void dj_deck_set_loop(DJEngine *engine, int32_t deck, double start_seconds, double end_seconds) {
+    Deck *d = deckAt(engine, deck);
+    if (d == nullptr || !(start_seconds >= 0.0) || !(end_seconds > start_seconds)) return;
+    d->loopStartSeconds.store(start_seconds, std::memory_order_relaxed);
+    d->loopEndSeconds.store(end_seconds, std::memory_order_relaxed);
+    d->loopActive.store(true, std::memory_order_relaxed);
+    d->loopEpoch.fetch_add(1, std::memory_order_relaxed);
+}
+
+void dj_deck_clear_loop(DJEngine *engine, int32_t deck) {
+    if (Deck *d = deckAt(engine, deck)) d->loopActive.store(false, std::memory_order_relaxed);
+}
+
+void dj_deck_jump(DJEngine *engine, int32_t deck, double delta_seconds) {
+    Deck *d = deckAt(engine, deck);
+    if (d != nullptr && std::isfinite(delta_seconds)) atomicAdd(d->pendingJumpSeconds, delta_seconds);
+}
+
+void dj_deck_set_slip(DJEngine *engine, int32_t deck, bool enabled) {
+    if (Deck *d = deckAt(engine, deck)) d->slip.store(enabled, std::memory_order_relaxed);
+}
+
+double dj_deck_get_slip_position(DJEngine *engine, int32_t deck) {
+    Deck *d = deckAt(engine, deck);
+    return d != nullptr ? d->slipPositionSeconds.load(std::memory_order_relaxed) : -1.0;
+}
+
+void dj_deck_set_scratching(DJEngine *engine, int32_t deck, bool scratching) {
+    if (Deck *d = deckAt(engine, deck)) d->scratching.store(scratching, std::memory_order_relaxed);
+}
+
+void dj_deck_scratch_move(DJEngine *engine, int32_t deck, double delta_seconds) {
+    Deck *d = deckAt(engine, deck);
+    if (d != nullptr && std::isfinite(delta_seconds)) atomicAdd(d->scratchDeltaSeconds, delta_seconds);
+}
+
+void dj_deck_set_fx_type(DJEngine *engine, int32_t deck, int32_t type) {
+    Deck *d = deckAt(engine, deck);
+    if (d == nullptr || type < DJ_FX_NONE || type >= DJ_FX_COUNT) return;
+    d->fx.type.store(type, std::memory_order_relaxed);
+}
+
+void dj_deck_set_fx_enabled(DJEngine *engine, int32_t deck, bool enabled) {
+    if (Deck *d = deckAt(engine, deck)) d->fx.enabled.store(enabled, std::memory_order_relaxed);
+}
+
+void dj_deck_set_fx_amount(DJEngine *engine, int32_t deck, float amount) {
+    if (Deck *d = deckAt(engine, deck)) {
+        d->fx.amount.store(std::clamp(amount, 0.0f, 1.0f), std::memory_order_relaxed);
+    }
+}
+
+void dj_deck_set_fx_beats(DJEngine *engine, int32_t deck, float beats) {
+    if (Deck *d = deckAt(engine, deck)) {
+        d->fx.beats.store(std::clamp(beats, 1.0f / 16.0f, 16.0f), std::memory_order_relaxed);
+    }
+}
+
+// --------------------------------------------------------------- Sampler
+
+void dj_sampler_load(DJEngine *engine, int32_t slot, DJTrack *sample) {
+    SamplerSlot *s = slotAt(engine, slot);
+    if (s == nullptr) {
+        delete sample;
+        return;
+    }
+    if (sample == nullptr) sample = dj_track_create(0, 44100.0); // empty sample = empty slot
+    if (sample != nullptr) s->load(sample);
+}
+
+void dj_sampler_trigger(DJEngine *engine, int32_t slot) {
+    if (SamplerSlot *s = slotAt(engine, slot)) s->trigger();
+}
+
+void dj_sampler_stop(DJEngine *engine, int32_t slot) {
+    if (SamplerSlot *s = slotAt(engine, slot)) s->stop();
+}
+
+bool dj_sampler_is_playing(DJEngine *engine, int32_t slot) {
+    SamplerSlot *s = slotAt(engine, slot);
+    return s != nullptr && s->playing.load(std::memory_order_relaxed);
+}
+
+void dj_sampler_set_gain(DJEngine *engine, float linear_gain) {
+    engine->samplerGain.store(std::clamp(linear_gain, 0.0f, 2.0f), std::memory_order_relaxed);
 }

@@ -93,6 +93,34 @@ final class DJCoreTests: XCTestCase {
         XCTAssertEqual(dj_deck_get_position(engine, 1), 0.25, accuracy: 0.001)
     }
 
+    func testLoopKeepsPlayheadInside() {
+        loadSine(deck: 0, seconds: 4)
+        dj_deck_set_playing(engine, 0, true)
+        dj_deck_set_loop(engine, 0, 0.5, 1.0)
+        render(seconds: 2.2)
+        let position = dj_deck_get_position(engine, 0)
+        XCTAssertTrue(position >= 0.5 && position < 1.0, "position \(position)")
+        dj_deck_clear_loop(engine, 0)
+        render(seconds: 1.0)
+        XCTAssertGreaterThan(dj_deck_get_position(engine, 0), 1.0)
+    }
+
+    func testEffectConstantsMatchTheCore() {
+        // Deck.Effect in AudioEngine relies on these raw values.
+        XCTAssertEqual(Int(DJ_FX_ECHO), 1)
+        XCTAssertEqual(Int(DJ_FX_CRUSH), 6)
+    }
+
+    func testSamplerPlaysBuiltInSound() {
+        XCTAssertNil(dj_sample_create_builtin(DJ_BUILTIN_SAMPLE_COUNT))
+        dj_sampler_load(engine, 0, dj_sample_create_builtin(0))
+        dj_sampler_trigger(engine, 0)
+        XCTAssertTrue(dj_sampler_is_playing(engine, 0))
+        XCTAssertGreaterThan(render(seconds: 0.05), 0.2)
+        render(seconds: 1.0)
+        XCTAssertFalse(dj_sampler_is_playing(engine, 0))
+    }
+
     func testPeakResetsAfterRead() {
         dj_engine_set_test_tone(engine, true, 1_000)
         render(seconds: 0.5)

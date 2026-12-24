@@ -6,12 +6,14 @@ public enum TrackLoadError: LocalizedError {
     case empty
     case tooLong
     case outOfMemory
+    case sampleTooLong
 
     public var errorDescription: String? {
         switch self {
         case .empty: "El archivo no contiene audio."
         case .tooLong: "La pista supera la duración máxima de 60 minutos."
         case .outOfMemory: "No hay memoria suficiente para cargar la pista."
+        case .sampleTooLong: "Los sonidos del sampler pueden durar como máximo un minuto."
         }
     }
 }
@@ -31,6 +33,13 @@ struct LoadedTrack: @unchecked Sendable {
     }
 }
 
+/// A decoded sound for a sampler pad.
+struct LoadedSample: @unchecked Sendable {
+    /// Owned by this value until it is passed to `dj_sampler_load`.
+    let handle: OpaquePointer
+    let name: String
+}
+
 /// Decodes audio files (MP3, AAC, WAV, AIFF, FLAC, ALAC) into memory and analyses them.
 enum TrackLoader {
     static let maximumDuration: TimeInterval = 60 * 60
@@ -41,7 +50,7 @@ enum TrackLoader {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
 
-        let (handle, duration) = try decode(url: url)
+        let (handle, duration) = try decode(url: url, limit: maximumDuration, tooLong: .tooLong)
         let (analysis, waveform) = analyse(handle)
         let (title, artist) = await metadata(url: url)
         return LoadedTrack(
@@ -52,6 +61,17 @@ enum TrackLoader {
             analysis: analysis,
             waveform: waveform
         )
+    }
+
+    static let maximumSampleDuration: TimeInterval = 60
+
+    /// Decodes a short sound for the sampler. No analysis. Call it off the main actor.
+    static func loadSample(url: URL) throws -> LoadedSample {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+
+        let (handle, _) = try decode(url: url, limit: maximumSampleDuration, tooLong: .sampleTooLong)
+        return LoadedSample(handle: handle, name: url.deletingPathExtension().lastPathComponent)
     }
 
     private static func analyse(_ track: OpaquePointer) -> (AnalysisResult, WaveformData?) {
@@ -76,13 +96,15 @@ enum TrackLoader {
         return (analysis, waveform)
     }
 
-    private static func decode(url: URL) throws -> (OpaquePointer, TimeInterval) {
+    private static func decode(
+        url: URL, limit: TimeInterval, tooLong: TrackLoadError
+    ) throws -> (OpaquePointer, TimeInterval) {
         let file = try AVAudioFile(forReading: url)
         let format = file.processingFormat // deinterleaved Float32 at the file's rate
         let totalFrames = file.length
         guard totalFrames > 0, format.channelCount > 0 else { throw TrackLoadError.empty }
-        guard Double(totalFrames) / format.sampleRate <= maximumDuration else {
-            throw TrackLoadError.tooLong
+        guard Double(totalFrames) / format.sampleRate <= limit else {
+            throw tooLong
         }
         guard let track = dj_track_create(totalFrames, format.sampleRate),
               let left = dj_track_channel(track, 0),

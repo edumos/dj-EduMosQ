@@ -15,7 +15,7 @@ jobs:
         runner: [macos-latest, macos-15-intel]
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Test audio core
         run: Scripts/test-core.sh

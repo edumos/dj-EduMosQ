@@ -14,14 +14,15 @@ struct DeckView: View {
     @State private var isCueHeld = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 12) {
             header
             ScrollingWaveform(deck: deck)
-                .frame(height: 110)
+                .frame(height: 96)
             WaveformOverview(deck: deck, tint: tint)
                 .frame(height: 40)
             times
             analysisRow
+            PerformancePanel(deck: deck, tint: tint)
             HStack(alignment: .bottom, spacing: 16) {
                 transport
                 Spacer(minLength: 0)

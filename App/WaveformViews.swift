@@ -35,6 +35,31 @@ enum WaveformRenderer {
         path.addRect(CGRect(x: left, y: half - height, width: width, height: height * 2))
     }
 
+    /// Colours of the eight hot cue pads.
+    static let hotCueColors: [Color] = [
+        Color(red: 1.0, green: 0.27, blue: 0.27), Color(red: 1.0, green: 0.6, blue: 0.1),
+        Color(red: 1.0, green: 0.87, blue: 0.2), Color(red: 0.35, green: 0.85, blue: 0.35),
+        Color(red: 0.2, green: 0.85, blue: 0.85), Color(red: 0.3, green: 0.55, blue: 1.0),
+        Color(red: 0.7, green: 0.45, blue: 1.0), Color(red: 1.0, green: 0.45, blue: 0.8),
+    ]
+    static let loopColor = Color(red: 0.3, green: 0.9, blue: 0.45)
+
+    static func hotCueColor(_ pad: Int) -> Color {
+        hotCueColors[pad % hotCueColors.count]
+    }
+
+    /// Shades the span between two x positions, e.g. a loop.
+    static func drawRegion(_ context: inout GraphicsContext, size: CGSize, from: Double, to: Double, color: Color) {
+        let left = max(from, 0), right = min(to, Double(size.width))
+        guard right > left else { return }
+        context.fill(
+            Path(CGRect(x: left, y: 0, width: right - left, height: Double(size.height))),
+            with: .color(color.opacity(0.22))
+        )
+        drawMarker(&context, size: size, x: from, color: color)
+        drawMarker(&context, size: size, x: to, color: color)
+    }
+
     static func drawMarker(_ context: inout GraphicsContext, size: CGSize, x: Double, color: Color, width: Double = 2) {
         guard x >= -width, x <= Double(size.width) + width else { return }
         context.fill(
@@ -45,12 +70,14 @@ enum WaveformRenderer {
 }
 
 /// Zoomed waveform that scrolls under a fixed playhead in the centre, with the
-/// beat grid on top. Drag sideways to move through the track.
+/// beat grid, loop and hot cues on top. It is also the scratch surface:
+/// touching it holds the track like a hand on a record, and dragging moves it.
 struct ScrollingWaveform: View {
     let deck: Deck
 
     private let secondsVisible = 8.0
-    @State private var dragStart: TimeInterval?
+    @State private var lastTranslation: CGFloat?
+    @GestureState private var isTouching = false
 
     var body: some View {
         GeometryReader { proxy in
@@ -63,6 +90,10 @@ struct ScrollingWaveform: View {
                 let cuePoint = deck.cuePoint
                 let duration = deck.duration
                 let visible = secondsVisible
+                let loopRange = deck.loopRange
+                let loopInPoint = deck.loopInPoint
+                let hotCues = deck.hotCues
+                let slipPosition = deck.liveSlipPosition()
 
                 Canvas { context, size in
                     let pointsPerSecond = Double(size.width) / visible
@@ -82,6 +113,17 @@ struct ScrollingWaveform: View {
                         }
                     }
 
+                    if let loopRange {
+                        WaveformRenderer.drawRegion(
+                            &context, size: size, from: xOf(loopRange.lowerBound),
+                            to: xOf(loopRange.upperBound), color: WaveformRenderer.loopColor
+                        )
+                    } else if let loopInPoint {
+                        WaveformRenderer.drawMarker(
+                            &context, size: size, x: xOf(loopInPoint), color: WaveformRenderer.loopColor
+                        )
+                    }
+
                     if let beatInterval, beatInterval > 0.05 {
                         var beat = ((max(start, 0) - firstBeat) / beatInterval).rounded(.up)
                         while true {
@@ -97,6 +139,18 @@ struct ScrollingWaveform: View {
                     if duration > 0 {
                         WaveformRenderer.drawMarker(&context, size: size, x: xOf(cuePoint), color: .orange)
                     }
+                    for (pad, time) in hotCues.enumerated() {
+                        guard let time else { continue }
+                        WaveformRenderer.drawMarker(
+                            &context, size: size, x: xOf(time), color: WaveformRenderer.hotCueColor(pad), width: 3
+                        )
+                    }
+                    if let slipPosition {
+                        // Where playback continues once the loop or scratch ends.
+                        WaveformRenderer.drawMarker(
+                            &context, size: size, x: xOf(slipPosition), color: .white.opacity(0.7)
+                        )
+                    }
                     WaveformRenderer.drawMarker(&context, size: size, x: Double(size.width) / 2, color: .red)
                 }
             }
@@ -104,16 +158,24 @@ struct ScrollingWaveform: View {
             .clipShape(RoundedRectangle(cornerRadius: 6))
             .contentShape(Rectangle())
             .gesture(
-                DragGesture(minimumDistance: 2)
+                DragGesture(minimumDistance: 0)
+                    .updating($isTouching) { _, touching, _ in touching = true }
                     .onChanged { gesture in
                         guard deck.hasTrack, proxy.size.width > 0 else { return }
-                        let start = dragStart ?? deck.livePosition()
-                        dragStart = start
-                        let seconds = Double(gesture.translation.width / proxy.size.width) * secondsVisible
-                        deck.seek(to: start - seconds)
+                        if lastTranslation == nil { deck.beginScratch() }
+                        let moved = gesture.translation.width - (lastTranslation ?? 0)
+                        lastTranslation = gesture.translation.width
+                        // Dragging the picture left moves the track forwards.
+                        deck.scratch(by: -Double(moved / proxy.size.width) * secondsVisible)
                     }
-                    .onEnded { _ in dragStart = nil }
             )
+            // Also fires when the system cancels the touch, unlike onEnded.
+            .onChange(of: isTouching) { _, touching in
+                if !touching {
+                    lastTranslation = nil
+                    deck.endScratch()
+                }
+            }
         }
         .accessibilityHidden(true) // the overview below carries the position for VoiceOver
     }
@@ -134,6 +196,9 @@ struct WaveformOverview: View {
             let played = self.progress
             let cueFraction = deck.duration > 0 ? deck.cuePoint / deck.duration : nil
             let fallbackColor = self.tint
+            let duration = deck.duration
+            let loopRange = deck.loopRange
+            let hotCues = deck.hotCues
 
             Canvas { context, size in
                 let width = Double(size.width)
@@ -153,6 +218,21 @@ struct WaveformOverview: View {
                         Path(CGRect(x: 0, y: 0, width: width * played, height: Double(size.height))),
                         with: .color(fallbackColor.opacity(0.45))
                     )
+                }
+                if duration > 0 {
+                    if let loopRange {
+                        WaveformRenderer.drawRegion(
+                            &context, size: size, from: width * loopRange.lowerBound / duration,
+                            to: width * loopRange.upperBound / duration, color: WaveformRenderer.loopColor
+                        )
+                    }
+                    for (pad, time) in hotCues.enumerated() {
+                        guard let time else { continue }
+                        WaveformRenderer.drawMarker(
+                            &context, size: size, x: width * time / duration,
+                            color: WaveformRenderer.hotCueColor(pad)
+                        )
+                    }
                 }
                 if let cueFraction {
                     WaveformRenderer.drawMarker(&context, size: size, x: width * cueFraction, color: .orange)
