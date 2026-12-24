@@ -35,3 +35,13 @@ jobs:
             -scheme Cabina \
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO
+
+      # What ships: optimised, and for a real device rather than the simulator.
+      - name: Build release for iOS devices
+        run: |
+          xcodebuild build \
+            -project Cabina.xcodeproj \
+            -scheme Cabina \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO

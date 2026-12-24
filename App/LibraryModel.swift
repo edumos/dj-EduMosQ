@@ -22,6 +22,7 @@ final class LibraryModel {
 
     @ObservationIgnored private let store: LibraryStore
     @ObservationIgnored private var analysisTask: Task<Void, Never>?
+    @ObservationIgnored private weak var mixer: MixerEngine?
     /// Tracks whose analysis failed in this session; not retried until relaunch.
     @ObservationIgnored private var failedAnalysis: Set<UUID> = []
 
@@ -118,6 +119,7 @@ final class LibraryModel {
 
     /// Saves cue points with their track whenever they change on a deck.
     func attach(to mixer: MixerEngine) {
+        self.mixer = mixer
         for deck in mixer.decks {
             deck.onCuesChanged = { [weak self, weak deck] in
                 guard let self, let deck else { return }
@@ -192,6 +194,11 @@ final class LibraryModel {
         guard analysisTask == nil else { return }
         analysisTask = Task { [weak self] in
             while let next = self?.nextToAnalyse() {
+                // Analysing is heavy work: leave the processor to the music
+                // while something is playing.
+                while self?.mixer?.decks.contains(where: \.isPlaying) == true {
+                    try? await Task.sleep(for: .seconds(2))
+                }
                 await self?.analyse(next)
             }
             self?.analysingTrackID = nil

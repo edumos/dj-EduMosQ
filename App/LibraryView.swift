@@ -28,6 +28,7 @@ struct LibraryView: View {
     @State private var isImporting = false
     @State private var isNamingPlaylist = false
     @State private var playlistName = ""
+    @State private var trackToDelete: Track?
 
     var body: some View {
         NavigationStack {
@@ -53,6 +54,19 @@ struct LibraryView: View {
                     playlistName = ""
                 }
                 Button("Cancelar", role: .cancel) { playlistName = "" }
+            }
+            .confirmationDialog(
+                "¿Eliminar «\(trackToDelete?.title ?? "")»?",
+                isPresented: Binding(get: { trackToDelete != nil }, set: { if !$0 { trackToDelete = nil } }),
+                titleVisibility: .visible
+            ) {
+                Button("Eliminar pista y archivo", role: .destructive) {
+                    if let track = trackToDelete { model.delete(track) }
+                    trackToDelete = nil
+                }
+                Button("Cancelar", role: .cancel) { trackToDelete = nil }
+            } message: {
+                Text("Se borra de la biblioteca y de todas las playlists, junto con su archivo dentro de la app. No se puede deshacer.")
             }
             .onAppear { model.rescan() }
         }
@@ -189,7 +203,7 @@ struct LibraryView: View {
         if case .playlist(let id) = source {
             Button("Quitar de esta playlist") { model.remove(track, fromPlaylist: id) }
         }
-        Button("Eliminar de la biblioteca", role: .destructive) { model.delete(track) }
+        Button("Eliminar de la biblioteca…", role: .destructive) { trackToDelete = track }
     }
 
     private func load(_ track: Track, into deck: Deck) {

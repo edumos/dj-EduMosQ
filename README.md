@@ -24,6 +24,9 @@ Scripts/test-core.sh                        # núcleo C++; también funciona en 
 swift test --package-path Packages/DJKit    # requiere macOS
 ```
 
+Lo que falta para publicar, y qué probar en un dispositivo, está en
+[docs/LANZAMIENTO.md](docs/LANZAMIENTO.md).
+
 ## Estructura
 
 | Ruta | Contenido |
