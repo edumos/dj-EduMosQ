@@ -46,6 +46,23 @@ public:
         }
     }
 
+    // General complex transforms, in place on real() and imag().
+    std::vector<float> &real() { return re; }
+    std::vector<float> &imag() { return im; }
+    const std::vector<float> &hann() const { return window; }
+    void forward() { transform(); }
+    void inverse() {
+        // Swapping the parts turns the forward transform into the inverse.
+        re.swap(im);
+        transform();
+        re.swap(im);
+        const float scale = 1.0f / static_cast<float>(n);
+        for (int i = 0; i < n; ++i) {
+            re[i] *= scale;
+            im[i] *= scale;
+        }
+    }
+
 private:
     void transform() {
         for (int i = 0; i < n; ++i) {

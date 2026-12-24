@@ -44,7 +44,7 @@ public enum TrackInspector {
     /// Slow: decodes and analyses the whole file, on a background thread.
     public static func inspect(url: URL) async throws -> TrackFacts {
         try await Task.detached(priority: .utility) {
-            let loaded = try await TrackLoader.load(url: url, known: nil)
+            let loaded = try await TrackLoader.load(url: url, known: nil, separatesStems: false)
             loaded.discard()
             return loaded.facts
         }.value
@@ -60,6 +60,8 @@ struct LoadedTrack: @unchecked Sendable {
     let duration: TimeInterval
     let analysis: AnalysisResult
     let waveform: WaveformData?
+    /// Whether the track was split into drums and melody.
+    var hasStems = false
 
     func discard() {
         dj_track_destroy(handle)
@@ -83,16 +85,18 @@ enum TrackLoader {
 
     /// Slow: decodes the whole file and, unless `known` already carries the
     /// analysis with its waveform, analyses it. Call it off the main actor.
-    static func load(url: URL, known: TrackFacts?) async throws -> LoadedTrack {
+    /// `separatesStems` adds several seconds and doubles the track's memory.
+    static func load(url: URL, known: TrackFacts?, separatesStems: Bool) async throws -> LoadedTrack {
         // Files picked through the document browser need this to be readable.
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
 
         let (handle, duration) = try decode(url: url, limit: maximumDuration, tooLong: .tooLong)
+        let hasStems = separatesStems && dj_track_separate_stems(handle)
         if let known, let waveform = known.waveform {
             return LoadedTrack(
                 handle: handle, title: known.title, artist: known.artist, duration: duration,
-                analysis: known.analysis, waveform: waveform
+                analysis: known.analysis, waveform: waveform, hasStems: hasStems
             )
         }
         let (analysis, waveform) = analyse(handle)
@@ -103,7 +107,8 @@ enum TrackLoader {
             artist: artist,
             duration: duration,
             analysis: analysis,
-            waveform: waveform
+            waveform: waveform,
+            hasStems: hasStems
         )
     }
 

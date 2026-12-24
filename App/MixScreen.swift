@@ -10,6 +10,7 @@ struct MixScreen: View {
     @Environment(MixerEngine.self) private var mixer
     @Environment(LibraryModel.self) private var library
     @Environment(ControllerCoordinator.self) private var controllers
+    @Environment(AutomixController.self) private var automix
     @State private var showsEngineStatus = false
     @State private var showsSampler = false
 
@@ -68,6 +69,8 @@ struct MixScreen: View {
             .tint(.red)
             .accessibilityLabel(mixer.recorder.isRecording ? "Detener la grabación" : "Grabar la mezcla")
 
+            automixMenu
+
             if let error = mixer.recorder.lastError {
                 Text(error).font(.caption).foregroundStyle(.red).lineLimit(1)
             }
@@ -86,6 +89,28 @@ struct MixScreen: View {
         .font(.system(size: 13, weight: .semibold))
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
+    }
+
+    private var automixMenu: some View {
+        @Bindable var automix = automix
+        return Menu {
+            if automix.isRunning {
+                Section("Siguiente: \(automix.upNext?.title ?? "nada más en la cola")") {
+                    Button("Pasar a la siguiente", systemImage: "forward.end.fill") { automix.skip() }
+                    Button("Detener automix", systemImage: "stop.fill", role: .destructive) { automix.stop() }
+                }
+            } else {
+                Text("Para empezar, abre la biblioteca y elige Automix en la lista que quieras.")
+            }
+            Picker("Duración de la mezcla", selection: $automix.transitionSeconds) {
+                ForEach([4.0, 8.0, 16.0, 32.0], id: \.self) { Text("\(Int($0)) s").tag($0) }
+            }
+            Toggle("Igualar tempo y compás", isOn: $automix.matchesTempo)
+            Toggle("Orden aleatorio", isOn: $automix.shuffles)
+        } label: {
+            Label("Automix", systemImage: automix.isRunning ? "wand.and.stars" : "wand.and.stars.inverse")
+        }
+        .tint(automix.isRunning ? Color.green : nil)
     }
 
     /// What the controller's browse knob has selected, shown while it turns.

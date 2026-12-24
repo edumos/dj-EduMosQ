@@ -22,8 +22,13 @@ struct DJTrack {
     int64_t frames = 0;
     double sampleRate = 44100.0;
     std::unique_ptr<float[]> storage[2];
+    // Percussive part, when stems were prepared. The rest of the track is
+    // what remains after taking this away from `storage`.
+    std::unique_ptr<float[]> percussiveStorage[2];
 
     float *channel(int index) { return storage[index].get() + kPadBefore; }
+    bool hasStems() const { return percussiveStorage[0] != nullptr && percussiveStorage[1] != nullptr; }
+    const float *percussive(int index) const { return percussiveStorage[index].get() + kPadBefore; }
 };
 
 // Adds to an atomic double (std::atomic<double>::fetch_add needs C++20).
@@ -70,6 +75,7 @@ public:
 
     EffectUnit fx;
 
+    std::atomic<float> stemGain[2] = {{1.0f}, {1.0f}}; // drums, melody
     std::atomic<bool> cue{false}; // pre-listen in the headphones
     std::atomic<float> trim{1.0f};
     std::atomic<float> fader{1.0f};
@@ -99,6 +105,7 @@ private:
     void jumpToFrame(double frame);
     void startTail();
     void resetStretch();
+    void readTrack(double at, float &left, float &right) const;
     void readOrSilence(double at, float &left, float &right) const;
     void renderStretched(float &left, float &right, int segmentFrames, int overlapFrames);
     double findBestMatch(double nominal, double reference, double overlapSourceFrames) const;
@@ -149,6 +156,11 @@ private:
     float trimCurrent = 1.0f;
     float outputGainCurrent = 0.0f;
     float cueGainCurrent = 0.0f;
+
+    // Stem mix for the current chunk: output = track * melody + percussive * (drums - melody).
+    float drumsCurrent = 1.0f;
+    float melodyCurrent = 1.0f;
+    bool stemsActive = false;
 
     Biquad eq[3];
     Biquad filter;

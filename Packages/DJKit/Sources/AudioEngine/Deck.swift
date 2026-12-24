@@ -92,6 +92,15 @@ public final class Deck {
     public private(set) var isScratching = false
     public var isLooping: Bool { loopRange != nil }
 
+    // Stems
+    /// Split tracks into drums and melody when loading them. Costs several
+    /// seconds and twice the memory per track. Set by `MixerEngine`.
+    public internal(set) var preparesStems = false
+    /// Whether the loaded track was split, so the two levels below work.
+    public private(set) var hasStems = false
+    public private(set) var drumsLevel: Float = 1
+    public private(set) var melodyLevel: Float = 1
+
     /// Whether the deck is sent to the headphones (pre-listen).
     public private(set) var cueEnabled = false
 
@@ -143,8 +152,9 @@ public final class Deck {
         defer { if generation == loadGeneration { isLoading = false } }
 
         do {
+            let separatesStems = preparesStems
             let loaded = try await Task.detached(priority: .userInitiated) {
-                try await TrackLoader.load(url: url, known: known)
+                try await TrackLoader.load(url: url, known: known, separatesStems: separatesStems)
             }.value
             // A newer load started while this one was decoding: drop this result.
             guard generation == loadGeneration else {
@@ -152,6 +162,9 @@ public final class Deck {
                 return nil
             }
             dj_deck_load(core.pointer, deckIndex, loaded.handle)
+            hasStems = loaded.hasStems
+            setDrumsLevel(1)
+            setMelodyLevel(1)
             if let bpm = loaded.analysis.bpm {
                 dj_deck_set_beatgrid(core.pointer, deckIndex, bpm, loaded.analysis.firstBeatOffset)
             }
@@ -187,6 +200,7 @@ public final class Deck {
     public func unload() {
         loadGeneration += 1
         dj_deck_load(core.pointer, deckIndex, nil)
+        hasStems = false
         analysis = nil
         waveform = nil
         overview = nil
@@ -484,6 +498,18 @@ public final class Deck {
         guard isScratching else { return }
         isScratching = false
         dj_deck_set_scratching(core.pointer, deckIndex, false)
+    }
+
+    // MARK: - Stems
+
+    public func setDrumsLevel(_ level: Float) {
+        drumsLevel = min(max(level, 0), 1)
+        dj_deck_set_stem_gain(core.pointer, deckIndex, DJ_STEM_DRUMS, drumsLevel)
+    }
+
+    public func setMelodyLevel(_ level: Float) {
+        melodyLevel = min(max(level, 0), 1)
+        dj_deck_set_stem_gain(core.pointer, deckIndex, DJ_STEM_MELODY, melodyLevel)
     }
 
     // MARK: - Headphones

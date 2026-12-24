@@ -139,10 +139,12 @@ final class LibraryModel {
     }
 
     /// Loads a library track on a deck, reusing its saved analysis and cues.
-    func load(_ track: Track, into deck: Deck) async {
+    /// Returns whether the track ended up on the deck.
+    @discardableResult
+    func load(_ track: Track, into deck: Deck) async -> Bool {
         guard store.fileExists(for: track) else {
             lastError = "No se encuentra el archivo de «\(track.title)»."
-            return
+            return false
         }
         var known: TrackFacts?
         if let analysis = track.analysis, let waveform = store.loadWaveform(for: track.id) {
@@ -152,10 +154,10 @@ final class LibraryModel {
             )
         }
 
-        guard let facts = await deck.load(url: store.url(for: track), known: known) else { return }
+        guard let facts = await deck.load(url: store.url(for: track), known: known) else { return false }
         deckTrackIDs[deck.index] = track.id
         // The track may have gained cues, or been deleted, while it was loading.
-        guard let current = library.track(track.id) else { return }
+        guard let current = library.track(track.id) else { return true }
         deck.restoreCues(cuePoint: current.cuePoint ?? 0, hotCues: current.hotCues)
 
         if known == nil { remember(facts, for: track.id) }
@@ -165,6 +167,7 @@ final class LibraryModel {
                 $0.lastPlayed = Date()
             }
         }
+        return true
     }
 
     private func remember(_ facts: TrackFacts, for id: UUID) {

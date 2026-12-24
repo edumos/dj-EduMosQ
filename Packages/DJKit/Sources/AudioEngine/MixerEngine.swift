@@ -38,6 +38,10 @@ public final class MixerEngine {
     /// one. Remembered between launches.
     public private(set) var usesHeadphoneOutput = true
     private static let headphoneOutputKey = "usesHeadphoneOutput"
+    /// Split tracks into drums and melody as they are loaded. Remembered
+    /// between launches. Applies to tracks loaded from then on.
+    public private(set) var preparesStems = false
+    private static let stemsKey = "preparesStems"
 
     /// -1 = deck A only, 0 = centre, +1 = deck B only.
     public private(set) var crossfader: Float = 0
@@ -66,6 +70,7 @@ public final class MixerEngine {
         recorder = Recorder(core: core)
         usesHeadphoneOutput = UserDefaults.standard.object(forKey: Self.headphoneOutputKey) as? Bool ?? true
         dj_engine_set_phones_gain(core.pointer, phonesVolume * phonesVolume)
+        setPreparesStems(UserDefaults.standard.bool(forKey: Self.stemsKey))
 
         configurationObserver = NotificationCenter.default.addObserver(
             forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main
@@ -141,6 +146,12 @@ public final class MixerEngine {
         usesHeadphoneOutput = enabled
         UserDefaults.standard.set(enabled, forKey: Self.headphoneOutputKey)
         if isRunning { start() }
+    }
+
+    public func setPreparesStems(_ enabled: Bool) {
+        preparesStems = enabled
+        UserDefaults.standard.set(enabled, forKey: Self.stemsKey)
+        for deck in decks { deck.preparesStems = enabled }
     }
 
     public func toggleRecording() {

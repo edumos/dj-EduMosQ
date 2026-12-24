@@ -194,12 +194,23 @@ void Deck::resetStretch() {
     segmentCountdown = 0; // choose a segment on the next frame
 }
 
+// One frame of the track with the stem levels applied.
+void Deck::readTrack(double at, float &left, float &right) const {
+    sinc->read(current->channel(0), current->channel(1), at, left, right);
+    if (!stemsActive) return;
+    float percussiveLeft, percussiveRight;
+    sinc->read(current->percussive(0), current->percussive(1), at, percussiveLeft, percussiveRight);
+    const float extra = drumsCurrent - melodyCurrent;
+    left = left * melodyCurrent + percussiveLeft * extra;
+    right = right * melodyCurrent + percussiveRight * extra;
+}
+
 void Deck::readOrSilence(double at, float &left, float &right) const {
     if (at < 0.0 || at >= static_cast<double>(current->frames)) {
         left = right = 0.0f;
         return;
     }
-    sinc->read(current->channel(0), current->channel(1), at, left, right);
+    readTrack(at, left, right);
 }
 
 // Finds where, near `nominal`, the track best matches what follows
@@ -315,6 +326,10 @@ void Deck::renderChunk(float *busLeft, float *busRight, float *cueLeft, float *c
 
     updateFilters(outputRate);
 
+    approach(drumsCurrent, stemGain[DJ_STEM_DRUMS].load(std::memory_order_relaxed), 0.001f);
+    approach(melodyCurrent, stemGain[DJ_STEM_MELODY].load(std::memory_order_relaxed), 0.001f);
+    stemsActive = current->hasStems() && (drumsCurrent != 1.0f || melodyCurrent != 1.0f);
+
     const double frames = static_cast<double>(current->frames);
     const double trackRate = current->sampleRate;
     naturalRate = trackRate / outputRate;
@@ -413,7 +428,7 @@ void Deck::renderChunk(float *busLeft, float *busRight, float *cueLeft, float *c
                 if (stretching) {
                     renderStretched(l, r, segmentFrames, overlapFrames);
                 } else {
-                    sinc->read(current->channel(0), current->channel(1), position, l, r);
+                    readTrack(position, l, r);
                 }
                 l *= playGain;
                 r *= playGain;

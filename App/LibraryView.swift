@@ -9,6 +9,7 @@ import UniformTypeIdentifiers
 struct LibraryView: View {
     @Environment(LibraryModel.self) private var model
     @Environment(MixerEngine.self) private var mixer
+    @Environment(AutomixController.self) private var automix
     @Environment(\.dismiss) private var dismiss
 
     /// The deck that asked for a track.
@@ -242,6 +243,11 @@ struct LibraryView: View {
                     Label("Ordenar", systemImage: "arrow.up.arrow.down")
                 }
             }
+            Button("Automix", systemImage: "wand.and.stars") {
+                automix.start(with: entries.map(\.track))
+                dismiss()
+            }
+            .disabled(entries.isEmpty)
             Button("Importar", systemImage: "plus") { isImporting = true }
         }
     }

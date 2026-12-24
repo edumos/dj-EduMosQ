@@ -4,6 +4,7 @@ import SwiftUI
 /// The deck's performance section: hot cue pads, loop and beat-jump controls,
 /// or the effect, chosen with the tabs on top.
 struct PerformancePanel: View {
+    @Environment(MixerEngine.self) private var mixer
     let deck: Deck
     let tint: Color
 
@@ -11,6 +12,7 @@ struct PerformancePanel: View {
         case cues = "HOT CUES"
         case loop = "LOOP"
         case effect = "FX"
+        case stems = "STEMS"
     }
 
     @State private var mode = Mode.cues
@@ -39,12 +41,13 @@ struct PerformancePanel: View {
                 case .cues: cuePads
                 case .loop: loopControls
                 case .effect: effectControls
+                case .stems: stemControls
                 }
             }
             .frame(height: 92)
         }
         .font(.system(size: 13, weight: .semibold))
-        .opacity(deck.hasTrack || mode == .effect ? 1 : 0.4)
+        .opacity(deck.hasTrack || mode == .effect || mode == .stems ? 1 : 0.4)
     }
 
     // MARK: - Hot cues
@@ -185,6 +188,59 @@ struct PerformancePanel: View {
                 Text(deck.effectEnabled ? "ON" : "OFF").font(.system(size: 17, weight: .bold))
             }
             .frame(maxHeight: 70)
+        }
+    }
+
+    // MARK: - Stems
+
+    @ViewBuilder
+    private var stemControls: some View {
+        if deck.hasStems {
+            HStack(spacing: 14) {
+                Knob(
+                    label: "BATERÍA",
+                    value: Binding(get: { deck.drumsLevel }, set: { deck.setDrumsLevel($0) }),
+                    range: 0...1,
+                    defaultValue: 1,
+                    tint: tint
+                )
+                Knob(
+                    label: "MELODÍA",
+                    value: Binding(get: { deck.melodyLevel }, set: { deck.setMelodyLevel($0) }),
+                    range: 0...1,
+                    defaultValue: 1,
+                    tint: tint
+                )
+                VStack(spacing: 6) {
+                    Button("Solo batería") {
+                        deck.setDrumsLevel(1)
+                        deck.setMelodyLevel(0)
+                    }
+                    Button("Sin batería") {
+                        deck.setDrumsLevel(0)
+                        deck.setMelodyLevel(1)
+                    }
+                }
+                Button("Todo") {
+                    deck.setDrumsLevel(1)
+                    deck.setMelodyLevel(1)
+                }
+            }
+            .buttonStyle(.bordered)
+            .tint(tint)
+        } else {
+            VStack(spacing: 6) {
+                Toggle("Separar batería y melodía al cargar", isOn: Binding(
+                    get: { mixer.preparesStems },
+                    set: { mixer.setPreparesStems($0) }
+                ))
+                Text(mixer.preparesStems
+                    ? "Vuelve a cargar la pista para separarla. La carga tarda unos segundos más."
+                    : "Separación básica, sin distinguir voces. Usa más memoria y alarga la carga.")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
     }
 

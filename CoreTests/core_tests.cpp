@@ -1047,6 +1047,94 @@ int main() {
         dj_engine_destroy(e);
     });
 
+    test("stems separate drum hits from sustained notes", [] {
+        // A steady chord with a sharp click four times a second.
+        const auto signal = [](double t) {
+            double sample = 0.25 * std::sin(2.0 * kPi * 440.0 * t) + 0.15 * std::sin(2.0 * kPi * 660.0 * t);
+            const double sinceClick = fraction(t * 4.0) / 4.0;
+            if (sinceClick < 0.002) sample += 0.6 * (1.0 - sinceClick / 0.002) * (fraction(t * 9973.0) - 0.5);
+            return static_cast<float>(sample);
+        };
+        const auto start = [&](bool separate) {
+            DJTrack *track = makeTrack(4.0, kRate, signal);
+            CHECK(!dj_track_has_stems(track));
+            if (separate) {
+                CHECK(dj_track_separate_stems(track));
+                CHECK(dj_track_has_stems(track));
+                CHECK(dj_track_separate_stems(track)); // again: nothing to do
+            }
+            DJEngine *e = dj_engine_create(kRate);
+            dj_engine_set_crossfader(e, -1.0f);
+            dj_deck_load(e, 0, track);
+            dj_deck_set_playing(e, 0, true);
+            return e;
+        };
+        // Energy of the chord (away from clicks) and peak of the clicks, 1 s to 3 s.
+        const auto chordLevel = [](const Output &out) {
+            double sum = 0.0;
+            int count = 0;
+            for (double t = 1.0; t < 3.0; t += 0.25) {
+                for (size_t i = static_cast<size_t>((t + 0.08) * kRate); i < static_cast<size_t>((t + 0.2) * kRate); ++i) {
+                    sum += out.left[i] * out.left[i];
+                    ++count;
+                }
+            }
+            return std::sqrt(sum / count);
+        };
+        const auto clickPeak = [](const Output &out) {
+            double peak = 0.0;
+            for (double t = 1.0; t < 3.0; t += 0.25) {
+                for (size_t i = static_cast<size_t>(t * kRate); i < static_cast<size_t>((t + 0.003) * kRate); ++i) {
+                    peak = std::max<double>(peak, std::fabs(out.left[i]));
+                }
+            }
+            return peak;
+        };
+
+        DJEngine *e = start(false);
+        const Output original = render(e, 3.5);
+        dj_engine_destroy(e);
+
+        e = start(true); // prepared but both stems at full level: untouched
+        CHECK(largestDifference(render(e, 3.5), original) == 0.0);
+        dj_engine_destroy(e);
+
+        e = start(true);
+        dj_deck_set_stem_gain(e, 0, DJ_STEM_MELODY, 0.0f); // drums only
+        const Output drums = render(e, 3.5);
+        CHECK(allFinite(drums));
+        CHECK(chordLevel(drums) < 0.15 * chordLevel(original));
+        CHECK(clickPeak(drums) > 0.5 * (clickPeak(original) - 0.4));
+        dj_engine_destroy(e);
+
+        e = start(true);
+        dj_deck_set_stem_gain(e, 0, DJ_STEM_DRUMS, 0.0f); // melody only
+        const Output melody = render(e, 3.5);
+        CHECK(chordLevel(melody) > 0.9 * chordLevel(original));
+        CHECK(chordLevel(melody) < 1.1 * chordLevel(original));
+        CHECK(clickPeak(melody) < clickPeak(original) - 0.1);
+
+        // The two parts add up to the track (once the levels have settled).
+        double worst = 0.0;
+        for (size_t i = static_cast<size_t>(0.2 * kRate); i < original.left.size(); ++i) {
+            worst = std::max<double>(worst, std::fabs(drums.left[i] + melody.left[i] - original.left[i]));
+        }
+        CHECK(worst < 1e-4);
+
+        dj_deck_set_stem_gain(e, 0, 5, 0.0f); // no such stem
+        dj_deck_set_stem_gain(e, 9, DJ_STEM_DRUMS, 0.0f);
+        dj_engine_destroy(e);
+
+        // A track without stems ignores the levels.
+        e = start(false);
+        dj_deck_set_stem_gain(e, 0, DJ_STEM_DRUMS, 0.0f);
+        dj_deck_set_stem_gain(e, 0, DJ_STEM_MELODY, 0.0f);
+        CHECK(largestDifference(render(e, 3.5), original) == 0.0);
+        dj_engine_destroy(e);
+        CHECK(!dj_track_has_stems(nullptr));
+        CHECK(!dj_track_separate_stems(nullptr));
+    });
+
     test("invalid arguments are ignored", [] {
         DJEngine *e = dj_engine_create(kRate);
         CHECK(dj_track_create(-1, 44100.0) == nullptr);
