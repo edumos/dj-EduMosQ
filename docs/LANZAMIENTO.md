@@ -68,17 +68,13 @@ ejecutado nunca**: la primera vez puede pedir ajustes.
 
 1. **Cuenta.** Date de alta en el Apple Developer Program (99 USD al año).
 2. **Identificador.** Elige el identificador de paquete, por ejemplo
-   `com.tudominio.cabina`. En developer.apple.com → Certificates, Identifiers
-   & Profiles → Identifiers → "+" → App IDs → App, regístralo tal cual.
-3. **Ficha de la app.** En appstoreconnect.apple.com → Apps → "+" → New App:
-   plataforma iOS, el nombre, idioma español, ese identificador y un SKU
-   cualquiera.
-4. **Clave de acceso.** En App Store Connect → Users and Access → Integrations
+   `com.tudominio.cabina`. No hace falta registrarlo a mano: lo hace el flujo.
+3. **Clave de acceso.** En App Store Connect → Users and Access → Integrations
    → App Store Connect API → Team Keys → "+", con rol **Admin** (lo necesita
    para firmar). Descarga el archivo `.p8` (solo se puede una vez) y apunta el
    **Key ID** y el **Issuer ID**.
-5. **Team ID.** En developer.apple.com → Membership details.
-6. **GitHub.** En el repositorio → Settings → Secrets and variables → Actions:
+4. **Team ID.** En developer.apple.com → Membership details.
+5. **GitHub.** En el repositorio → Settings → Secrets and variables → Actions:
 
    | Pestaña | Nombre | Valor |
    |---|---|---|
@@ -87,6 +83,15 @@ ejecutado nunca**: la primera vez puede pedir ajustes.
    | Secrets | `ASC_PRIVATE_KEY` | el contenido completo del `.p8`, con sus líneas BEGIN y END |
    | Secrets | `APPLE_TEAM_ID` | el Team ID |
    | Variables | `BUNDLE_ID` | el identificador del paso 2 |
+   | Variables | `TESTER_GROUP` | opcional: nombre del grupo de testers (por defecto `Equipo`) |
+
+6. **Primera ejecución.** Lanza el flujo (Actions → TestFlight → Run
+   workflow). Registra el identificador y se detiene en "Check the App Store
+   Connect app": es lo esperado, porque Apple no permite crear la ficha por
+   API.
+7. **Ficha de la app.** En appstoreconnect.apple.com → Apps → "+" → New App:
+   plataforma iOS, el nombre, idioma español, el identificador (ya aparece en
+   la lista) y un SKU cualquiera. Vuelve a lanzar el flujo.
 
 La clave `.p8` da control sobre tu cuenta de desarrollador: pégala solo en
 los Secrets de GitHub. No la subas al repositorio ni la envíes por chat o
@@ -96,11 +101,17 @@ correo, y guarda el archivo en un lugar seguro.
 
 1. En GitHub → Actions → TestFlight → Run workflow. Puedes indicar la versión
    visible; el número de compilación sube solo.
-2. Si termina en verde, la compilación aparece en App Store Connect →
-   TestFlight tras unos minutos de procesamiento.
-3. La primera vez: en TestFlight → Internal Testing crea un grupo y añádete.
+2. El flujo compila, firma y sube; espera a que Apple procese la compilación
+   (de 5 a 30 minutos), la asigna al grupo de testers y pone como notas de
+   prueba los cambios desde la subida anterior. Marca el commit con la
+   etiqueta `testflight/<número>`.
+3. La primera vez crea el grupo vacío: en App Store Connect → TestFlight →
+   Equipo → Testers, añádete.
 4. En el iPad, instala la app TestFlight desde el App Store, entra con tu
    Apple ID y descarga Cabina.
+
+Las llamadas a App Store Connect las hace `Scripts/asc.py` (identificador,
+espera, grupo y notas), con la misma clave y sin dependencias.
 
 Si falla, el paso en rojo y su registro dicen por qué; lo más habitual la
 primera vez es un secreto mal copiado, el rol de la clave o que el
