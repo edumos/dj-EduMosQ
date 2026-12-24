@@ -92,6 +92,9 @@ public final class Deck {
     public private(set) var isScratching = false
     public var isLooping: Bool { loopRange != nil }
 
+    /// Whether the deck is sent to the headphones (pre-listen).
+    public private(set) var cueEnabled = false
+
     // Effect
     public private(set) var effect: Effect = .echo
     public private(set) var effectEnabled = false
@@ -116,6 +119,9 @@ public final class Deck {
     /// so they can be saved with the track.
     @ObservationIgnored public var onCuesChanged: (() -> Void)?
     @ObservationIgnored private var loadGeneration = 0
+    @ObservationIgnored private var bendOffset: Float = 0
+    @ObservationIgnored private var lastBend = Date.distantPast
+    @ObservationIgnored private var slipBeforeRoll: Bool?
     @ObservationIgnored private var isCuePreviewing = false
 
     init(core: CoreHandle, index: Int) {
@@ -201,6 +207,10 @@ public final class Deck {
         loopRange = nil
         loopInPoint = nil
         endScratch()
+        if let slipBefore = slipBeforeRoll {
+            slipBeforeRoll = nil
+            setSlip(slipBefore)
+        }
     }
 
     // MARK: - Transport
@@ -251,7 +261,21 @@ public final class Deck {
 
     public func setTempoSlider(_ value: Float) {
         tempoSlider = min(max(value, -1), 1)
-        dj_deck_set_tempo(core.pointer, deckIndex, tempoRatio)
+        applyTempo()
+    }
+
+    private func applyTempo() {
+        dj_deck_set_tempo(core.pointer, deckIndex, tempoRatio * (1 + bendOffset))
+    }
+
+    /// Pitch bend, as from nudging the edge of a jog wheel: speeds the deck up
+    /// (`steps` > 0) or slows it down for as long as calls keep coming, then
+    /// returns to the tempo of the fader.
+    public func bend(steps: Int) {
+        guard hasTrack, steps != 0 else { return }
+        bendOffset = min(max(Float(steps) * 0.015, -0.12), 0.12)
+        lastBend = Date()
+        applyTempo()
     }
 
     /// Keeps the current speed when it fits in the new range.
@@ -391,6 +415,23 @@ public final class Deck {
         dj_deck_set_loop(core.pointer, deckIndex, start, end)
     }
 
+    /// Loop roll: repeats `beats` beats for as long as the pad is held while
+    /// the track carries on underneath, as in slip mode.
+    public func beginLoopRoll(beats: Double) {
+        guard hasTrack, beats > 0 else { return }
+        if slipBeforeRoll == nil { slipBeforeRoll = slipEnabled }
+        setSlip(true)
+        let start = livePosition()
+        setLoop(from: start, to: start + beats * beatLength)
+    }
+
+    public func endLoopRoll() {
+        guard let slipBefore = slipBeforeRoll else { return }
+        slipBeforeRoll = nil
+        exitLoop()
+        setSlip(slipBefore)
+    }
+
     // MARK: - Beat jump
 
     public func setBeatJumpBeats(_ beats: Double) {
@@ -399,9 +440,9 @@ public final class Deck {
 
     /// Jumps `beatJumpBeats` beats back (`direction` < 0) or forward, keeping
     /// the beat. An active loop moves along.
-    public func beatJump(direction: Int) {
+    public func beatJump(direction: Int, beats: Double? = nil) {
         guard hasTrack, direction != 0 else { return }
-        let delta = Double(direction.signum()) * beatJumpBeats * beatLength
+        let delta = Double(direction.signum()) * (beats ?? beatJumpBeats) * beatLength
         if let loopRange {
             let start = loopRange.lowerBound + delta
             let end = loopRange.upperBound + delta
@@ -443,6 +484,13 @@ public final class Deck {
         guard isScratching else { return }
         isScratching = false
         dj_deck_set_scratching(core.pointer, deckIndex, false)
+    }
+
+    // MARK: - Headphones
+
+    public func setCueEnabled(_ enabled: Bool) {
+        cueEnabled = enabled
+        dj_deck_set_cue(core.pointer, deckIndex, enabled)
     }
 
     // MARK: - Effect
@@ -513,6 +561,11 @@ public final class Deck {
 
     /// Pulls playhead and meters from the core. Called by `MixerEngine` at display rate.
     func refresh() {
+        if bendOffset != 0, Date().timeIntervalSince(lastBend) > 0.12 {
+            bendOffset = 0
+            applyTempo()
+        }
+
         let playing = dj_deck_is_playing(core.pointer, deckIndex)
         if playing != isPlaying {
             // The core stopped by itself at the end of the track.

@@ -300,14 +300,16 @@ void Deck::renderStretched(float &left, float &right, int segmentFrames, int ove
 
 // --------------------------------------------------------------- Render
 
-void Deck::renderChunk(float *busLeft, float *busRight, int frameCount, double outputRate,
-                       float crossfaderGain) {
+void Deck::renderChunk(float *busLeft, float *busRight, float *cueLeft, float *cueRight,
+                       int frameCount, double outputRate, float crossfaderGain) {
     const float outputGainTarget = fader.load(std::memory_order_relaxed) * crossfaderGain;
     const float trimTarget = trim.load(std::memory_order_relaxed);
+    const float cueGainTarget = cue.load(std::memory_order_relaxed) ? 1.0f : 0.0f;
 
     if (!hasTrack()) {
         trimCurrent = trimTarget;
         outputGainCurrent = outputGainTarget;
+        cueGainCurrent = cueGainTarget;
         return;
     }
 
@@ -467,14 +469,19 @@ void Deck::renderChunk(float *busLeft, float *busRight, int frameCount, double o
 
     float peakLeft = 0.0f, peakRight = 0.0f;
     const float gainStep = (outputGainTarget - outputGainCurrent) / static_cast<float>(frameCount);
+    const float cueStep = (cueGainTarget - cueGainCurrent) / static_cast<float>(frameCount);
     for (int i = 0; i < frameCount; ++i) {
         peakLeft = std::max(peakLeft, std::fabs(left[i]));
         peakRight = std::max(peakRight, std::fabs(right[i]));
         outputGainCurrent += gainStep;
+        cueGainCurrent += cueStep;
         busLeft[i] += left[i] * outputGainCurrent;
         busRight[i] += right[i] * outputGainCurrent;
+        cueLeft[i] += left[i] * cueGainCurrent;
+        cueRight[i] += right[i] * cueGainCurrent;
     }
     outputGainCurrent = outputGainTarget;
+    cueGainCurrent = cueGainTarget;
 
     storeMax(peak[0], peakLeft);
     storeMax(peak[1], peakRight);

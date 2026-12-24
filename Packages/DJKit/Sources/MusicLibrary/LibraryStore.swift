@@ -16,14 +16,20 @@ public struct LibraryStore: Sendable {
         "mp3", "m4a", "aac", "wav", "aif", "aiff", "aifc", "flac", "caf", "mp4",
     ]
 
-    public init(musicDirectory: URL, dataDirectory: URL, cacheDirectory: URL) {
+    /// Top-level folders of the music folder that are not part of the library.
+    public let excludedFolders: Set<String>
+
+    public init(
+        musicDirectory: URL, dataDirectory: URL, cacheDirectory: URL, excludedFolders: Set<String> = []
+    ) {
+        self.excludedFolders = excludedFolders
         self.musicDirectory = musicDirectory
         self.dataDirectory = dataDirectory
         self.cacheDirectory = cacheDirectory
     }
 
     /// The store in the app's own folders.
-    public static func standard() -> LibraryStore {
+    public static func standard(excludedFolders: Set<String> = []) -> LibraryStore {
         let manager = FileManager.default
         func directory(_ kind: FileManager.SearchPathDirectory) -> URL {
             manager.urls(for: kind, in: .userDomainMask).first ?? manager.temporaryDirectory
@@ -31,7 +37,8 @@ public struct LibraryStore: Sendable {
         return LibraryStore(
             musicDirectory: directory(.documentDirectory),
             dataDirectory: directory(.applicationSupportDirectory).appendingPathComponent("Library", isDirectory: true),
-            cacheDirectory: directory(.cachesDirectory).appendingPathComponent("Waveforms", isDirectory: true)
+            cacheDirectory: directory(.cachesDirectory).appendingPathComponent("Waveforms", isDirectory: true),
+            excludedFolders: excludedFolders
         )
     }
 
@@ -117,6 +124,8 @@ public struct LibraryStore: Sendable {
             let path = url.resolvingSymlinksInPath().path
             guard path.hasPrefix(root) else { continue }
             let relative = String(path.dropFirst(root.count).drop { $0 == "/" })
+            let topFolder = relative.contains("/") ? String(relative.prefix { $0 != "/" }) : nil
+            if let topFolder, excludedFolders.contains(topFolder) { continue }
             if !relative.isEmpty, !known.contains(relative) { found.append(relative) }
         }
         return found.sorted()

@@ -16,12 +16,16 @@ final class LibraryModel {
     /// Which library track each deck holds, by deck index.
     private(set) var deckTrackIDs: [Int: UUID] = [:]
 
+    /// The track picked with a controller's browse knob.
+    private(set) var browseTrackID: UUID?
+    var browseTrack: Track? { browseTrackID.flatMap { library.track($0) } }
+
     @ObservationIgnored private let store: LibraryStore
     @ObservationIgnored private var analysisTask: Task<Void, Never>?
     /// Tracks whose analysis failed in this session; not retried until relaunch.
     @ObservationIgnored private var failedAnalysis: Set<UUID> = []
 
-    init(store: LibraryStore = .standard()) {
+    init(store: LibraryStore = .standard(excludedFolders: [Recorder.folderName])) {
         self.store = store
         library = store.load()
         rescan()
@@ -98,6 +102,16 @@ final class LibraryModel {
 
     func moveTracks(inPlaylist id: UUID, fromOffsets offsets: IndexSet, toOffset destination: Int) {
         mutate { $0.moveTracks(inPlaylist: id, fromOffsets: offsets, toOffset: destination) }
+    }
+
+    // MARK: - Browsing from a controller
+
+    /// Moves the selection through the library in title order.
+    func browse(by steps: Int) {
+        let tracks = library.search("", sort: .title)
+        guard !tracks.isEmpty, steps != 0 else { return }
+        let current = tracks.firstIndex { $0.id == browseTrackID } ?? (steps > 0 ? -1 : tracks.count)
+        browseTrackID = tracks[min(max(current + steps, 0), tracks.count - 1)].id
     }
 
     // MARK: - Decks

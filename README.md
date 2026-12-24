@@ -33,6 +33,7 @@ swift test --package-path Packages/DJKit    # requiere macOS
 | `CoreTests/` | Pruebas del núcleo en C++, independientes de la plataforma |
 | `Packages/DJKit/Sources/AudioEngine` | Sesión de audio y grafo de AVAudioEngine |
 | `Packages/DJKit/Sources/Analysis` | Tipos del análisis: tempo, tonalidad (Camelot) y waveform |
+| `Packages/DJKit/Sources/Controllers` | Controladores MIDI: mensajes, mapeos (Hercules Inpulse 300) y conexión CoreMIDI |
 | `Packages/DJKit/Sources/MusicLibrary` | Biblioteca: pistas, playlists, búsqueda, sugerencias y su guardado en disco |
 
 ## Regla del hilo de audio

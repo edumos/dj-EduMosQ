@@ -24,6 +24,8 @@ targets:
         product: Analysis
       - package: DJKit
         product: MusicLibrary
+      - package: DJKit
+        product: Controllers
     info:
       path: App/Info.plist
       properties:

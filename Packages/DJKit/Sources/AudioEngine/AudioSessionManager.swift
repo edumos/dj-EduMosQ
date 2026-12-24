@@ -32,6 +32,10 @@ public final class AudioSessionManager {
         // A preference only: the system picks the closest duration the route supports.
         try session.setPreferredIOBufferDuration(preferredBufferDuration)
         try session.setActive(true)
+        // With an audio interface that has more than one stereo output (a DJ
+        // controller), ask for two pairs: master and headphones. Not fatal if refused.
+        let wanted = min(session.maximumOutputNumberOfChannels, 4)
+        if wanted > 2 { try? session.setPreferredOutputNumberOfChannels(wanted) }
         observeIfNeeded()
     }
 

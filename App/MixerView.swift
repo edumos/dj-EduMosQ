@@ -42,6 +42,18 @@ struct MixerView: View {
                 range: 0...1,
                 defaultValue: 1
             )
+            Knob(
+                label: "CUE MIX",
+                value: Binding(get: { mixer.cueMix }, set: { mixer.setCueMix($0) }),
+                range: 0...1,
+                defaultValue: 0
+            )
+            Knob(
+                label: "PHONES",
+                value: Binding(get: { mixer.phonesVolume }, set: { mixer.setPhonesVolume($0) }),
+                range: 0...1,
+                defaultValue: 0.8
+            )
             HStack(spacing: 3) {
                 LevelMeter(label: "Máster izquierdo", peak: mixer.peakLeft)
                 LevelMeter(label: "Máster derecho", peak: mixer.peakRight)
@@ -70,6 +82,12 @@ private struct ChannelStrip: View {
                 value: Binding(get: { deck.filterKnob }, set: { deck.setFilterKnob($0) }),
                 tint: tint
             )
+            Toggle(isOn: Binding(get: { deck.cueEnabled }, set: { deck.setCueEnabled($0) })) {
+                Image(systemName: "headphones")
+            }
+            .toggleStyle(.button)
+            .tint(tint)
+            .accessibilityLabel("Pre-escucha en auriculares, deck \(deck.name)")
             HStack(spacing: 6) {
                 HStack(spacing: 3) {
                     LevelMeter(label: "Nivel izquierdo, deck \(deck.name)", peak: deck.peakLeft)
@@ -82,7 +100,7 @@ private struct ChannelStrip: View {
                 )
                 .frame(width: 44)
             }
-            .frame(height: 170)
+            .frame(height: 150)
         }
     }
 

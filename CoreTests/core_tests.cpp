@@ -938,6 +938,115 @@ int main() {
         dj_engine_destroy(e);
     });
 
+    test("headphones carry pre-listened decks, the master, or a mix", [] {
+        DJEngine *e = dj_engine_create(kRate);
+        dj_deck_load(e, 0, makeTrack(4.0, kRate, sine(1000, 0.5)));
+        dj_deck_load(e, 1, makeTrack(4.0, kRate, sine(1000, 0.2)));
+        dj_deck_set_playing(e, 0, true);
+        dj_deck_set_playing(e, 1, true);
+        dj_engine_set_crossfader(e, -1.0f); // master: deck 0 only
+        dj_deck_set_fader(e, 1, 0.0f);
+        dj_deck_set_cue(e, 1, true); // headphones: deck 1, although its fader is down
+
+        const auto renderBoth = [&](double seconds, Output &phones) {
+            Output master;
+            const auto total = static_cast<size_t>(seconds * kRate);
+            master.left.assign(total, 9.0f);
+            master.right.assign(total, 9.0f);
+            phones.left.assign(total, 9.0f);
+            phones.right.assign(total, 9.0f);
+            for (size_t offset = 0; offset < total; offset += 256) {
+                const auto count = static_cast<int32_t>(std::min<size_t>(256, total - offset));
+                dj_engine_render_with_phones(e, master.left.data() + offset, master.right.data() + offset,
+                                             phones.left.data() + offset, phones.right.data() + offset,
+                                             count);
+            }
+            return master;
+        };
+
+        Output phones;
+        Output master = renderBoth(0.5, phones);
+        CHECK_NEAR(master.amplitude(0.1), 0.5, 0.01);
+        CHECK_NEAR(phones.amplitude(0.1), 0.2, 0.01);
+
+        dj_engine_set_cue_mix(e, 1.0f); // master only
+        master = renderBoth(0.5, phones);
+        CHECK_NEAR(phones.amplitude(0.1), 0.5, 0.01);
+
+        dj_engine_set_cue_mix(e, 0.0f);
+        dj_engine_set_phones_gain(e, 0.5f);
+        master = renderBoth(0.5, phones);
+        CHECK_NEAR(phones.amplitude(0.1), 0.1, 0.005);
+        CHECK_NEAR(master.amplitude(0.1), 0.5, 0.01); // the master is not affected
+
+        dj_deck_set_cue(e, 1, false);
+        master = renderBoth(0.5, phones);
+        CHECK(phones.peak(0.1) < 1e-4);
+
+        // Split cue on a plain stereo output: headphone mix left, master right.
+        dj_deck_set_cue(e, 1, true);
+        dj_engine_set_phones_gain(e, 1.0f);
+        dj_engine_set_split_cue(e, true);
+        const Output split = render(e, 0.5);
+        const size_t count = static_cast<size_t>(0.1 * kRate);
+        double sumLeft = 0.0, sumRight = 0.0;
+        for (size_t i = split.left.size() - count; i < split.left.size(); ++i) {
+            sumLeft += split.left[i] * split.left[i];
+            sumRight += split.right[i] * split.right[i];
+        }
+        CHECK_NEAR(std::sqrt(2.0 * sumLeft / count), 0.2, 0.01);
+        CHECK_NEAR(std::sqrt(2.0 * sumRight / count), 0.5, 0.01);
+        dj_engine_set_split_cue(e, false);
+        CHECK_NEAR(render(e, 0.5).amplitude(0.1), 0.5, 0.01);
+        dj_engine_destroy(e);
+    });
+
+    test("recording captures the master output exactly, in order", [] {
+        DJEngine *e = engineWithSine(1000, 0.5, 20.0, kRate);
+        std::vector<float> chunk(2 * 4096);
+        CHECK(dj_engine_read_recording(e, chunk.data(), 4096) == 0);
+        render(e, 0.25); // not recording yet: nothing is kept
+        CHECK(dj_engine_read_recording(e, chunk.data(), 4096) == 0);
+
+        dj_engine_set_recording(e, true);
+        std::vector<float> captured;
+        Output all;
+        for (int block = 0; block < 40; ++block) {
+            const Output out = render(e, 0.05, 480);
+            all.left.insert(all.left.end(), out.left.begin(), out.left.end());
+            all.right.insert(all.right.end(), out.right.begin(), out.right.end());
+            int32_t got;
+            while ((got = dj_engine_read_recording(e, chunk.data(), 1000)) > 0) {
+                captured.insert(captured.end(), chunk.begin(), chunk.begin() + 2 * got);
+            }
+        }
+        CHECK(captured.size() == 2 * all.left.size());
+        bool identical = captured.size() == 2 * all.left.size();
+        for (size_t i = 0; identical && i < all.left.size(); ++i) {
+            identical = captured[2 * i] == all.left[i] && captured[2 * i + 1] == all.right[i];
+        }
+        CHECK(identical);
+        CHECK(dj_engine_recording_dropped_frames(e) == 0);
+
+        // Not drained: it fills up, counts what it loses and keeps the oldest audio.
+        render(e, 7.0);
+        const int64_t dropped = dj_engine_recording_dropped_frames(e);
+        CHECK(dropped == static_cast<int64_t>(7.0 * kRate) - (int64_t(1) << 18));
+        int64_t held = 0;
+        int32_t got;
+        while ((got = dj_engine_read_recording(e, chunk.data(), 4096)) > 0) held += got;
+        CHECK(held == int64_t(1) << 18);
+
+        // Stopping and starting again does not replay leftovers.
+        render(e, 0.1);
+        dj_engine_set_recording(e, false);
+        dj_engine_set_recording(e, true);
+        CHECK(dj_engine_read_recording(e, chunk.data(), 4096) == 0);
+        CHECK(dj_engine_recording_dropped_frames(e) == 0);
+        CHECK(dj_engine_read_recording(e, nullptr, 10) == 0);
+        dj_engine_destroy(e);
+    });
+
     test("invalid arguments are ignored", [] {
         DJEngine *e = dj_engine_create(kRate);
         CHECK(dj_track_create(-1, 44100.0) == nullptr);

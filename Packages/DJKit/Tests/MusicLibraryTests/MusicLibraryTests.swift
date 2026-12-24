@@ -148,7 +148,8 @@ final class MusicLibraryTests: XCTestCase {
         return LibraryStore(
             musicDirectory: root.appendingPathComponent("Music", isDirectory: true),
             dataDirectory: root.appendingPathComponent("Data", isDirectory: true),
-            cacheDirectory: root.appendingPathComponent("Cache", isDirectory: true)
+            cacheDirectory: root.appendingPathComponent("Cache", isDirectory: true),
+            excludedFolders: ["Grabaciones"]
         )
     }
 
@@ -199,6 +200,10 @@ final class MusicLibraryTests: XCTestCase {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try Data([4]).write(to: folder.appendingPathComponent("Directo.WAV"))
         try Data([5]).write(to: store.musicDirectory.appendingPathComponent("notas.txt"))
+        // The app's own recordings are not library tracks.
+        let recordings = store.musicDirectory.appendingPathComponent("Grabaciones", isDirectory: true)
+        try FileManager.default.createDirectory(at: recordings, withIntermediateDirectories: true)
+        try Data([6]).write(to: recordings.appendingPathComponent("Mezcla.m4a"))
 
         var library = Library()
         XCTAssertEqual(store.unlistedFiles(in: library), ["Sets/Directo.WAV", "Tema 2.mp3", "Tema.mp3"])

@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cmath>
+#include <memory>
 #include <new>
 
 namespace {
@@ -17,6 +18,8 @@ constexpr double kSmoothingSeconds = 0.01;
 constexpr float kLimiterCeiling = 0.98f;
 constexpr double kLimiterReleaseSeconds = 0.1;
 constexpr int64_t kMaxTrackFrames = int64_t(1) << 31;
+constexpr uint64_t kRecordFrames = uint64_t(1) << 18; // 5.4 s at 48 kHz
+constexpr uint64_t kRecordMask = kRecordFrames - 1;
 
 } // namespace
 
@@ -32,6 +35,17 @@ struct DJEngine {
     std::atomic<float> peak[2] = {{0.0f}, {0.0f}};
 
     std::atomic<float> samplerGain{1.0f};
+    std::atomic<float> cueMix{0.0f};
+    std::atomic<float> phonesGain{1.0f};
+    std::atomic<bool> splitCue{false};
+
+    // Recording: single-producer (audio thread), single-consumer ring of
+    // interleaved stereo frames. The indices only ever grow.
+    std::atomic<bool> recording{false};
+    std::atomic<uint64_t> recordWritten{0};
+    std::atomic<uint64_t> recordRead{0};
+    std::atomic<int64_t> recordDropped{0};
+    std::unique_ptr<float[]> recordBuffer{new float[2 * kRecordFrames]()};
 
     Deck decks[DJ_DECK_COUNT];
     SamplerSlot sampler[DJ_SAMPLER_SLOT_COUNT];
@@ -42,8 +56,13 @@ struct DJEngine {
     double tonePhase = 0.0;
     float limiterGain = 1.0f;
     float samplerGainCurrent = 1.0f;
+    float phonesLimiterGain = 1.0f;
+    float cueMixCurrent = 0.0f;
+    float phonesGainCurrent = 1.0f;
+    float splitCurrent = 0.0f;
 
-    void render(float *left, float *right, int32_t frameCount) {
+    // `phonesLeft` and `phonesRight` may be null.
+    void render(float *left, float *right, float *phonesLeft, float *phonesRight, int32_t frameCount) {
         const double rate = sampleRate.load(std::memory_order_relaxed);
         const float targetGain = masterGain.load(std::memory_order_relaxed);
         const float targetTone = toneEnabled.load(std::memory_order_relaxed) ? kToneAmplitude : 0.0f;
@@ -63,6 +82,16 @@ struct DJEngine {
             }
         }
 
+        const float cueMixTarget = cueMix.load(std::memory_order_relaxed);
+        const float phonesGainTarget = phonesGain.load(std::memory_order_relaxed);
+        const float splitTarget = splitCue.load(std::memory_order_relaxed) ? 1.0f : 0.0f;
+
+        const bool record = recording.load(std::memory_order_relaxed);
+        uint64_t written = recordWritten.load(std::memory_order_relaxed);
+        const uint64_t readSoFar = recordRead.load(std::memory_order_acquire);
+        float *recorded = recordBuffer.get();
+        int64_t dropped = 0;
+
         float peakLeft = 0.0f;
         float peakRight = 0.0f;
 
@@ -70,11 +99,13 @@ struct DJEngine {
             const int count = std::min<int32_t>(kChunkFrames, frameCount - offset);
             float busLeft[kChunkFrames] = {};
             float busRight[kChunkFrames] = {};
+            float cueLeft[kChunkFrames] = {};
+            float cueRight[kChunkFrames] = {};
 
             const double fade = (crossfader.load(std::memory_order_relaxed) + 1.0) * 0.5;
-            decks[0].renderChunk(busLeft, busRight, count, rate,
+            decks[0].renderChunk(busLeft, busRight, cueLeft, cueRight, count, rate,
                                  static_cast<float>(std::cos(fade * kHalfPi)));
-            decks[1].renderChunk(busLeft, busRight, count, rate,
+            decks[1].renderChunk(busLeft, busRight, cueLeft, cueRight, count, rate,
                                  static_cast<float>(std::sin(fade * kHalfPi)));
             for (SamplerSlot &slot : sampler) {
                 slot.renderChunk(busLeft, busRight, count, rate, samplerGainCurrent);
@@ -102,13 +133,56 @@ struct DJEngine {
                 l *= limiterGain;
                 r *= limiterGain;
 
-                left[offset + i] = l;
-                right[offset + i] = r;
                 peakLeft = std::max(peakLeft, std::fabs(l));
                 peakRight = std::max(peakRight, std::fabs(r));
+
+                if (record) {
+                    if (written - readSoFar < kRecordFrames) {
+                        const uint64_t slot = 2 * (written & kRecordMask);
+                        recorded[slot] = l;
+                        recorded[slot + 1] = r;
+                        ++written;
+                    } else {
+                        ++dropped;
+                    }
+                }
+
+                // Headphones: pre-listened decks against the master, with
+                // their own limiter.
+                cueMixCurrent += (cueMixTarget - cueMixCurrent) * smoothing;
+                phonesGainCurrent += (phonesGainTarget - phonesGainCurrent) * smoothing;
+                float pl = (cueLeft[i] * (1.0f - cueMixCurrent) + l * cueMixCurrent) * phonesGainCurrent;
+                float pr = (cueRight[i] * (1.0f - cueMixCurrent) + r * cueMixCurrent) * phonesGainCurrent;
+                const float phonesLevel = std::max(std::fabs(pl), std::fabs(pr));
+                const float phonesNeeded =
+                    phonesLevel > kLimiterCeiling ? kLimiterCeiling / phonesLevel : 1.0f;
+                phonesLimiterGain = std::min(
+                    phonesNeeded, phonesLimiterGain + (1.0f - phonesLimiterGain) * limiterRelease);
+                pl *= phonesLimiterGain;
+                pr *= phonesLimiterGain;
+                if (phonesLeft != nullptr && phonesRight != nullptr) {
+                    phonesLeft[offset + i] = pl;
+                    phonesRight[offset + i] = pr;
+                }
+
+                // Split cue: headphone mix on the left, master on the right.
+                splitCurrent += (splitTarget - splitCurrent) * smoothing;
+                if (splitCurrent > 1.0e-4f) {
+                    const float monoPhones = 0.5f * (pl + pr);
+                    const float monoMaster = 0.5f * (l + r);
+                    l += (monoPhones - l) * splitCurrent;
+                    r += (monoMaster - r) * splitCurrent;
+                } else {
+                    splitCurrent = splitTarget > 0.0f ? splitCurrent : 0.0f;
+                }
+
+                left[offset + i] = l;
+                right[offset + i] = r;
             }
         }
 
+        if (record) recordWritten.store(written, std::memory_order_release);
+        if (dropped > 0) recordDropped.fetch_add(dropped, std::memory_order_relaxed);
         storeMax(peak[0], peakLeft);
         storeMax(peak[1], peakRight);
     }
@@ -143,7 +217,53 @@ void dj_engine_set_sample_rate(DJEngine *engine, double sample_rate) {
 }
 
 void dj_engine_render(DJEngine *engine, float *left, float *right, int32_t frame_count) {
-    engine->render(left, right, frame_count);
+    engine->render(left, right, nullptr, nullptr, frame_count);
+}
+
+void dj_engine_render_with_phones(DJEngine *engine, float *left, float *right, float *phones_left,
+                                  float *phones_right, int32_t frame_count) {
+    engine->render(left, right, phones_left, phones_right, frame_count);
+}
+
+void dj_engine_set_cue_mix(DJEngine *engine, float mix) {
+    engine->cueMix.store(std::clamp(mix, 0.0f, 1.0f), std::memory_order_relaxed);
+}
+
+void dj_engine_set_phones_gain(DJEngine *engine, float linear_gain) {
+    engine->phonesGain.store(std::clamp(linear_gain, 0.0f, 2.0f), std::memory_order_relaxed);
+}
+
+void dj_engine_set_split_cue(DJEngine *engine, bool enabled) {
+    engine->splitCue.store(enabled, std::memory_order_relaxed);
+}
+
+void dj_engine_set_recording(DJEngine *engine, bool recording) {
+    if (recording && !engine->recording.load(std::memory_order_relaxed)) {
+        // Skip what an earlier recording left unread.
+        engine->recordRead.store(engine->recordWritten.load(std::memory_order_acquire),
+                                 std::memory_order_release);
+        engine->recordDropped.store(0, std::memory_order_relaxed);
+    }
+    engine->recording.store(recording, std::memory_order_relaxed);
+}
+
+int32_t dj_engine_read_recording(DJEngine *engine, float *interleaved, int32_t max_frames) {
+    if (interleaved == nullptr || max_frames <= 0) return 0;
+    const uint64_t read = engine->recordRead.load(std::memory_order_relaxed);
+    const uint64_t written = engine->recordWritten.load(std::memory_order_acquire);
+    const auto count = static_cast<int32_t>(std::min<uint64_t>(written - read, max_frames));
+    const float *recorded = engine->recordBuffer.get();
+    for (int32_t i = 0; i < count; ++i) {
+        const uint64_t slot = 2 * ((read + i) & kRecordMask);
+        interleaved[2 * i] = recorded[slot];
+        interleaved[2 * i + 1] = recorded[slot + 1];
+    }
+    engine->recordRead.store(read + count, std::memory_order_release);
+    return count;
+}
+
+int64_t dj_engine_recording_dropped_frames(DJEngine *engine) {
+    return engine->recordDropped.load(std::memory_order_relaxed);
 }
 
 void dj_engine_collect_garbage(DJEngine *engine) {
@@ -384,4 +504,8 @@ bool dj_sampler_is_playing(DJEngine *engine, int32_t slot) {
 
 void dj_sampler_set_gain(DJEngine *engine, float linear_gain) {
     engine->samplerGain.store(std::clamp(linear_gain, 0.0f, 2.0f), std::memory_order_relaxed);
+}
+
+void dj_deck_set_cue(DJEngine *engine, int32_t deck, bool enabled) {
+    if (Deck *d = deckAt(engine, deck)) d->cue.store(enabled, std::memory_order_relaxed);
 }

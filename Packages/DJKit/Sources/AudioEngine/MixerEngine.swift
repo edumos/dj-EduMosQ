@@ -21,6 +21,23 @@ public final class MixerEngine {
     public let decks: [Deck]
 
     public let sampler: Sampler
+    public let recorder: Recorder
+
+    /// Channels of the output in use. Four or more means the audio interface
+    /// has a separate headphone output, on channels 3 and 4.
+    public private(set) var outputChannelCount = 2
+    public var hasHeadphoneOutput: Bool { outputChannelCount >= 4 }
+    /// Headphones: 0 = pre-listened decks only, 1 = master only.
+    public private(set) var cueMix: Float = 0
+    /// Headphone volume knob position, 0…1.
+    public private(set) var phonesVolume: Float = 0.8
+    /// Headphone mix on the left channel and master on the right, for a
+    /// splitter cable on an ordinary stereo output.
+    public private(set) var splitCueEnabled = false
+    /// Whether a second stereo output is used for headphones when there is
+    /// one. Remembered between launches.
+    public private(set) var usesHeadphoneOutput = true
+    private static let headphoneOutputKey = "usesHeadphoneOutput"
 
     /// -1 = deck A only, 0 = centre, +1 = deck B only.
     public private(set) var crossfader: Float = 0
@@ -46,6 +63,9 @@ public final class MixerEngine {
         self.core = core
         decks = (0..<Int(DJ_DECK_COUNT)).map { Deck(core: core, index: $0) }
         sampler = Sampler(core: core)
+        recorder = Recorder(core: core)
+        usesHeadphoneOutput = UserDefaults.standard.object(forKey: Self.headphoneOutputKey) as? Bool ?? true
+        dj_engine_set_phones_gain(core.pointer, phonesVolume * phonesVolume)
 
         configurationObserver = NotificationCenter.default.addObserver(
             forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main
@@ -101,6 +121,36 @@ public final class MixerEngine {
         masterGain = dj_engine_get_master_gain(core.pointer)
     }
 
+    public func setCueMix(_ mix: Float) {
+        cueMix = min(max(mix, 0), 1)
+        dj_engine_set_cue_mix(core.pointer, cueMix)
+    }
+
+    public func setPhonesVolume(_ volume: Float) {
+        phonesVolume = min(max(volume, 0), 1)
+        dj_engine_set_phones_gain(core.pointer, phonesVolume * phonesVolume)
+    }
+
+    public func setSplitCue(_ enabled: Bool) {
+        splitCueEnabled = enabled
+        dj_engine_set_split_cue(core.pointer, enabled)
+    }
+
+    public func setUsesHeadphoneOutput(_ enabled: Bool) {
+        guard enabled != usesHeadphoneOutput else { return }
+        usesHeadphoneOutput = enabled
+        UserDefaults.standard.set(enabled, forKey: Self.headphoneOutputKey)
+        if isRunning { start() }
+    }
+
+    public func toggleRecording() {
+        if recorder.isRecording {
+            recorder.stop()
+        } else if isRunning {
+            recorder.start(sampleRate: sampleRate)
+        }
+    }
+
     public func setTestTone(enabled: Bool, frequency: Float? = nil) {
         testToneEnabled = enabled
         if let frequency { testToneFrequency = frequency }
@@ -116,21 +166,36 @@ public final class MixerEngine {
             self.sourceNode = nil
         }
 
-        let hardwareRate = engine.outputNode.outputFormat(forBus: 0).sampleRate
-        let rate = hardwareRate > 0 ? hardwareRate : 48_000
-        guard let format = AVAudioFormat(standardFormatWithSampleRate: rate, channels: 2) else {
+        let hardwareFormat = engine.outputNode.outputFormat(forBus: 0)
+        let rate = hardwareFormat.sampleRate > 0 ? hardwareFormat.sampleRate : 48_000
+        guard let stereo = AVAudioFormat(standardFormatWithSampleRate: rate, channels: 2) else {
             throw EngineError.invalidFormat
         }
+        // A recording cannot change sample rate half way through.
+        if recorder.isRecording, rate != sampleRate { recorder.stop() }
 
         dj_engine_set_sample_rate(core.pointer, rate)
-        let node = Self.makeSourceNode(core: core, format: format)
-        engine.attach(node)
-        engine.connect(node, to: engine.mainMixerNode, format: format)
+        // Four or more hardware channels: feed the output directly in its own
+        // format, master on 1-2 and headphones on 3-4. Otherwise plain stereo.
+        let separatePhones = usesHeadphoneOutput && hardwareFormat.channelCount >= 4
+            && hardwareFormat.sampleRate > 0 && !hardwareFormat.isInterleaved
+            && hardwareFormat.commonFormat == .pcmFormatFloat32
+        let node: AVAudioSourceNode
+        if separatePhones {
+            node = Self.makeSourceNode(core: core, format: hardwareFormat)
+            engine.attach(node)
+            engine.connect(node, to: engine.outputNode, format: hardwareFormat)
+        } else {
+            node = Self.makeSourceNode(core: core, format: stereo)
+            engine.attach(node)
+            engine.connect(node, to: engine.mainMixerNode, format: stereo)
+        }
         engine.prepare()
         try engine.start()
 
         sourceNode = node
         sampleRate = rate
+        outputChannelCount = separatePhones ? Int(hardwareFormat.channelCount) : 2
         isRunning = true
         refreshSessionStats()
         startDisplayTimer()
@@ -150,7 +215,20 @@ public final class MixerEngine {
                   let left = buffers[0].mData?.assumingMemoryBound(to: Float.self),
                   let right = buffers[1].mData?.assumingMemoryBound(to: Float.self)
             else { return noErr }
-            dj_engine_render(pointer, left, right, Int32(frameCount))
+            guard buffers.count >= 4,
+                  let phonesLeft = buffers[2].mData?.assumingMemoryBound(to: Float.self),
+                  let phonesRight = buffers[3].mData?.assumingMemoryBound(to: Float.self)
+            else {
+                dj_engine_render(pointer, left, right, Int32(frameCount))
+                return noErr
+            }
+            dj_engine_render_with_phones(pointer, left, right, phonesLeft, phonesRight, Int32(frameCount))
+            // Any further outputs of the interface stay silent.
+            for index in 4..<buffers.count {
+                if let data = buffers[index].mData {
+                    memset(data, 0, Int(buffers[index].mDataByteSize))
+                }
+            }
             return noErr
         }
     }
@@ -206,5 +284,6 @@ public final class MixerEngine {
 
         for deck in decks { deck.refresh() }
         sampler.refresh()
+        recorder.refresh()
     }
 }

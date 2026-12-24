@@ -8,6 +8,7 @@ let package = Package(
         .library(name: "AudioEngine", targets: ["AudioEngine"]),
         .library(name: "Analysis", targets: ["Analysis"]),
         .library(name: "MusicLibrary", targets: ["MusicLibrary"]),
+        .library(name: "Controllers", targets: ["Controllers"]),
     ],
     targets: [
         // Realtime C++ core exposed through a C API.
@@ -18,6 +19,9 @@ let package = Package(
         .target(name: "Analysis"),
         // Tracks, playlists, search, suggestions and their storage on disk.
         .target(name: "MusicLibrary", dependencies: ["Analysis"]),
+        // MIDI controllers: messages, mappings and the CoreMIDI connection.
+        .target(name: "Controllers"),
+        .testTarget(name: "ControllersTests", dependencies: ["Controllers"]),
         .testTarget(name: "DJCoreTests", dependencies: ["DJCore"]),
         .testTarget(name: "AnalysisTests", dependencies: ["Analysis"]),
         .testTarget(name: "MusicLibraryTests", dependencies: ["MusicLibrary", "Analysis"]),

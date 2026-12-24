@@ -70,6 +70,7 @@ public:
 
     EffectUnit fx;
 
+    std::atomic<bool> cue{false}; // pre-listen in the headphones
     std::atomic<float> trim{1.0f};
     std::atomic<float> fader{1.0f};
     std::atomic<float> filterAmount{0.0f};
@@ -84,9 +85,10 @@ public:
     void beginBlock();
     // Shifts the playhead by less than a beat to match the master's beat phase.
     void alignBeatsTo(const Deck &master);
-    // Adds up to kChunkFrames of this deck's output into the bus.
-    void renderChunk(float *busLeft, float *busRight, int frameCount, double outputRate,
-                     float crossfaderGain);
+    // Adds up to kChunkFrames of this deck's output into the bus and, while
+    // pre-listening, its pre-fader signal into the cue bus.
+    void renderChunk(float *busLeft, float *busRight, float *cueLeft, float *cueRight, int frameCount,
+                     double outputRate, float crossfaderGain);
 
 private:
     static constexpr int kSeekFadeFrames = 256;
@@ -146,6 +148,7 @@ private:
 
     float trimCurrent = 1.0f;
     float outputGainCurrent = 0.0f;
+    float cueGainCurrent = 0.0f;
 
     Biquad eq[3];
     Biquad filter;

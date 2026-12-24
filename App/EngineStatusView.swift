@@ -22,6 +22,45 @@ struct EngineStatusView: View {
                     }
                 }
 
+                Section {
+                    LabeledContent("Salidas en uso", value: "\(mixer.outputChannelCount) canales")
+                    Toggle("Usar la salida de auriculares de la interfaz", isOn: Binding(
+                        get: { mixer.usesHeadphoneOutput },
+                        set: { mixer.setUsesHeadphoneOutput($0) }
+                    ))
+                    Toggle("Split cue (cable divisor)", isOn: Binding(
+                        get: { mixer.splitCueEnabled },
+                        set: { mixer.setSplitCue($0) }
+                    ))
+                } header: {
+                    Text("Auriculares")
+                } footer: {
+                    Text(mixer.hasHeadphoneOutput
+                        ? "Máster por las salidas 1-2 y auriculares por las 3-4."
+                        : "Sin una interfaz de cuatro salidas, el split cue envía la pre-escucha "
+                            + "al canal izquierdo y el máster al derecho, en mono.")
+                }
+
+                Section("Controlador") {
+                    NavigationLink("Controlador MIDI") { ControllerSettingsView() }
+                }
+
+                Section("Grabación") {
+                    if mixer.recorder.isRecording {
+                        LabeledContent("Grabando", value: "\(Int(mixer.recorder.elapsed)) s")
+                    }
+                    if let url = mixer.recorder.lastFileURL {
+                        LabeledContent("Última", value: url.lastPathComponent)
+                        ShareLink("Compartir la última grabación", item: url)
+                    }
+                    if let error = mixer.recorder.lastError {
+                        Text(error).foregroundStyle(.red)
+                    }
+                    Text("Las grabaciones se guardan en la carpeta Grabaciones de la app, visible en Archivos.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+
                 Section("Tono de prueba") {
                     Toggle("Activar", isOn: Binding(
                         get: { mixer.testToneEnabled },

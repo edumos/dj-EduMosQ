@@ -47,6 +47,31 @@ void dj_engine_set_sample_rate(DJEngine *engine, double sample_rate);
 // Fills `left` and `right` with `frame_count` samples of the master output.
 void dj_engine_render(DJEngine *engine, float *left, float *right, int32_t frame_count);
 
+// As dj_engine_render(), plus the headphone mix in `phones_left` and
+// `phones_right`, for audio interfaces with a second stereo output.
+void dj_engine_render_with_phones(DJEngine *engine, float *left, float *right, float *phones_left,
+                                  float *phones_right, int32_t frame_count);
+
+// Headphones: 0 = only the decks being pre-listened (see dj_deck_set_cue),
+// 1 = only the master. Clamped to [0, 1].
+void dj_engine_set_cue_mix(DJEngine *engine, float mix);
+// Linear headphone gain, clamped to [0, 2].
+void dj_engine_set_phones_gain(DJEngine *engine, float linear_gain);
+// Split cue, for a single stereo output with a splitter cable: the main
+// output carries the headphone mix in mono on the left channel and the master
+// in mono on the right.
+void dj_engine_set_split_cue(DJEngine *engine, bool enabled);
+
+// Recording: while on, the master output is copied into a buffer that holds
+// about five seconds. Drain it regularly with dj_engine_read_recording(),
+// from one thread only. Switching it on discards anything left over.
+void dj_engine_set_recording(DJEngine *engine, bool recording);
+// Copies up to `max_frames` recorded frames as interleaved stereo (L R L R …)
+// into `interleaved` and returns how many were copied.
+int32_t dj_engine_read_recording(DJEngine *engine, float *interleaved, int32_t max_frames);
+// Frames lost since recording was switched on because the buffer was full.
+int64_t dj_engine_recording_dropped_frames(DJEngine *engine);
+
 // Frees tracks the audio thread has finished with. Call periodically.
 void dj_engine_collect_garbage(DJEngine *engine);
 
@@ -163,6 +188,10 @@ void dj_deck_set_fx_amount(DJEngine *engine, int32_t deck, float amount);
 // Echo time, or length of one sweep or gate cycle, in beats; clamped to
 // [1/16, 16]. Without a beat grid a beat is taken as half a second.
 void dj_deck_set_fx_beats(DJEngine *engine, int32_t deck, float beats);
+
+// Pre-listen: sends the deck to the headphone mix regardless of its fader
+// and the crossfader (taken after trim, EQ, filter and effect).
+void dj_deck_set_cue(DJEngine *engine, int32_t deck, bool enabled);
 
 // Input gain (trim), linear, clamped to [0, 4].
 void dj_deck_set_trim(DJEngine *engine, int32_t deck, float linear_gain);
