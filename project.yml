@@ -37,6 +37,14 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
+        # A television or projector gets its own window with the show for the
+        # audience, instead of a copy of the iPad's screen.
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleExternalDisplayNonInteractive:
+              - UISceneConfigurationName: Escena
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).ExternalSceneDelegate
         LSApplicationCategoryType: public.app-category.music
         # Only standard system encryption (none of our own): no export paperwork.
         ITSAppUsesNonExemptEncryption: false
