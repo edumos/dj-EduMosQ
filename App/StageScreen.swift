@@ -55,7 +55,11 @@ struct StageScreen: View {
             CameraScene(feed: stage.camera, usesFront: settings.usesFrontCamera)
                 // The picture breathes with the beat.
                 .scaleEffect(1 + 0.02 * Self.pulse(frame.moment))
-                .overlay(frame.tint.opacity(0.12 + 0.1 * Self.pulse(frame.moment)).blendMode(.plusLighter))
+                .overlay {
+                    Rectangle()
+                        .fill(frame.tint.opacity(0.12 + 0.1 * Self.pulse(frame.moment)))
+                        .blendMode(.plusLighter)
+                }
         }
     }
 
