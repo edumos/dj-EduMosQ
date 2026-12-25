@@ -100,9 +100,28 @@ struct CabinaApp: App {
                 .environment(model.stage)
                 .environment(model.guests)
                 .task { model.attach() }
+                .modifier(KeepsScreenAwake())
                 .overlay { BootSequence() }
                 .preferredColorScheme(.dark)
                 .tint(Neon.violet)
         }
+    }
+}
+
+/// A DJ cannot have the iPad go to sleep in the middle of a set: while the
+/// app is in front, the screen stays on unless the user turns this off.
+private struct KeepsScreenAwake: ViewModifier {
+    @AppStorage("keepsScreenAwake") private var isOn = true
+    @Environment(\.scenePhase) private var phase
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { apply() }
+            .onChange(of: isOn) { apply() }
+            .onChange(of: phase) { apply() }
+    }
+
+    private func apply() {
+        UIApplication.shared.isIdleTimerDisabled = isOn
     }
 }

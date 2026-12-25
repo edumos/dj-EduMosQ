@@ -5,6 +5,7 @@ import SwiftUI
 /// the output chain on a real device.
 struct EngineStatusView: View {
     @Environment(MixerEngine.self) private var mixer
+    @AppStorage("keepsScreenAwake") private var keepsScreenAwake = true
     @State private var clipURL: URL?
     @State private var clipProgress: Double?
     @State private var clipError: String?
@@ -93,6 +94,15 @@ struct EngineStatusView: View {
                         ? "Máster por las salidas 1-2 y auriculares por las 3-4."
                         : "Sin una interfaz de cuatro salidas, el split cue envía la pre-escucha "
                             + "al canal izquierdo y el máster al derecho, en mono.")
+                }
+
+                Section {
+                    Toggle("Mantener la pantalla encendida", isOn: $keepsScreenAwake)
+                } header: {
+                    Text("Pantalla")
+                } footer: {
+                    Text("Mientras la app está abierta, el iPad no se apaga ni se bloquea solo. Conviene "
+                        + "tenerlo enchufado en sesiones largas.")
                 }
 
                 Section("Controlador") {
