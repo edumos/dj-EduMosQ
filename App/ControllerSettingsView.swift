@@ -19,6 +19,16 @@ struct ControllerSettingsView: View {
             }
 
             Section {
+                Text(controllers.lastInput ?? "Pulsa o mueve un control.")
+                    .font(.system(.callout, design: .monospaced))
+                    .foregroundStyle(controllers.lastInput == nil ? .secondary : .primary)
+            } header: {
+                Text("Lo último que mandó el controlador")
+            } footer: {
+                Text("Sirve para comprobar que un botón llega a la app y a qué función va.")
+            }
+
+            Section {
                 LabeledContent("Mapeo", value: controllers.mapping.name)
                 Button("Restaurar el mapeo de la Hercules Inpulse 300") { controllers.restorePreset() }
             } footer: {
@@ -35,7 +45,11 @@ struct ControllerSettingsView: View {
             }
         }
         .navigationTitle("Controlador MIDI")
-        .onDisappear { controllers.cancelLearning() }
+        .onAppear { controllers.isMonitoring = true }
+        .onDisappear {
+            controllers.cancelLearning()
+            controllers.isMonitoring = false
+        }
     }
 
     private func row(_ binding: ControlBinding) -> some View {

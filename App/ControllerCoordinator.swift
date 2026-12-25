@@ -18,6 +18,9 @@ final class ControllerCoordinator {
     private(set) var learning: ControlBinding?
     /// True for a moment after the browse knob moves, to show what is selected.
     private(set) var showsBrowseSelection = false
+    /// The last thing the controller sent and what the app took it for, to
+    /// check a control from the settings screen.
+    private(set) var lastInput: String?
 
     @ObservationIgnored private let connection = MIDIConnection()
     @ObservationIgnored private var translator = ControllerTranslator(mapping: .herculesInpulse300)
@@ -71,6 +74,12 @@ final class ControllerCoordinator {
         }
     }
 
+    /// On while the settings screen is open, so the monitor costs nothing
+    /// during a set.
+    var isMonitoring = false {
+        didSet { if !isMonitoring { lastInput = nil } }
+    }
+
     func beginLearning(_ binding: ControlBinding) {
         learning = binding
     }
@@ -94,6 +103,14 @@ final class ControllerCoordinator {
 
     private func receive(_ messages: [MIDIMessage]) {
         for message in messages {
+            if isMonitoring {
+                let id = ControlID(message)
+                let function = mapping.bindings[id].map { binding in
+                    binding.deck.map { "\(binding.function.rawValue), deck \($0 == 0 ? "A" : "B")" }
+                        ?? binding.function.rawValue
+                }
+                lastInput = "\(id.label), valor \(message.value) → \(function ?? "sin asignar")"
+            }
             if let binding = learning {
                 // Learn from a press or a movement, not from a button's release.
                 guard message.kind == .controlChange || message.isPress else { continue }
