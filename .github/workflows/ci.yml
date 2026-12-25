@@ -10,6 +10,10 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# The checks only read the code.
+permissions:
+  contents: read
+
 jobs:
   build-and-test:
     # Two runner types with separate queues: GitHub's Apple-silicon pool is

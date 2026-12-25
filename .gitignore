@@ -10,3 +10,12 @@ xcuserdata/
 .swiftpm/
 
 .DS_Store
+
+# Credentials never belong in the repository.
+*.p8
+*.p12
+*.pem
+*.mobileprovision
+*.cer
+.env
+.env.*
