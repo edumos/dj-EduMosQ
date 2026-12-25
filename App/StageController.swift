@@ -251,7 +251,7 @@ final class StageController {
             try? files.createDirectory(at: folder, withIntermediateDirectories: true)
             var failures = 0
             for (index, data) in pictures.prefix(limit).enumerated() {
-                guard let image = UIImage(data: data), let scaled = Self.scaled(image, longestSide: 1_600),
+                guard let image = UIImage(data: data), let scaled = StageController.scaled(image, longestSide: 1_600),
                       let encoded = scaled.jpegData(compressionQuality: 0.82)
                 else {
                     failures += 1

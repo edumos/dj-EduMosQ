@@ -42,13 +42,19 @@ jobs:
           brew install xcodegen
           xcodegen generate
 
+      # Compiler errors are repeated as annotations, so they can be read
+      # without opening the log.
       - name: Build app for the iOS Simulator
         run: |
           xcodebuild build \
             -project Cabina.xcodeproj \
             -scheme Cabina \
             -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/build.log" || {
+              grep -E "error:" "$RUNNER_TEMP/build.log" | sed "s|$GITHUB_WORKSPACE/||" | sort -u | head -9 \
+                | while IFS= read -r line; do echo "::error::$line"; done
+              exit 1
+            }
 
       # What ships: optimised, and for a real device rather than the simulator.
       - name: Build release for iOS devices
