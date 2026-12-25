@@ -34,7 +34,11 @@ struct MixScreen: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
-            bottomBar
+            // Where the labelled buttons do not fit (a phone), icons only.
+            ViewThatFits(in: .horizontal) {
+                bottomBar
+                bottomBar.labelStyle(.iconOnly)
+            }
         }
         .background(Color.black.ignoresSafeArea())
         .overlay(alignment: .top) { browseSelection }
@@ -89,6 +93,7 @@ struct MixScreen: View {
             .accessibilityLabel(mixer.recorder.isRecording ? "Detener la grabación" : "Grabar la mezcla")
 
             automixMenu
+            TransitionButton()
 
             if let error = mixer.recorder.lastError {
                 Text(error).font(.caption).foregroundStyle(.red).lineLimit(1)

@@ -7,6 +7,7 @@ struct CabinaApp: App {
     @State private var library = LibraryModel()
     @State private var controllers = ControllerCoordinator()
     @State private var automix = AutomixController()
+    @State private var transition = TransitionAssistant()
 
     var body: some Scene {
         WindowGroup {
@@ -15,10 +16,12 @@ struct CabinaApp: App {
                 .environment(library)
                 .environment(controllers)
                 .environment(automix)
+                .environment(transition)
                 .task {
                     library.attach(to: mixer)
                     controllers.start(mixer: mixer, library: library)
                     automix.attach(mixer: mixer, library: library)
+                    transition.attach(mixer: mixer)
                 }
                 .preferredColorScheme(.dark)
         }

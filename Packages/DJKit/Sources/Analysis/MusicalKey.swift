@@ -17,6 +17,11 @@ public struct MusicalKey: Codable, Hashable, Sendable {
         self.init(tonic: analyserIndex % 12, isMinor: analyserIndex >= 12)
     }
 
+    /// The key a number of semitones higher (or lower, if negative).
+    public func transposed(by semitones: Int) -> MusicalKey {
+        MusicalKey(tonic: tonic + semitones, isMinor: isMinor)
+    }
+
     private static let majorNames = ["C", "D♭", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"]
     private static let minorNames = ["Cm", "C♯m", "Dm", "E♭m", "Em", "Fm", "F♯m", "Gm", "G♯m", "Am", "B♭m", "Bm"]
 

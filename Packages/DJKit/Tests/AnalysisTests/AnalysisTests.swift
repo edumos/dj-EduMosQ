@@ -57,4 +57,86 @@ final class AnalysisTests: XCTestCase {
         XCTAssertEqual(waveform.mid, [2, 5])
         XCTAssertEqual(waveform.high, [3, 6])
     }
+
+    // MARK: - Transition advice
+
+    /// 120 BPM, first beat at 0: a beat is 0.5 s and a 32-beat phrase 16 s.
+    private func deck(
+        position: TimeInterval = 0, duration: TimeInterval = 160, bpm: Double? = 120,
+        ratio: Double = 1, keyLock: Bool = true, key: MusicalKey? = nil
+    ) -> TransitionDeck {
+        TransitionDeck(
+            position: position, duration: duration, bpm: bpm, firstBeat: 0, tempoRatio: ratio,
+            keyLock: keyLock, key: key
+        )
+    }
+
+    func testTransitionPhraseCountdown() {
+        let advice = TransitionAdvisor.advise(outgoing: deck(position: 10), incoming: deck())
+        XCTAssertEqual(advice.beatsToNextPhrase ?? 0, 12, accuracy: 1e-9)
+        XCTAssertEqual(advice.nextPhraseTime ?? 0, 16, accuracy: 1e-9)
+        XCTAssertEqual(advice.secondsToNextPhrase ?? 0, 6, accuracy: 1e-9)
+        XCTAssertEqual(advice.lastEntryTime ?? 0, 144, accuracy: 1e-9)
+        XCTAssertEqual(advice.phrasesLeft, 9)
+        XCTAssertEqual(advice.timing, .wait)
+
+        XCTAssertEqual(TransitionAdvisor.advise(outgoing: deck(position: 13), incoming: deck()).timing, .soon)
+        XCTAssertEqual(TransitionAdvisor.advise(outgoing: deck(position: 15.9), incoming: deck()).timing, .now)
+        XCTAssertEqual(TransitionAdvisor.advise(outgoing: deck(position: 16.2), incoming: deck()).timing, .now)
+        XCTAssertEqual(TransitionAdvisor.advise(outgoing: deck(position: 17), incoming: deck()).timing, .wait)
+    }
+
+    func testTransitionNearTheEnd() {
+        // The last useful entry is at 144 s; after it, it is too late.
+        XCTAssertEqual(TransitionAdvisor.advise(outgoing: deck(position: 144.2), incoming: deck()).timing, .now)
+        let late = TransitionAdvisor.advise(outgoing: deck(position: 150), incoming: deck())
+        XCTAssertEqual(late.timing, .late)
+        XCTAssertEqual(late.phrasesLeft, 0)
+        // A track shorter than two phrases has no entry point at all.
+        let short = TransitionAdvisor.advise(outgoing: deck(position: 1, duration: 12), incoming: deck())
+        XCTAssertNil(short.lastEntryTime)
+        XCTAssertEqual(short.timing, .late)
+    }
+
+    func testTransitionSpeedAndPhraseLength() {
+        let fast = TransitionAdvisor.advise(outgoing: deck(position: 10, ratio: 1.5), incoming: deck())
+        XCTAssertEqual(fast.secondsToNextPhrase ?? 0, 4, accuracy: 1e-9)
+        let sixteen = TransitionAdvisor.advise(outgoing: deck(position: 10), incoming: deck(), phraseBeats: 16)
+        XCTAssertEqual(sixteen.beatsToNextPhrase ?? 0, 12, accuracy: 1e-9)
+        let short = TransitionAdvisor.advise(outgoing: deck(position: 9), incoming: deck(), phraseBeats: 16)
+        XCTAssertEqual(short.beatsToNextPhrase ?? 0, 14, accuracy: 1e-9)
+        let noGrid = TransitionAdvisor.advise(outgoing: deck(bpm: nil), incoming: deck())
+        XCTAssertEqual(noGrid.timing, .unknown)
+        XCTAssertNil(noGrid.beatsToNextPhrase)
+    }
+
+    func testTransitionTempo() {
+        let same = TransitionAdvisor.advise(outgoing: deck(), incoming: deck())
+        XCTAssertTrue(same.tempoMatched)
+        let faster = TransitionAdvisor.advise(outgoing: deck(), incoming: deck(bpm: 126))
+        XCTAssertEqual(faster.tempoDifferencePercent ?? 0, 5, accuracy: 1e-9)
+        XCTAssertFalse(faster.tempoMatched)
+        // Half time counts as the same tempo.
+        XCTAssertTrue(TransitionAdvisor.advise(outgoing: deck(), incoming: deck(bpm: 60)).tempoMatched)
+        // The tempo fader is taken into account.
+        XCTAssertTrue(TransitionAdvisor.advise(outgoing: deck(), incoming: deck(bpm: 100, ratio: 1.2)).tempoMatched)
+        XCTAssertNil(TransitionAdvisor.advise(outgoing: deck(), incoming: deck(bpm: nil)).tempoDifferencePercent)
+    }
+
+    func testTransitionHarmony() {
+        let aMinor = MusicalKey(tonic: 9, isMinor: true)
+        let eMinor = MusicalKey(tonic: 4, isMinor: true)
+        let bFlatMinor = MusicalKey(tonic: 10, isMinor: true)
+        XCTAssertEqual(
+            TransitionAdvisor.advise(outgoing: deck(key: aMinor), incoming: deck(key: eMinor)).harmony, .compatible)
+        XCTAssertEqual(
+            TransitionAdvisor.advise(outgoing: deck(key: aMinor), incoming: deck(key: bFlatMinor)).harmony, .clash)
+        XCTAssertEqual(TransitionAdvisor.advise(outgoing: deck(key: aMinor), incoming: deck()).harmony, .unknown)
+        // Without key lock, 6 % faster sounds a semitone higher.
+        let shifted = TransitionAdvisor.advise(
+            outgoing: deck(key: bFlatMinor), incoming: deck(ratio: 1.06, keyLock: false, key: aMinor))
+        XCTAssertEqual(shifted.incomingKey, bFlatMinor)
+        XCTAssertEqual(shifted.harmony, .compatible)
+        XCTAssertEqual(aMinor.transposed(by: -10), MusicalKey(tonic: 11, isMinor: true))
+    }
 }

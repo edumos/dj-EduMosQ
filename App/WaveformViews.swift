@@ -183,6 +183,7 @@ struct ScrollingWaveform: View {
 
 /// The whole track at a glance. Touch or drag anywhere to jump there.
 struct WaveformOverview: View {
+    @Environment(TransitionAssistant.self) private var assistant
     let deck: Deck
     let tint: Color
 
@@ -199,6 +200,9 @@ struct WaveformOverview: View {
             let duration = deck.duration
             let loopRange = deck.loopRange
             let hotCues = deck.hotCues
+            // Entry points suggested by the transition assistant, on the
+            // deck that is playing.
+            let entry = assistant.markers?.deck == deck.index ? assistant.markers : nil
 
             Canvas { context, size in
                 let width = Double(size.width)
@@ -231,6 +235,17 @@ struct WaveformOverview: View {
                         WaveformRenderer.drawMarker(
                             &context, size: size, x: width * time / duration,
                             color: WaveformRenderer.hotCueColor(pad)
+                        )
+                    }
+                    if let last = entry?.lastEntry {
+                        // From here on there is no whole phrase left to mix over.
+                        WaveformRenderer.drawRegion(
+                            &context, size: size, from: width * last / duration, to: width, color: .red
+                        )
+                    }
+                    if let next = entry?.nextPhrase {
+                        WaveformRenderer.drawMarker(
+                            &context, size: size, x: width * next / duration, color: .green, width: 3
                         )
                     }
                 }
