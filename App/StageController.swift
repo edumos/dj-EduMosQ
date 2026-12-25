@@ -112,6 +112,15 @@ final class StageController {
         }
     }
 
+    /// Seconds the picture takes to reach the audience's eyes, e.g. over
+    /// AirPlay. The external screen is drawn this far ahead of the music.
+    var screenDelay = UserDefaults.standard.double(forKey: StageController.delayKey) {
+        didSet { UserDefaults.standard.set(screenDelay, forKey: Self.delayKey) }
+    }
+
+    static let maximumScreenDelay = 3.0
+    private static let delayKey = "stageScreenDelay"
+
     /// A television or projector is showing the stage.
     private(set) var isExternalConnected = false
     private(set) var photoURLs: [URL] = []
@@ -317,7 +326,9 @@ final class StageController {
 
     /// What the show should draw right now. Reads the decks live, so call it
     /// once per frame, on the main actor.
-    func frame(at date: Date) -> StageFrame {
+    /// `ahead` is how many seconds into the future to look, for a screen that
+    /// shows the picture late; `date` should already include it.
+    func frame(at date: Date, ahead: TimeInterval = 0) -> StageFrame {
         var frame = StageFrame()
         frame.date = date
         guard let mixer, mixer.decks.count == 2 else { return frame }
@@ -339,7 +350,8 @@ final class StageController {
         frame.artist = lead.artist
         frame.nextTitle = other.hasTrack && !other.isPlaying ? other.title : automix?.upNext?.title
 
-        let position = lead.livePosition()
+        // The track moves faster or slower than the clock with the tempo fader.
+        let position = lead.livePosition() + ahead * Double(lead.tempoRatio)
         let shape = structure(of: lead)
         frame.moment = StageMoment.at(position: position, structure: shape)
         if let shape, lead.tempoRatio > 0 {

@@ -93,6 +93,8 @@ Cada punto es algo que las pruebas automáticas no cubren. Anota lo que falle.
 - [ ] Invitados: con dos móviles en la misma wifi, escanear el código, pedir una
       canción, votar y mandar un mensaje; nada sale en pantalla sin aprobarlo.
       Probar también con el iPad compartiendo su conexión.
+- [ ] Retraso de la tele: por AirPlay, ajustarlo hasta que los destellos y la
+      cuenta atrás caigan con la música; el iPad no cambia.
 - [ ] Fotos de invitados: mandar una foto desde iPhone y desde Android; llega a
       la lista del DJ, al aprobarla sale en pantalla y se queda en el muro.
 - [ ] Mar de luces: con tres móviles, los colores cambian a la vez y con el

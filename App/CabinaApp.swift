@@ -59,7 +59,7 @@ final class ExternalSceneDelegate: NSObject, UIWindowSceneDelegate {
         model.attach()
         let window = UIWindow(windowScene: windowScene)
         window.rootViewController = UIHostingController(
-            rootView: StageScreen()
+            rootView: StageScreen(compensatesDelay: true)
                 .environment(model.stage)
                 .preferredColorScheme(.dark)
         )

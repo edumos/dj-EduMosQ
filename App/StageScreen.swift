@@ -9,14 +9,19 @@ import UIKit
 /// music: it knows where the next drop is and builds up to it.
 struct StageScreen: View {
     @Environment(StageController.self) private var stage
+    /// On for the real television or projector: draws what will be true when
+    /// the picture gets there, to make up for the delay of AirPlay or of the set.
+    var compensatesDelay = false
 
     var body: some View {
         GeometryReader { proxy in
             TimelineView(.animation(minimumInterval: 1.0 / 30)) { timeline in
                 // Read here, on the main actor; the canvases only get plain values.
-                let frame = stage.frame(at: timeline.date)
+                let ahead = compensatesDelay ? stage.screenDelay : 0
+                let now = timeline.date.addingTimeInterval(ahead)
+                let frame = stage.frame(at: now, ahead: ahead)
                 let settings = stage.settings
-                let special = Self.special(stage: stage, date: timeline.date)
+                let special = Self.special(stage: stage, date: now)
                 let unit = min(proxy.size.width, proxy.size.height) / 100
 
                 ZStack {

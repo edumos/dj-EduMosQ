@@ -106,6 +106,19 @@ struct StageControlView: View {
                     }
                 }
 
+                Section {
+                    LabeledContent("Retraso de la tele") {
+                        Text(stage.screenDelay == 0 ? "Sin retraso" : String(format: "%.2f s", stage.screenDelay))
+                            .monospacedDigit()
+                    }
+                    Slider(value: $stage.screenDelay, in: 0...StageController.maximumScreenDelay, step: 0.05)
+                        .accessibilityLabel("Retraso de la tele")
+                } footer: {
+                    Text("Por AirPlay la imagen llega tarde. Con música de bombo marcado sonando, sube el "
+                        + "ajuste hasta que los destellos de la tele caigan justo con el golpe. Solo afecta a "
+                        + "la tele o el proyector; por HDMI suele bastar con dejarlo en cero o muy bajo.")
+                }
+
                 Section("En pantalla") {
                     Toggle("Título del evento", isOn: $stage.settings.showsTitle)
                     Toggle("Canción que suena y la siguiente", isOn: $stage.settings.showsNowPlaying)
