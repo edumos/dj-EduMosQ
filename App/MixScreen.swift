@@ -14,6 +14,7 @@ struct MixScreen: View {
     @State private var showsEngineStatus = false
     @State private var showsSampler = false
     @State private var showsEqualizer = false
+    @State private var showsCoach = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -58,6 +59,12 @@ struct MixScreen: View {
                 // The decks stay usable while the equaliser is showing.
                 .presentationBackgroundInteraction(.enabled)
         }
+        .sheet(isPresented: $showsCoach) {
+            CoachView()
+                .presentationDetents([.height(250)])
+                // The exercises are done on the decks behind the sheet.
+                .presentationBackgroundInteraction(.enabled)
+        }
         .task { mixer.start() }
     }
 
@@ -95,6 +102,11 @@ struct MixScreen: View {
 
             automixMenu
             TransitionButton()
+            Button {
+                showsCoach = true
+            } label: {
+                Label("Aprender", systemImage: "graduationcap.fill")
+            }
 
             if let error = mixer.recorder.lastError {
                 Text(error).font(.caption).foregroundStyle(.red).lineLimit(1)
