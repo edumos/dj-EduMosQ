@@ -78,6 +78,21 @@ Cada punto es algo que las pruebas automáticas no cubren. Anota lo que falle.
 - [ ] Voz del copiloto (Ajustes → Auriculares): con la Hercules o con split cue
       se oye solo en los auriculares, nunca por el máster ni en la grabación.
 - [ ] En un iPad de 11 pulgadas todo cabe sin cortes (mezclador compacto).
+- [ ] Pantalla del evento (botón Pantalla): la vista previa muestra visuales que
+      siguen el compás; antes de cada subidón la pantalla se oscurece, cuenta
+      4-3-2-1 y estalla en el golpe. Probar "Ver a pantalla completa".
+- [ ] Con tele o proyector por HDMI (hub con HDMI, USB y carga) y por AirPlay:
+      sale el show y no una copia del iPad, y el sonido sigue saliendo por la
+      Hercules (Ajustes → "El sonido sale por").
+- [ ] Plantillas: título y nombres en pantalla; Pastel, Brindis y Cuenta atrás
+      aparecen y se van solos; la bocina suena si está activada.
+- [ ] Fin de año: adelantar el reloj del iPad a las 23:58 del 31 y comprobar el
+      reloj, los diez segundos finales, el saludo y que arranca el deck en espera.
+- [ ] Fotos: elegir un álbum; cambian con cada frase y no hay tirones.
+- [ ] Cámara: pide permiso, la imagen sale derecha y la música no se corta.
+- [ ] Invitados: con dos móviles en la misma wifi, escanear el código, pedir una
+      canción, votar y mandar un mensaje; nada sale en pantalla sin aprobarlo.
+      Probar también con el iPad compartiendo su conexión.
 - [ ] Vídeo para redes: se crea desde Ajustes → Grabación y se reproduce en
       Fotos con imagen y sonido.
 

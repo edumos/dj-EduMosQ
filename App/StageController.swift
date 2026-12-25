@@ -118,6 +118,9 @@ final class StageController {
     /// The next midnight that starts a year.
     private(set) var midnight = StageController.nextNewYear(after: Date())
     private(set) var photoError: String?
+    /// What the guests add to the screen: the code to join, their messages
+    /// and the vote. Set by `GuestController`.
+    var guests = GuestOverlay()
     /// The camera for the dance-floor scene.
     @ObservationIgnored let camera = CameraFeed()
 

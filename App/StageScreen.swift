@@ -1,5 +1,6 @@
 import Analysis
 import AVFoundation
+import Guests
 import SwiftUI
 import UIKit
 
@@ -32,6 +33,7 @@ struct StageScreen: View {
                     }
                     if settings.showsDropCountdown, special.text == nil { dropCountdown(frame, unit: unit) }
                     texts(frame, settings: settings, special: special, unit: unit)
+                    if special.text == nil { guestLayer(stage.guests, frame: frame, unit: unit) }
                 }
             }
         }
@@ -116,6 +118,8 @@ struct StageScreen: View {
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.5)
                     .lineLimit(2)
+                    // Leaves the corner free for the guests' code.
+                    .padding(.horizontal, unit * 17)
                     .foregroundStyle(.white)
                     .shadow(color: frame.tint.opacity(0.9), radius: unit * CGFloat(0.9 + 0.6 * Self.pulse(frame.moment)))
                 }
@@ -165,6 +169,88 @@ struct StageScreen: View {
             .overlay(Chamfer(cut: unit * 1.5).strokeBorder(frame.tint.opacity(0.7), lineWidth: 1))
             .frame(maxWidth: unit * 90, alignment: .leading)
         }
+    }
+
+    // MARK: - Guests
+
+    /// The code to join, the vote in progress and the message on show.
+    @ViewBuilder
+    private func guestLayer(_ guests: GuestOverlay, frame: StageFrame, unit: CGFloat) -> some View {
+        ZStack {
+            if let code = guests.code {
+                VStack(spacing: unit * 0.6) {
+                    Image(uiImage: code)
+                        .interpolation(.none)
+                        .resizable()
+                        .frame(width: unit * 15, height: unit * 15)
+                        .padding(unit * 0.8)
+                        .background(Color.white)
+                    Text("PIDE TU CANCIÓN")
+                        .font(.system(size: unit * 1.7, weight: .heavy))
+                        .tracking(unit * 0.3)
+                        .foregroundStyle(.white)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+            }
+
+            if !guests.poll.isEmpty {
+                let most = max(guests.poll.map { $0.votes }.max() ?? 0, 1)
+                VStack(alignment: .leading, spacing: unit * 1.2) {
+                    Text("VOTA LA SIGUIENTE")
+                        .font(.system(size: unit * 2, weight: .heavy))
+                        .tracking(unit * 0.4)
+                        .foregroundStyle(frame.tint)
+                    ForEach(Array(guests.poll.enumerated()), id: \.offset) { _, option in
+                        VStack(alignment: .leading, spacing: unit * 0.4) {
+                            HStack {
+                                Text(option.title)
+                                    .font(.system(size: unit * 2.8, weight: .bold, design: .rounded))
+                                    .lineLimit(1)
+                                Spacer(minLength: unit)
+                                Text("\(option.votes)")
+                                    .font(.system(size: unit * 2.8, weight: .bold, design: .monospaced))
+                            }
+                            GeometryReader { bar in
+                                Rectangle()
+                                    .fill(frame.otherTint)
+                                    .frame(width: bar.size.width * CGFloat(option.votes) / CGFloat(most))
+                            }
+                            .frame(height: unit * 1.2)
+                            .background(Color.white.opacity(0.12))
+                        }
+                    }
+                }
+                .foregroundStyle(.white)
+                .padding(unit * 2)
+                .frame(width: unit * 46)
+                .background(.black.opacity(0.6), in: Chamfer(cut: unit * 1.5))
+                .overlay(Chamfer(cut: unit * 1.5).strokeBorder(frame.tint.opacity(0.7), lineWidth: 1))
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+            }
+
+            if let message = guests.message {
+                VStack(spacing: unit * 0.8) {
+                    Text(message.text)
+                        .font(.system(size: unit * 5, weight: .heavy, design: .rounded))
+                        .multilineTextAlignment(.center)
+                        .minimumScaleFactor(0.5)
+                        .lineLimit(3)
+                    if !message.name.isEmpty {
+                        Text("— \(message.name)")
+                            .font(.system(size: unit * 3, weight: .semibold, design: .rounded))
+                            .foregroundStyle(frame.tint)
+                    }
+                }
+                .foregroundStyle(.white)
+                .padding(unit * 2.5)
+                .frame(maxWidth: unit * 110)
+                .background(.black.opacity(0.7), in: Chamfer(cut: unit * 2))
+                .overlay(Chamfer(cut: unit * 2).strokeBorder(frame.otherTint, lineWidth: 2))
+                .shadow(color: frame.otherTint.opacity(0.7), radius: unit * 2)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+            }
+        }
+        .padding(unit * 4)
     }
 
     // MARK: - Special moments

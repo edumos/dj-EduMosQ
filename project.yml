@@ -27,6 +27,8 @@ targets:
         product: MusicLibrary
       - package: DJKit
         product: Controllers
+      - package: DJKit
+        product: Guests
     info:
       path: App/Info.plist
       properties:
@@ -40,6 +42,7 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         UIBackgroundModes: [audio]
         NSMicrophoneUsageDescription: Cabina usa el micrófono solo para medir cómo suena la sala y proponer un ajuste del ecualizador. No se guarda ni se envía ningún audio.
+        NSLocalNetworkUsageDescription: Cabina abre una página en la wifi del lugar para que los invitados pidan canciones y voten desde su móvil. Solo funciona mientras tú la actives.
         NSCameraUsageDescription: Cabina usa la cámara solo para mostrar la pista de baile en la pantalla del evento. No se graba ni se envía ninguna imagen.
         # Show the app's Documents folder in Files, so music can be copied in.
         UIFileSharingEnabled: true

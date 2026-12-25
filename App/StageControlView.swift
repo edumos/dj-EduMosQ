@@ -45,6 +45,14 @@ struct StageControlView: View {
                     Toggle("Con sonido de bocina", isOn: $stage.settings.playsSoundOnMoments)
                 }
 
+                Section {
+                    NavigationLink {
+                        GuestsView()
+                    } label: {
+                        Label("Invitados: pedir, votar y mensajes", systemImage: "qrcode")
+                    }
+                }
+
                 Section("Evento") {
                     Picker("Tipo", selection: Binding(
                         get: { stage.settings.template },

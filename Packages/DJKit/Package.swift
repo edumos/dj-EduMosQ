@@ -9,6 +9,7 @@ let package = Package(
         .library(name: "Analysis", targets: ["Analysis"]),
         .library(name: "MusicLibrary", targets: ["MusicLibrary"]),
         .library(name: "Controllers", targets: ["Controllers"]),
+        .library(name: "Guests", targets: ["Guests"]),
     ],
     targets: [
         // Realtime C++ core exposed through a C API.
@@ -21,6 +22,10 @@ let package = Package(
         .target(name: "MusicLibrary", dependencies: ["Analysis"]),
         // MIDI controllers: messages, mappings and the CoreMIDI connection.
         .target(name: "Controllers"),
+        // What guests can do from their phones: the rules, and the tiny web
+        // server protocol that carries it.
+        .target(name: "Guests"),
+        .testTarget(name: "GuestsTests", dependencies: ["Guests"]),
         .testTarget(name: "ControllersTests", dependencies: ["Controllers"]),
         .testTarget(name: "DJCoreTests", dependencies: ["DJCore"]),
         .testTarget(name: "AudioEngineTests", dependencies: ["AudioEngine"]),
