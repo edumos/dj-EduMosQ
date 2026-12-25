@@ -17,7 +17,7 @@ struct StageControlView: View {
     var body: some View {
         @Bindable var stage = stage
         NavigationStack {
-            Form {
+            HUDForm {
                 Section {
                     StageScreen()
                         .aspectRatio(16 / 9, contentMode: .fit)
@@ -35,7 +35,7 @@ struct StageControlView: View {
                             + "desde el Centro de control: en lugar de copiar el iPad, mostrará esto.")
                 }
 
-                Section("Momentos") {
+                Section {
                     HStack(spacing: 10) {
                         momentButton("Pastel", "birthday.cake.fill", .cake)
                         momentButton("Brindis", "wineglass.fill", .toast)
@@ -47,6 +47,8 @@ struct StageControlView: View {
                         Button("Terminar el momento", role: .cancel) { stage.endMoment() }
                     }
                     Toggle("Con sonido de bocina", isOn: $stage.settings.playsSoundOnMoments)
+                } header: {
+                    HUDHeader("Momentos")
                 }
 
                 Section {
@@ -60,7 +62,7 @@ struct StageControlView: View {
 
                 chorusSection
 
-                Section("Evento") {
+                Section {
                     Picker("Tipo", selection: Binding(
                         get: { stage.settings.template },
                         set: { stage.setTemplate($0) }
@@ -69,6 +71,8 @@ struct StageControlView: View {
                     }
                     TextField("Título", text: $stage.settings.title)
                     TextField("Para quién es (nombres, promoción…)", text: $stage.settings.names)
+                } header: {
+                    HUDHeader("Evento")
                 }
 
                 if stage.settings.template == .newYear {
@@ -77,14 +81,14 @@ struct StageControlView: View {
                         Toggle("A las 00:00, arrancar el deck que espera", isOn: $stage.settings.playsAtMidnight)
                             .disabled(!stage.settings.countsToMidnight)
                     } header: {
-                        Text("Fin de año")
+                        HUDHeader("Fin de año")
                     } footer: {
                         Text("La última hora aparece un reloj; los últimos diez segundos, en grande. "
                             + "Deja cargada y sin sonar la canción de medianoche en el otro deck.")
                     }
                 }
 
-                Section("Escena") {
+                Section {
                     Picker("Escena", selection: $stage.settings.scene) {
                         ForEach(StageController.Scene.allCases) { Text($0.label).tag($0) }
                     }
@@ -109,6 +113,8 @@ struct StageControlView: View {
                     if stage.settings.scene == .camera {
                         Toggle("Cámara frontal", isOn: $stage.settings.usesFrontCamera)
                     }
+                } header: {
+                    HUDHeader("Escena")
                 }
 
                 Section {
@@ -124,11 +130,13 @@ struct StageControlView: View {
                         + "la tele o el proyector; por HDMI suele bastar con dejarlo en cero o muy bajo.")
                 }
 
-                Section("En pantalla") {
+                Section {
                     Toggle("Título del evento", isOn: $stage.settings.showsTitle)
                     Toggle("Canción que suena y la siguiente", isOn: $stage.settings.showsNowPlaying)
                     Toggle("Cuenta atrás antes de cada subidón", isOn: $stage.settings.showsDropCountdown)
                     Toggle("Confeti en los subidones (cumpleaños)", isOn: $stage.settings.showsConfetti)
+                } header: {
+                    HUDHeader("En pantalla")
                 }
             }
             .navigationTitle("Pantalla del evento")
@@ -186,7 +194,7 @@ struct StageControlView: View {
                 Text(problem).foregroundStyle(Neon.red)
             }
         } header: {
-            Text("El coro es tuyo")
+            HUDHeader("El coro es tuyo")
         } footer: {
             Text("Avisa en la pantalla, baja la música un par de compases para que se oiga cantar a la gente "
                 + "y la devuelve de golpe. También está en el botón Coro de la barra. El micrófono mide cuánto "

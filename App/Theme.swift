@@ -188,3 +188,80 @@ struct NeonToggleStyle: ToggleStyle {
 extension ToggleStyle where Self == NeonToggleStyle {
     static var neon: NeonToggleStyle { NeonToggleStyle() }
 }
+
+// MARK: - Lists and forms
+
+/// A settings screen in the app's look: the club backdrop behind, dark
+/// panels for the rows and light-blue lines between them.
+struct HUDForm<Content: View>: View {
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        Form {
+            Group(content: content).hudRows()
+        }
+        .hudList()
+    }
+}
+
+/// The same for plain lists, such as the library.
+struct HUDList<Content: View>: View {
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        List {
+            Group(content: content).hudRows()
+        }
+        .hudList()
+    }
+}
+
+/// The title above a group of rows: a tick of light and wide capitals.
+struct HUDHeader: View {
+    var title: String
+
+    init(_ title: String) {
+        self.title = title
+    }
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Rectangle()
+                .fill(Neon.cyan)
+                .frame(width: 3, height: 11)
+                .neonGlow(Neon.cyan, radius: 4)
+            Text(title.uppercased())
+                .font(.system(size: 11, weight: .bold, design: .monospaced))
+                .tracking(2.5)
+                .foregroundStyle(Neon.cyan.opacity(0.9))
+        }
+        .textCase(nil)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+private struct HUDRowBackground: View {
+    var body: some View {
+        LinearGradient(colors: [Neon.panelTop, Neon.panelBottom], startPoint: .top, endPoint: .bottom)
+            .opacity(0.92)
+            .overlay(alignment: .leading) {
+                Rectangle().fill(Neon.cyan.opacity(0.35)).frame(width: 1)
+            }
+    }
+}
+
+extension View {
+    /// Dresses the rows of a list or form.
+    func hudRows() -> some View {
+        listRowBackground(HUDRowBackground())
+            .listRowSeparatorTint(Neon.cyan.opacity(0.16))
+    }
+
+    /// Dresses the list or form itself.
+    func hudList() -> some View {
+        scrollContentBackground(.hidden)
+            .background { ClubBackdrop().ignoresSafeArea() }
+            .tint(Neon.cyan)
+    }
+}

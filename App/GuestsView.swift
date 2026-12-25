@@ -9,7 +9,7 @@ struct GuestsView: View {
     @AppStorage("battleSecond") private var battleSecond = "Equipo B"
 
     var body: some View {
-        Form {
+        HUDForm {
             Section {
                 Toggle("Página para los invitados", isOn: Binding(
                     get: { guests.isRunning },
@@ -62,7 +62,7 @@ struct GuestsView: View {
                 }
             }
         } header: {
-            Text("Votación")
+            HUDHeader("Votación")
         } footer: {
             Text("Propone tres pistas que mezclan bien con la que suena: gane la que gane, la mezcla funciona.")
         }
@@ -70,7 +70,7 @@ struct GuestsView: View {
 
     @ViewBuilder
     private var requestsSection: some View {
-        Section("Peticiones") {
+        Section {
             if guests.board.requests.isEmpty {
                 Text("Todavía no han pedido nada.").foregroundStyle(.secondary)
             }
@@ -89,6 +89,8 @@ struct GuestsView: View {
                 }
                 .buttonStyle(.borderless)
             }
+        } header: {
+            HUDHeader("Peticiones")
         }
     }
 
@@ -113,7 +115,7 @@ struct GuestsView: View {
                 .buttonStyle(.borderless)
             }
         } header: {
-            Text("Mensajes")
+            HUDHeader("Mensajes")
         } footer: {
             Text("Nada sale en pantalla hasta que tú lo apruebes.")
         }
@@ -143,7 +145,7 @@ struct GuestsView: View {
                 .buttonStyle(.borderless)
             }
         } header: {
-            Text("Fotos de los invitados")
+            HUDHeader("Fotos de los invitados")
         } footer: {
             Text("Al aprobarla sale unos segundos en la pantalla y se queda en el muro de fotos.")
         }
@@ -170,7 +172,7 @@ struct GuestsView: View {
                 Text(problem).foregroundStyle(Neon.red)
             }
         } header: {
-            Text("Adivina la canción")
+            HUDHeader("Adivina la canción")
         } footer: {
             Text("Empiézala justo al entrar una pista nueva. Durante 20 segundos la pantalla oculta el título "
                 + "y los invitados eligen entre cuatro desde el móvil; quien acierta antes gana más puntos.")
@@ -184,7 +186,7 @@ struct GuestsView: View {
             }
             .disabled(guests.board.poll != nil)
         } header: {
-            Text("Batalla de baile")
+            HUDHeader("Batalla de baile")
         } footer: {
             Text("Los invitados votan desde el móvil y las barras se mueven en la pantalla. Se cierra arriba, "
                 + "en Votación.")
@@ -215,7 +217,7 @@ struct GuestsView: View {
                 LabeledContent("Pistas que han sonado", value: "\(guests.played.count)")
             }
         } header: {
-            Text("Recuerdo de la fiesta")
+            HUDHeader("Recuerdo de la fiesta")
         } footer: {
             Text("Una página con lo que sonó, lo más pedido, los mensajes y las fotos de la pantalla. Los "
                 + "invitados la abren con el código mientras sigan en la wifi; cuenta desde que activaste la "

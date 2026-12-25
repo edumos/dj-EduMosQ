@@ -53,8 +53,8 @@ struct EngineStatusView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section("Motor de audio") {
+            HUDForm {
+                Section {
                     LabeledContent("Estado", value: mixer.isRunning ? "En marcha" : "Detenido")
                     LabeledContent("Frecuencia de muestreo", value: "\(Int(mixer.sampleRate)) Hz")
                     LabeledContent("Búfer", value: milliseconds(mixer.bufferDuration))
@@ -65,6 +65,8 @@ struct EngineStatusView: View {
                     Button(mixer.isRunning ? "Detener" : "Iniciar") {
                         if mixer.isRunning { mixer.stop() } else { mixer.start() }
                     }
+                } header: {
+                    HUDHeader("Motor de audio")
                 }
 
                 Section {
@@ -105,7 +107,7 @@ struct EngineStatusView: View {
                             .foregroundStyle(.secondary)
                     }
                 } header: {
-                    Text("Auriculares")
+                    HUDHeader("Auriculares")
                 } footer: {
                     Text(mixer.hasHeadphoneOutput
                         ? "Máster por las salidas 1-2 y auriculares por las 3-4."
@@ -116,17 +118,19 @@ struct EngineStatusView: View {
                 Section {
                     Toggle("Mantener la pantalla encendida", isOn: $keepsScreenAwake)
                 } header: {
-                    Text("Pantalla")
+                    HUDHeader("Pantalla")
                 } footer: {
                     Text("Mientras la app está abierta, el iPad no se apaga ni se bloquea solo. Conviene "
                         + "tenerlo enchufado en sesiones largas.")
                 }
 
-                Section("Controlador") {
+                Section {
                     NavigationLink("Controlador MIDI") { ControllerSettingsView() }
+                } header: {
+                    HUDHeader("Controlador")
                 }
 
-                Section("Grabación") {
+                Section {
                     NavigationLink("Sesiones grabadas") { SessionsView() }
                     if mixer.recorder.isRecording {
                         LabeledContent("Grabando", value: "\(Int(mixer.recorder.elapsed)) s")
@@ -142,9 +146,11 @@ struct EngineStatusView: View {
                     Text("Las grabaciones se guardan en la carpeta Grabaciones de la app, visible en Archivos.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
+                } header: {
+                    HUDHeader("Grabación")
                 }
 
-                Section("Tono de prueba") {
+                Section {
                     Toggle("Activar", isOn: Binding(
                         get: { mixer.testToneEnabled },
                         set: { mixer.setTestTone(enabled: $0) }
@@ -157,9 +163,11 @@ struct EngineStatusView: View {
                         ),
                         in: 100...2_000
                     )
+                } header: {
+                    HUDHeader("Tono de prueba")
                 }
 
-                Section("Máster") {
+                Section {
                     LabeledContent("Volumen", value: "\(Int(mixer.masterGain * 100)) %")
                     Slider(
                         value: Binding(get: { mixer.masterGain }, set: { mixer.setMasterGain($0) }),
@@ -169,6 +177,8 @@ struct EngineStatusView: View {
                         .frame(height: 8)
                     LevelMeter(label: "Máster derecho", peak: mixer.peakRight, axis: .horizontal)
                         .frame(height: 8)
+                } header: {
+                    HUDHeader("Máster")
                 }
             }
             .navigationTitle("Cabina")

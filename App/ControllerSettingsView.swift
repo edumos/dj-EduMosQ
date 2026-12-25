@@ -7,8 +7,8 @@ struct ControllerSettingsView: View {
     @Environment(ControllerCoordinator.self) private var controllers
 
     var body: some View {
-        Form {
-            Section("Dispositivos") {
+        HUDForm {
+            Section {
                 if !controllers.isAvailable {
                     Text("MIDI no está disponible en este dispositivo.").foregroundStyle(.red)
                 } else if controllers.deviceNames.isEmpty {
@@ -16,6 +16,8 @@ struct ControllerSettingsView: View {
                 } else {
                     ForEach(controllers.deviceNames, id: \.self) { Text($0) }
                 }
+            } header: {
+                HUDHeader("Dispositivos")
             }
 
             Section {
@@ -23,7 +25,7 @@ struct ControllerSettingsView: View {
                     .font(.system(.callout, design: .monospaced))
                     .foregroundStyle(controllers.lastInput == nil ? .secondary : .primary)
             } header: {
-                Text("Lo último que mandó el controlador")
+                HUDHeader("Lo último que mandó el controlador")
             } footer: {
                 Text("Sirve para comprobar que un botón llega a la app y a qué función va.")
             }
@@ -35,12 +37,16 @@ struct ControllerSettingsView: View {
                 Text("Para cambiar un control, toca una función de la lista y luego mueve o pulsa el control.")
             }
 
-            Section("Mezclador") {
+            Section {
                 ForEach(Self.mixerFunctions, id: \.self) { row(ControlBinding($0)) }
+            } header: {
+                HUDHeader("Mezclador")
             }
             ForEach(0..<2, id: \.self) { deck in
-                Section("Deck \(deck == 0 ? "A" : "B")") {
+                Section {
                     ForEach(Self.deckFunctions, id: \.self) { row(ControlBinding($0, deck: deck)) }
+                } header: {
+                    HUDHeader("Deck \(deck == 0 ? "A" : "B")")
                 }
             }
         }

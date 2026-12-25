@@ -8,7 +8,7 @@ struct SessionsView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        List {
+        HUDList {
             if let error = sessions.lastError {
                 Text(error).foregroundStyle(.red)
             }

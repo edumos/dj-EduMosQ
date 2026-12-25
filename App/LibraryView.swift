@@ -32,7 +32,7 @@ struct LibraryView: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            HUDList {
                 if let error = model.lastError {
                     Text(error).font(.footnote).foregroundStyle(.red)
                 }
@@ -224,11 +224,13 @@ struct LibraryView: View {
                 ForEach(mixer.decks, id: \.index) { deck in
                     Button("Compatibles con \(deck.name)") { source = .compatible(deck.index) }
                 }
-                Section("Playlists") {
+                Section {
                     ForEach(model.library.playlists) { playlist in
                         Button(playlist.name) { source = .playlist(playlist.id) }
                     }
                     Button("Nueva playlist…") { isNamingPlaylist = true }
+                } header: {
+                    HUDHeader("Playlists")
                 }
             } label: {
                 Label(title, systemImage: "chevron.down")
