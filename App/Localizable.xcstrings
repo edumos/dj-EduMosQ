@@ -1,0 +1,2556 @@
+{
+  "sourceLanguage": "es",
+  "strings": {
+    "%@ · %lld movimientos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %lld moves"
+          }
+        }
+      }
+    },
+    "%lld por ciento": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld percent"
+          }
+        }
+      }
+    },
+    "A las 00:00, arrancar el deck que espera": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At 00:00, start the deck that is waiting"
+          }
+        }
+      }
+    },
+    "AHORA SUENA": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOW PLAYING"
+          }
+        }
+      }
+    },
+    "APRENDER": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LEARN"
+          }
+        }
+      }
+    },
+    "ARCO DEL SET": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SET ARC"
+          }
+        }
+      }
+    },
+    "ASISTENTE DE TRANSICIÓN": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TRANSITION ASSISTANT"
+          }
+        }
+      }
+    },
+    "Abre los detalles de la transición": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the details of the transition"
+          }
+        }
+      }
+    },
+    "Abrir la votación de la batalla": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the battle vote"
+          }
+        }
+      }
+    },
+    "Abrir una votación": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open a vote"
+          }
+        }
+      }
+    },
+    "Activar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable"
+          }
+        }
+      }
+    },
+    "Activo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On"
+          }
+        }
+      }
+    },
+    "Actuación": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Performance"
+          }
+        }
+      }
+    },
+    "Adivina la canción": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name that tune"
+          }
+        }
+      }
+    },
+    "Adivina la canción: empezar ronda": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name that tune: start a round"
+          }
+        }
+      }
+    },
+    "Ajustes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        }
+      }
+    },
+    "Ajustes y estado del motor de audio": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings and audio engine status"
+          }
+        }
+      }
+    },
+    "Al aprobarla sale unos segundos en la pantalla y se queda en el muro de fotos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When approved, it shows on screen for a few seconds and stays on the photo wall."
+          }
+        }
+      }
+    },
+    "Al repetir una sesión puedes tomar el control en cualquier momento y seguir tú desde ahí. No se reproducen el scratch ni el sampler.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While a session is replayed you can take over at any moment and carry on from there. Scratching and the sampler are not replayed."
+          }
+        }
+      }
+    },
+    "Aprender": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Learn"
+          }
+        }
+      }
+    },
+    "Arco de energía del set": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Energy arc of the set"
+          }
+        }
+      }
+    },
+    "Artista": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artist"
+          }
+        }
+      }
+    },
+    "Asistente de transición. %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transition assistant. %@"
+          }
+        }
+      }
+    },
+    "Auriculares": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Headphones"
+          }
+        }
+      }
+    },
+    "Automix": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automix"
+          }
+        }
+      }
+    },
+    "Avisa en la pantalla, baja la música un par de compases para que se oiga cantar a la gente y la devuelve de golpe. También está en el botón Coro de la barra. El micrófono mide cuánto cantan: actívalo antes de empezar la fiesta, porque el sonido se corta un instante al abrirlo, y comprueba que la música sigue saliendo por donde debe. Para ver la letra, guarda junto a la canción un archivo .lrc con su mismo nombre.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Announces it on screen, pulls the music back for a couple of bars so the crowd can be heard singing, and slams it back in. It is also on the Chorus button in the bar. The microphone measures how loud they sing: turn it on before the party starts, because the sound cuts out for an instant when it opens, and check that the music still comes out where it should. To show the lyrics, keep an .lrc file with the same name next to the song."
+          }
+        }
+      }
+    },
+    "Añadidas recientemente": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recently added"
+          }
+        }
+      }
+    },
+    "Añadir a playlist": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add to playlist"
+          }
+        }
+      }
+    },
+    "Aún no hay sesiones. Pulsa REC mientras mezclas: además del audio se guarda cada movimiento, y aquí podrás repetir la mezcla en los decks.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No sessions yet. Press REC while you mix: every move is saved along with the audio, and here you can replay the mix on the decks."
+          }
+        }
+      }
+    },
+    "B adelantado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "B ahead"
+          }
+        }
+      }
+    },
+    "B atrasado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "B behind"
+          }
+        }
+      }
+    },
+    "BIBLIOTECA": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LIBRARY"
+          }
+        }
+      }
+    },
+    "BPM": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BPM"
+          }
+        }
+      }
+    },
+    "Batalla de baile": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dance battle"
+          }
+        }
+      }
+    },
+    "Biblioteca": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Library"
+          }
+        }
+      }
+    },
+    "Bloqueo de tono, deck %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Key lock, deck %@"
+          }
+        }
+      }
+    },
+    "Borrar hot cues, deck %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear hot cues, deck %@"
+          }
+        }
+      }
+    },
+    "Búfer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buffer"
+          }
+        }
+      }
+    },
+    "CABINA": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CABINA"
+          }
+        }
+      }
+    },
+    "COPILOTO": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "COPILOT"
+          }
+        }
+      }
+    },
+    "CUE": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CUE"
+          }
+        }
+      }
+    },
+    "Cabina": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cabina"
+          }
+        }
+      }
+    },
+    "Cancelar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "Cancelar el coro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel the chorus"
+          }
+        }
+      }
+    },
+    "Canción que suena y la siguiente": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Song playing and the next one"
+          }
+        }
+      }
+    },
+    "Carga la pista en el deck %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loads the track on deck %@"
+          }
+        }
+      }
+    },
+    "Cargar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Load"
+          }
+        }
+      }
+    },
+    "Cargar archivo…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Load file…"
+          }
+        }
+      }
+    },
+    "Cargar en el deck %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Load on deck %@"
+          }
+        }
+      }
+    },
+    "Cargarla en el deck libre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Load it on the free deck"
+          }
+        }
+      }
+    },
+    "Cerrar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        }
+      }
+    },
+    "Compartir el vídeo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share the video"
+          }
+        }
+      }
+    },
+    "Compartir la última grabación": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share the last recording"
+          }
+        }
+      }
+    },
+    "Compatibles con %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compatible with %@"
+          }
+        }
+      }
+    },
+    "Con sonido de bocina": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With an air horn"
+          }
+        }
+      }
+    },
+    "Confeti en los subidones (cumpleaños)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confetti on the drops (birthday)"
+          }
+        }
+      }
+    },
+    "Controlador": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controller"
+          }
+        }
+      }
+    },
+    "Controlador MIDI": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MIDI controller"
+          }
+        }
+      }
+    },
+    "Copiloto. %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copilot. %@"
+          }
+        }
+      }
+    },
+    "Coro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chorus"
+          }
+        }
+      }
+    },
+    "Coro: cantan todos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chorus: everyone sings"
+          }
+        }
+      }
+    },
+    "Cortes largos (cuatro compases)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Long cuts (four bars)"
+          }
+        }
+      }
+    },
+    "Creando el vídeo…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creating the video…"
+          }
+        }
+      }
+    },
+    "Crear": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create"
+          }
+        }
+      }
+    },
+    "Crear vídeo para redes (1 minuto)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create a video for social media (1 minute)"
+          }
+        }
+      }
+    },
+    "Cuantizar al beat, deck %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quantize to the beat, deck %@"
+          }
+        }
+      }
+    },
+    "Cue, deck %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cue, deck %@"
+          }
+        }
+      }
+    },
+    "Cuenta atrás antes de cada subidón": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Countdown before every drop"
+          }
+        }
+      }
+    },
+    "Cuenta atrás hasta medianoche": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Countdown to midnight"
+          }
+        }
+      }
+    },
+    "Curva de la sala aplicada. Retócala a tu gusto; el micrófono del dispositivo no es de medición.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Room curve applied. Adjust it to taste; the device's microphone is not a measurement one."
+          }
+        }
+      }
+    },
+    "Cámara frontal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Front camera"
+          }
+        }
+      }
+    },
+    "Deck %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deck %@"
+          }
+        }
+      }
+    },
+    "Deck A": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deck A"
+          }
+        }
+      }
+    },
+    "Deck B": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deck B"
+          }
+        }
+      }
+    },
+    "Del deck %@ al deck %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From deck %@ to deck %@"
+          }
+        }
+      }
+    },
+    "Descartar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard"
+          }
+        }
+      }
+    },
+    "Detener": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop"
+          }
+        }
+      }
+    },
+    "Detener automix": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop automix"
+          }
+        }
+      }
+    },
+    "Diferencia entre los decks": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Difference between the decks"
+          }
+        }
+      }
+    },
+    "Dirección": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Address"
+          }
+        }
+      }
+    },
+    "Dispositivos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devices"
+          }
+        }
+      }
+    },
+    "Duelo de coros": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chorus duel"
+          }
+        }
+      }
+    },
+    "Duración de la mezcla": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Length of the mix"
+          }
+        }
+      }
+    },
+    "Duración del efecto en tiempos, deck %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effect length in beats, deck %@"
+          }
+        }
+      }
+    },
+    "ECUALIZADOR": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EQUALIZER"
+          }
+        }
+      }
+    },
+    "EQ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EQ"
+          }
+        }
+      }
+    },
+    "Ecualizador activo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equalizer on"
+          }
+        }
+      }
+    },
+    "Ecualizador gráfico del máster": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Graphic equalizer on the master"
+          }
+        }
+      }
+    },
+    "Efecto, deck %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effect, deck %@"
+          }
+        }
+      }
+    },
+    "Ejercicio": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exercise"
+          }
+        }
+      }
+    },
+    "El coro es tuyo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The chorus is yours"
+          }
+        }
+      }
+    },
+    "El sonido sale por": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sound goes out through"
+          }
+        }
+      }
+    },
+    "El sonido se está yendo a la tele. Desconecta el cable de la controladora del iPad y vuelve a conectarlo: el sistema manda el sonido a lo último que se conecta.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sound is going to the TV. Unplug the controller's cable from the iPad and plug it back in: the system sends the sound to whatever was connected last."
+          }
+        }
+      }
+    },
+    "Elegir la salida": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose the output"
+          }
+        }
+      }
+    },
+    "Eliminar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        }
+      }
+    },
+    "Eliminar de la biblioteca…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete from the library…"
+          }
+        }
+      }
+    },
+    "Eliminar pista y archivo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete track and file"
+          }
+        }
+      }
+    },
+    "Eliminar playlist": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete playlist"
+          }
+        }
+      }
+    },
+    "Empiézala justo al entrar una pista nueva. Durante 20 segundos la pantalla oculta el título y los invitados eligen entre cuatro desde el móvil; quien acierta antes gana más puntos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start it right as a new track comes in. For 20 seconds the screen hides the title and the guests choose among four on their phones; the faster a right answer, the more points."
+          }
+        }
+      }
+    },
+    "En pantalla": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On screen"
+          }
+        }
+      }
+    },
+    "Escena": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scene"
+          }
+        }
+      }
+    },
+    "Estado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Status"
+          }
+        }
+      }
+    },
+    "Evento": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Event"
+          }
+        }
+      }
+    },
+    "FALTAN": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TO GO"
+          }
+        }
+      }
+    },
+    "Fin de año": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Year's Eve"
+          }
+        }
+      }
+    },
+    "Fin de loop, deck %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop end, deck %@"
+          }
+        }
+      }
+    },
+    "Fotos de los invitados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guests' photos"
+          }
+        }
+      }
+    },
+    "Frases de 16 beats": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "16-beat phrases"
+          }
+        }
+      }
+    },
+    "Frases de 32 beats": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "32-beat phrases"
+          }
+        }
+      }
+    },
+    "Frecuencia": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frequency"
+          }
+        }
+      }
+    },
+    "Frecuencia de muestreo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sample rate"
+          }
+        }
+      }
+    },
+    "Ganó": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Winner"
+          }
+        }
+      }
+    },
+    "Grabación": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording"
+          }
+        }
+      }
+    },
+    "Grabando": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording"
+          }
+        }
+      }
+    },
+    "IN": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IN"
+          }
+        }
+      }
+    },
+    "Igualar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Match"
+          }
+        }
+      }
+    },
+    "Igualar tempo y compás": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Match tempo and beat"
+          }
+        }
+      }
+    },
+    "Importar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import"
+          }
+        }
+      }
+    },
+    "Inicio de loop, deck %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop start, deck %@"
+          }
+        }
+      }
+    },
+    "Invitados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guests"
+          }
+        }
+      }
+    },
+    "Invitados: pedir, votar y mensajes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guests: requests, votes and messages"
+          }
+        }
+      }
+    },
+    "LISTO": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "READY"
+          }
+        }
+      }
+    },
+    "La voz solo suena con una salida de auriculares aparte o con split cue: así el público no la oye.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The voice only plays with a separate headphone output or with split cue, so the audience does not hear it."
+          }
+        }
+      }
+    },
+    "La última hora aparece un reloj; los últimos diez segundos, en grande. Deja cargada y sin sonar la canción de medianoche en el otro deck.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A clock shows during the last hour; the last ten seconds, large. Leave the midnight song loaded and stopped on the other deck."
+          }
+        }
+      }
+    },
+    "Largo de la frase": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phrase length"
+          }
+        }
+      }
+    },
+    "Las grabaciones se guardan en la carpeta Grabaciones de la app, visible en Archivos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordings are saved in the app's Grabaciones folder, visible in Files."
+          }
+        }
+      }
+    },
+    "Latencia de salida": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Output latency"
+          }
+        }
+      }
+    },
+    "Letra en pantalla durante toda la canción": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lyrics on screen for the whole song"
+          }
+        }
+      }
+    },
+    "Listo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
+    "Lo último que mandó el controlador": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The last thing the controller sent"
+          }
+        }
+      }
+    },
+    "Loop a la mitad, deck %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halve loop, deck %@"
+          }
+        }
+      }
+    },
+    "Loop al doble, deck %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Double loop, deck %@"
+          }
+        }
+      }
+    },
+    "Los invitados escanean el código que sale en la pantalla del evento. Tienen que estar en la misma wifi que el iPad. Solo ven títulos y artistas de tu biblioteca; no pueden cambiar nada de la mezcla.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guests scan the code shown on the event screen. They must be on the same Wi-Fi as the iPad. They only see titles and artists from your library; they cannot change anything in the mix."
+          }
+        }
+      }
+    },
+    "Los invitados que lo activen en su página verán su móvil encenderse de colores al ritmo de la pista que suena, con un estallido blanco en los subidones. Son cambios suaves, sin destellos rápidos; aun así, avisa antes de usarlo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guests who turn it on in their page will see their phone light up in colors to the rhythm of the track that is playing, with a burst of white on the drops. The changes are gentle, with no fast flashes; even so, give a warning before using it."
+          }
+        }
+      }
+    },
+    "Los invitados votan desde el móvil y las barras se mueven en la pantalla. Se cierra arriba, en Votación.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guests vote on their phones and the bars move on the screen. Close it above, under Vote."
+          }
+        }
+      }
+    },
+    "MIDI no está disponible en este dispositivo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MIDI is not available on this device."
+          }
+        }
+      }
+    },
+    "Mantener la pantalla encendida": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep the screen on"
+          }
+        }
+      }
+    },
+    "Mapeo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapping"
+          }
+        }
+      }
+    },
+    "Mar de luces": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sea of lights"
+          }
+        }
+      }
+    },
+    "Medir a la sala con el micrófono": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measure the room with the microphone"
+          }
+        }
+      }
+    },
+    "Medir sala": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measure room"
+          }
+        }
+      }
+    },
+    "Mensajes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messages"
+          }
+        }
+      }
+    },
+    "Mezclador": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mixer"
+          }
+        }
+      }
+    },
+    "Mezclar como un DJ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mix like a DJ"
+          }
+        }
+      }
+    },
+    "Midiendo la sala: sonará ruido unos segundos. Guarda silencio.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measuring the room: noise will play for a few seconds. Keep quiet."
+          }
+        }
+      }
+    },
+    "Mientras la app está abierta, el iPad no se apaga ni se bloquea solo. Conviene tenerlo enchufado en sesiones largas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While the app is open, the iPad does not sleep or lock by itself. Keep it plugged in for long sessions."
+          }
+        }
+      }
+    },
+    "Modo DJ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DJ mode"
+          }
+        }
+      }
+    },
+    "Modo actuación": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Performance mode"
+          }
+        }
+      }
+    },
+    "Modo slip, deck %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slip mode, deck %@"
+          }
+        }
+      }
+    },
+    "Momentos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moments"
+          }
+        }
+      }
+    },
+    "Mostrar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show"
+          }
+        }
+      }
+    },
+    "Mostrar su código en la pantalla": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show its code on the screen"
+          }
+        }
+      }
+    },
+    "Motor de audio": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio engine"
+          }
+        }
+      }
+    },
+    "Máster": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Master"
+          }
+        }
+      }
+    },
+    "Nada sale en pantalla hasta que tú lo apruebes.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing goes on screen until you approve it."
+          }
+        }
+      }
+    },
+    "No hay fotos esperando.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No photos waiting."
+          }
+        }
+      }
+    },
+    "No hay mensajes esperando.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No messages waiting."
+          }
+        }
+      }
+    },
+    "No hay ningún controlador conectado.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No controller connected."
+          }
+        }
+      }
+    },
+    "No mandar el sonido a la tele por AirPlay": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do not send the sound to the TV over AirPlay"
+          }
+        }
+      }
+    },
+    "Nombre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        }
+      }
+    },
+    "Nueva playlist": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New playlist"
+          }
+        }
+      }
+    },
+    "Nueva playlist…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New playlist…"
+          }
+        }
+      }
+    },
+    "OTRA PISTA": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ANOTHER TRACK"
+          }
+        }
+      }
+    },
+    "OUT": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OUT"
+          }
+        }
+      }
+    },
+    "Opciones del sampler %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Options for sampler %lld"
+          }
+        }
+      }
+    },
+    "Orden aleatorio": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shuffle"
+          }
+        }
+      }
+    },
+    "Ordenar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sort"
+          }
+        }
+      }
+    },
+    "Ordenar por tempo, tonalidad y energía": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Order by tempo, key and energy"
+          }
+        }
+      }
+    },
+    "PASAR YA": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MIX NOW"
+          }
+        }
+      }
+    },
+    "Pantalla": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screen"
+          }
+        }
+      }
+    },
+    "Pantalla del evento": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Event screen"
+          }
+        }
+      }
+    },
+    "Pantalla para el público": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screen for the audience"
+          }
+        }
+      }
+    },
+    "Para cambiar un control, toca una función de la lista y luego mueve o pulsa el control.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To change a control, tap a function in the list and then move or press the control."
+          }
+        }
+      }
+    },
+    "Para empezar, abre la biblioteca y elige Automix en la lista que quieras.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To start, open the library and choose Automix on the list you want."
+          }
+        }
+      }
+    },
+    "Para quién es (nombres, promoción…)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who it is for (names, class of…)"
+          }
+        }
+      }
+    },
+    "Parar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop"
+          }
+        }
+      }
+    },
+    "Pasar a la siguiente": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip to the next"
+          }
+        }
+      }
+    },
+    "Pasar ya a la siguiente pista": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mix into the next track now"
+          }
+        }
+      }
+    },
+    "Peticiones": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requests"
+          }
+        }
+      }
+    },
+    "Pista %lld de %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Track %lld of %lld"
+          }
+        }
+      }
+    },
+    "Pistas que han sonado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tracks played"
+          }
+        }
+      }
+    },
+    "Plato del deck %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Platter of deck %@"
+          }
+        }
+      }
+    },
+    "Playlists": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playlists"
+          }
+        }
+      }
+    },
+    "Pon a sonar un deck y carga una pista en el otro. Aquí verás si encajan en tonalidad y tempo, y en qué momento conviene que entre la segunda.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play one deck and load a track on the other. Here you will see whether they match in key and tempo, and when the second one should come in."
+          }
+        }
+      }
+    },
+    "Poner el marcador a cero": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset the scoreboard"
+          }
+        }
+      }
+    },
+    "Por AirPlay la imagen llega tarde. Con música de bombo marcado sonando, sube el ajuste hasta que los destellos de la tele caigan justo con el golpe. Solo afecta a la tele o el proyector; por HDMI suele bastar con dejarlo en cero o muy bajo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Over AirPlay the picture arrives late. With music that has a strong kick playing, raise the setting until the flashes on the TV land right on the beat. It only affects the TV or projector; over HDMI, zero or a very low value is usually enough."
+          }
+        }
+      }
+    },
+    "Posición, deck %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Position, deck %@"
+          }
+        }
+      }
+    },
+    "Pre-escucha en auriculares, deck %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Headphone cue, deck %@"
+          }
+        }
+      }
+    },
+    "Preparando la sesión…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparing the session…"
+          }
+        }
+      }
+    },
+    "Preparando las fotos…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparing the photos…"
+          }
+        }
+      }
+    },
+    "Primer bando": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First side"
+          }
+        }
+      }
+    },
+    "Primer bando del duelo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First side of the duel"
+          }
+        }
+      }
+    },
+    "Propone tres pistas que mezclan bien con la que suena: gane la que gane, la mezcla funciona.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proposes three tracks that mix well with the one playing: whichever wins, the mix works."
+          }
+        }
+      }
+    },
+    "Próxima mezcla: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next mix: %@"
+          }
+        }
+      }
+    },
+    "Página de recuerdo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory page"
+          }
+        }
+      }
+    },
+    "Página para los invitados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page for the guests"
+          }
+        }
+      }
+    },
+    "QUANT": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QUANT"
+          }
+        }
+      }
+    },
+    "Quitar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove"
+          }
+        }
+      }
+    },
+    "Quitar de esta playlist": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove from this playlist"
+          }
+        }
+      }
+    },
+    "Quitar las fotos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the photos"
+          }
+        }
+      }
+    },
+    "Recuerdo de la fiesta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Party memories"
+          }
+        }
+      }
+    },
+    "Reintentar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry"
+          }
+        }
+      }
+    },
+    "Repetir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replay"
+          }
+        }
+      }
+    },
+    "Repetir y grabar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replay and record"
+          }
+        }
+      }
+    },
+    "Repitiendo %@ / %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replaying %@ / %@"
+          }
+        }
+      }
+    },
+    "Respuestas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answers"
+          }
+        }
+      }
+    },
+    "Restaurar el mapeo de la Hercules Inpulse 300": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore the Hercules Inpulse 300 mapping"
+          }
+        }
+      }
+    },
+    "Restaurar sonido original": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore original sound"
+          }
+        }
+      }
+    },
+    "Retraso de la tele": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV delay"
+          }
+        }
+      }
+    },
+    "Récord de la noche": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record of the night"
+          }
+        }
+      }
+    },
+    "SAMPLER": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SAMPLER"
+          }
+        }
+      }
+    },
+    "SIGUIENTE · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NEXT · %@"
+          }
+        }
+      }
+    },
+    "SLIP": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SLIP"
+          }
+        }
+      }
+    },
+    "SYNC": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SYNC"
+          }
+        }
+      }
+    },
+    "Salidas en uso": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outputs in use"
+          }
+        }
+      }
+    },
+    "Saltar adelante, deck %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jump forward, deck %@"
+          }
+        }
+      }
+    },
+    "Saltar atrás, deck %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jump back, deck %@"
+          }
+        }
+      }
+    },
+    "Sampler": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sampler"
+          }
+        }
+      }
+    },
+    "Se borra de la biblioteca y de todas las playlists, junto con su archivo dentro de la app. No se puede deshacer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It is removed from the library and from every playlist, along with its file inside the app. This cannot be undone."
+          }
+        }
+      }
+    },
+    "Sección": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Section"
+          }
+        }
+      }
+    },
+    "Segundo bando": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Second side"
+          }
+        }
+      }
+    },
+    "Segundo bando del duelo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Second side of the duel"
+          }
+        }
+      }
+    },
+    "Separar batería y melodía al cargar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Split drums and melody when loading"
+          }
+        }
+      }
+    },
+    "Sesiones": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessions"
+          }
+        }
+      }
+    },
+    "Sesiones grabadas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recorded sessions"
+          }
+        }
+      }
+    },
+    "Siguiente: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next: %@"
+          }
+        }
+      }
+    },
+    "Sin analizar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not analyzed"
+          }
+        }
+      }
+    },
+    "Sin batería": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No drums"
+          }
+        }
+      }
+    },
+    "Sincronizar deck %@ con deck %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync deck %@ with deck %@"
+          }
+        }
+      }
+    },
+    "Sirve para comprobar que un botón llega a la app y a qué función va.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use it to check that a button reaches the app and which function it goes to."
+          }
+        }
+      }
+    },
+    "Solo batería": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drums only"
+          }
+        }
+      }
+    },
+    "Split cue (cable divisor)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Split cue (splitter cable)"
+          }
+        }
+      }
+    },
+    "Tamaño del salto, deck %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jump size, deck %@"
+          }
+        }
+      }
+    },
+    "Terminar el momento": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End the moment"
+          }
+        }
+      }
+    },
+    "Terminar la ronda": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End the round"
+          }
+        }
+      }
+    },
+    "Tipo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type"
+          }
+        }
+      }
+    },
+    "Toca para cerrar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to close"
+          }
+        }
+      }
+    },
+    "Todavía no han pedido nada.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nobody has requested anything yet."
+          }
+        }
+      }
+    },
+    "Todo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All"
+          }
+        }
+      }
+    },
+    "Tomar el control": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take over"
+          }
+        }
+      }
+    },
+    "Tonalidad": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Key"
+          }
+        }
+      }
+    },
+    "Tono de prueba": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test tone"
+          }
+        }
+      }
+    },
+    "Título": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Title"
+          }
+        }
+      }
+    },
+    "Título del evento": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Event title"
+          }
+        }
+      }
+    },
+    "Una página con lo que sonó, lo más pedido, los mensajes y las fotos de la pantalla. Los invitados la abren con el código mientras sigan en la wifi; cuenta desde que activaste la página de invitados.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A page with what was played, the most requested songs, the messages and the photos from the screen. Guests open it with the code while they are still on the Wi-Fi; it counts from the moment you turned on the guests' page."
+          }
+        }
+      }
+    },
+    "Usar la salida de auriculares de la interfaz": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use the interface's headphone output"
+          }
+        }
+      }
+    },
+    "Ver a pantalla completa en este iPad": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View full screen on this iPad"
+          }
+        }
+      }
+    },
+    "Volumen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume"
+          }
+        }
+      }
+    },
+    "Votación": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vote"
+          }
+        }
+      }
+    },
+    "Voz del copiloto en los auriculares": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copilot voice in the headphones"
+          }
+        }
+      }
+    },
+    "pista %lld de %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "track %lld of %lld"
+          }
+        }
+      }
+    },
+    "¡Conseguido! %lld puntos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done! %lld points"
+          }
+        }
+      }
+    },
+    "¿Eliminar «%@»?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete \"%@\"?"
+          }
+        }
+      }
+    },
+    "¿QUÉ CANCIÓN SUENA?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WHAT SONG IS PLAYING?"
+          }
+        }
+      }
+    },
+    "Última": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

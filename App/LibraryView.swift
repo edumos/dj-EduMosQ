@@ -138,8 +138,7 @@ struct LibraryView: View {
         if !query.isEmpty { return "Ninguna pista coincide con la búsqueda." }
         switch source {
         case .all:
-            return "La biblioteca está vacía. Importa archivos de audio con el botón +, "
-                + "o cópialos a la carpeta de la app desde Archivos."
+            return "La biblioteca está vacía. Importa archivos de audio con el botón +, o cópialos a la carpeta de la app desde Archivos."
         case .playlist:
             return "Esta playlist está vacía. Mantén pulsada una pista de la biblioteca para añadirla."
         case .compatible(let index):

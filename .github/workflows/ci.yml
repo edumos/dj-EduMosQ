@@ -37,6 +37,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # Every text the interface shows must have its translations.
+      - name: Check translations
+        run: Scripts/l10n.py check
+
       - name: Test audio core
         run: Scripts/test-core.sh
 
@@ -74,3 +78,14 @@ jobs:
                 | while IFS= read -r line; do echo "::error::$line"; done
               exit 1
             }
+
+      # The translations must really be inside the app that ships.
+      - name: Check the languages in the app
+        run: |
+          app=$(find "$HOME/Library/Developer/Xcode/DerivedData" -type d -path '*Release-iphoneos/Cabina.app' | head -1)
+          ls -d "$app"/*.lproj || true
+          if [ ! -e "$app/en.lproj/Localizable.strings" ]; then
+            echo "::error::The built app has no English translations ($app)"
+            exit 1
+          fi
+

@@ -31,8 +31,7 @@ struct StageControlView: View {
                 } footer: {
                     Text(stage.isExternalConnected
                         ? "Esto es lo que ve el público. Comprueba en Ajustes que el sonido sigue saliendo por donde debe."
-                        : "Conecta una tele o un proyector por HDMI, o usa Duplicar pantalla (AirPlay) "
-                            + "desde el Centro de control: en lugar de copiar el iPad, mostrará esto.")
+                        : "Conecta una tele o un proyector por HDMI, o usa Duplicar pantalla (AirPlay) desde el Centro de control: en lugar de copiar el iPad, mostrará esto.")
                 }
 
                 Section {
@@ -83,8 +82,7 @@ struct StageControlView: View {
                     } header: {
                         HUDHeader("Fin de año")
                     } footer: {
-                        Text("La última hora aparece un reloj; los últimos diez segundos, en grande. "
-                            + "Deja cargada y sin sonar la canción de medianoche en el otro deck.")
+                        Text("La última hora aparece un reloj; los últimos diez segundos, en grande. Deja cargada y sin sonar la canción de medianoche en el otro deck.")
                     }
                 }
 
@@ -125,9 +123,7 @@ struct StageControlView: View {
                     Slider(value: $stage.screenDelay, in: 0...StageController.maximumScreenDelay, step: 0.05)
                         .accessibilityLabel("Retraso de la tele")
                 } footer: {
-                    Text("Por AirPlay la imagen llega tarde. Con música de bombo marcado sonando, sube el "
-                        + "ajuste hasta que los destellos de la tele caigan justo con el golpe. Solo afecta a "
-                        + "la tele o el proyector; por HDMI suele bastar con dejarlo en cero o muy bajo.")
+                    Text("Por AirPlay la imagen llega tarde. Con música de bombo marcado sonando, sube el ajuste hasta que los destellos de la tele caigan justo con el golpe. Solo afecta a la tele o el proyector; por HDMI suele bastar con dejarlo en cero o muy bajo.")
                 }
 
                 Section {
@@ -196,11 +192,7 @@ struct StageControlView: View {
         } header: {
             HUDHeader("El coro es tuyo")
         } footer: {
-            Text("Avisa en la pantalla, baja la música un par de compases para que se oiga cantar a la gente "
-                + "y la devuelve de golpe. También está en el botón Coro de la barra. El micrófono mide cuánto "
-                + "cantan: actívalo antes de empezar la fiesta, porque el sonido se corta un instante al "
-                + "abrirlo, y comprueba que la música sigue saliendo por donde debe. Para ver la letra, guarda "
-                + "junto a la canción un archivo .lrc con su mismo nombre.")
+            Text("Avisa en la pantalla, baja la música un par de compases para que se oiga cantar a la gente y la devuelve de golpe. También está en el botón Coro de la barra. El micrófono mide cuánto cantan: actívalo antes de empezar la fiesta, porque el sonido se corta un instante al abrirlo, y comprueba que la música sigue saliendo por donde debe. Para ver la letra, guarda junto a la canción un archivo .lrc con su mismo nombre.")
         }
     }
 

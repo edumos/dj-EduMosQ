@@ -218,9 +218,9 @@ struct HUDList<Content: View>: View {
 
 /// The title above a group of rows: a tick of light and wide capitals.
 struct HUDHeader: View {
-    var title: String
+    var title: LocalizedStringKey
 
-    init(_ title: String) {
+    init(_ title: LocalizedStringKey) {
         self.title = title
     }
 
@@ -230,12 +230,12 @@ struct HUDHeader: View {
                 .fill(Neon.cyan)
                 .frame(width: 3, height: 11)
                 .neonGlow(Neon.cyan, radius: 4)
-            Text(title.uppercased())
+            Text(title)
+                .textCase(.uppercase)
                 .font(.system(size: 11, weight: .bold, design: .monospaced))
                 .tracking(2.5)
                 .foregroundStyle(Neon.cyan.opacity(0.9))
         }
-        .textCase(nil)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
     }

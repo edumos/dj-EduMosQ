@@ -22,9 +22,7 @@ struct GuestsView: View {
                     LabeledContent("Dirección", value: address)
                 }
             } footer: {
-                Text("Los invitados escanean el código que sale en la pantalla del evento. Tienen que estar "
-                    + "en la misma wifi que el iPad. Solo ven títulos y artistas de tu biblioteca; no pueden "
-                    + "cambiar nada de la mezcla.")
+                Text("Los invitados escanean el código que sale en la pantalla del evento. Tienen que estar en la misma wifi que el iPad. Solo ven títulos y artistas de tu biblioteca; no pueden cambiar nada de la mezcla.")
             }
 
             if guests.isRunning {
@@ -174,8 +172,7 @@ struct GuestsView: View {
         } header: {
             HUDHeader("Adivina la canción")
         } footer: {
-            Text("Empiézala justo al entrar una pista nueva. Durante 20 segundos la pantalla oculta el título "
-                + "y los invitados eligen entre cuatro desde el móvil; quien acierta antes gana más puntos.")
+            Text("Empiézala justo al entrar una pista nueva. Durante 20 segundos la pantalla oculta el título y los invitados eligen entre cuatro desde el móvil; quien acierta antes gana más puntos.")
         }
 
         Section {
@@ -188,8 +185,7 @@ struct GuestsView: View {
         } header: {
             HUDHeader("Batalla de baile")
         } footer: {
-            Text("Los invitados votan desde el móvil y las barras se mueven en la pantalla. Se cierra arriba, "
-                + "en Votación.")
+            Text("Los invitados votan desde el móvil y las barras se mueven en la pantalla. Se cierra arriba, en Votación.")
         }
     }
 
@@ -198,9 +194,7 @@ struct GuestsView: View {
         Section {
             Toggle("Mar de luces", isOn: Binding(get: { guests.lightsOn }, set: { guests.setLights($0) }))
         } footer: {
-            Text("Los invitados que lo activen en su página verán su móvil encenderse de colores al ritmo de "
-                + "la pista que suena, con un estallido blanco en los subidones. Son cambios suaves, sin "
-                + "destellos rápidos; aun así, avisa antes de usarlo.")
+            Text("Los invitados que lo activen en su página verán su móvil encenderse de colores al ritmo de la pista que suena, con un estallido blanco en los subidones. Son cambios suaves, sin destellos rápidos; aun así, avisa antes de usarlo.")
         }
     }
 
@@ -219,9 +213,7 @@ struct GuestsView: View {
         } header: {
             HUDHeader("Recuerdo de la fiesta")
         } footer: {
-            Text("Una página con lo que sonó, lo más pedido, los mensajes y las fotos de la pantalla. Los "
-                + "invitados la abren con el código mientras sigan en la wifi; cuenta desde que activaste la "
-                + "página de invitados.")
+            Text("Una página con lo que sonó, lo más pedido, los mensajes y las fotos de la pantalla. Los invitados la abren con el código mientras sigan en la wifi; cuenta desde que activaste la página de invitados.")
         }
     }
 }

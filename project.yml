@@ -36,6 +36,9 @@ targets:
         # Taken from the build settings, so CI can number each upload.
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # Written in Spanish; the other languages are in Localizable.xcstrings.
+        CFBundleDevelopmentRegion: es
+        CFBundleLocalizations: [es, en]
         UILaunchScreen: {}
         # A television or projector gets its own window with the show for the
         # audience, instead of a copy of the iPad's screen.

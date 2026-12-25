@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Cabina";
+"NSMicrophoneUsageDescription" = "Cabina uses the microphone only to measure how the room sounds and how loud the crowd sings. No audio is saved or sent anywhere.";
+"NSLocalNetworkUsageDescription" = "Cabina opens a page on the venue's Wi-Fi so guests can request songs and vote from their phones. It only works while you turn it on.";
+"NSCameraUsageDescription" = "Cabina uses the camera only to show the dance floor on the event screen. No picture is recorded or sent anywhere.";

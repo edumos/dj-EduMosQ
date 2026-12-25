@@ -80,8 +80,7 @@ struct EngineStatusView: View {
                         .foregroundStyle(.secondary)
                         .textSelection(.enabled)
                     if mixer.isOnAirPlay, mixer.keepsSoundLocal {
-                        Text("El sonido se está yendo a la tele. Desconecta el cable de la controladora del "
-                            + "iPad y vuelve a conectarlo: el sistema manda el sonido a lo último que se conecta.")
+                        Text("El sonido se está yendo a la tele. Desconecta el cable de la controladora del iPad y vuelve a conectarlo: el sistema manda el sonido a lo último que se conecta.")
                             .foregroundStyle(Neon.amber)
                     }
                     Toggle("No mandar el sonido a la tele por AirPlay", isOn: Binding(
@@ -101,8 +100,7 @@ struct EngineStatusView: View {
                         set: { mixer.setCopilotVoiceEnabled($0) }
                     ))
                     if mixer.copilotVoiceEnabled, !mixer.canSpeakPrivately {
-                        Text("La voz solo suena con una salida de auriculares aparte o con split cue: "
-                            + "así el público no la oye.")
+                        Text("La voz solo suena con una salida de auriculares aparte o con split cue: así el público no la oye.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
@@ -111,8 +109,7 @@ struct EngineStatusView: View {
                 } footer: {
                     Text(mixer.hasHeadphoneOutput
                         ? "Máster por las salidas 1-2 y auriculares por las 3-4."
-                        : "Sin una interfaz de cuatro salidas, el split cue envía la pre-escucha "
-                            + "al canal izquierdo y el máster al derecho, en mono.")
+                        : "Sin una interfaz de cuatro salidas, el split cue envía la pre-escucha al canal izquierdo y el máster al derecho, en mono.")
                 }
 
                 Section {
@@ -120,8 +117,7 @@ struct EngineStatusView: View {
                 } header: {
                     HUDHeader("Pantalla")
                 } footer: {
-                    Text("Mientras la app está abierta, el iPad no se apaga ni se bloquea solo. Conviene "
-                        + "tenerlo enchufado en sesiones largas.")
+                    Text("Mientras la app está abierta, el iPad no se apaga ni se bloquea solo. Conviene tenerlo enchufado en sesiones largas.")
                 }
 
                 Section {
