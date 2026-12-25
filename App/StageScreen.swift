@@ -196,6 +196,8 @@ struct StageScreen: View {
     /// The code to join, the vote in progress and the message on show.
     @ViewBuilder
     private func guestLayer(_ guests: GuestOverlay, frame: StageFrame, unit: CGFloat) -> some View {
+        // A photo and a message approved close together are on at once.
+        let sharesScreen = guests.photo != nil && guests.message != nil
         ZStack {
             if let code = guests.code {
                 VStack(spacing: unit * 0.6) {
@@ -257,7 +259,7 @@ struct StageScreen: View {
                     Image(uiImage: photo)
                         .resizable()
                         .scaledToFit()
-                        .frame(maxWidth: unit * 70, maxHeight: unit * 52)
+                        .frame(maxWidth: unit * 70, maxHeight: unit * (sharesScreen ? 46 : 52))
                     if !guests.photoName.isEmpty {
                         Text(guests.photoName)
                             .font(.system(size: unit * 2.6, weight: .semibold, design: .rounded))
@@ -268,16 +270,18 @@ struct StageScreen: View {
                 .background(Color.white)
                 .shadow(color: frame.tint.opacity(0.8), radius: unit * 2.5)
                 .rotationEffect(.degrees(-2))
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                // With a message on at the same time, the photo moves up and
+                // the message goes underneath instead of on top of it.
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: sharesScreen ? .top : .center)
             }
 
             if let message = guests.message {
                 VStack(spacing: unit * 0.8) {
                     Text(message.text)
-                        .font(.system(size: unit * 5, weight: .heavy, design: .rounded))
+                        .font(.system(size: unit * (sharesScreen ? 4 : 5), weight: .heavy, design: .rounded))
                         .multilineTextAlignment(.center)
                         .minimumScaleFactor(0.5)
-                        .lineLimit(3)
+                        .lineLimit(sharesScreen ? 2 : 3)
                     if !message.name.isEmpty {
                         Text("— \(message.name)")
                             .font(.system(size: unit * 3, weight: .semibold, design: .rounded))
@@ -285,12 +289,12 @@ struct StageScreen: View {
                     }
                 }
                 .foregroundStyle(.white)
-                .padding(unit * 2.5)
+                .padding(unit * (sharesScreen ? 1.6 : 2.5))
                 .frame(maxWidth: unit * 110)
                 .background(.black.opacity(0.7), in: Chamfer(cut: unit * 2))
                 .overlay(Chamfer(cut: unit * 2).strokeBorder(frame.otherTint, lineWidth: 2))
                 .shadow(color: frame.otherTint.opacity(0.7), radius: unit * 2)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: sharesScreen ? .bottom : .center)
             }
         }
         .padding(unit * 4)
