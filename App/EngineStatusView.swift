@@ -69,6 +69,10 @@ struct EngineStatusView: View {
                 Section {
                     LabeledContent("El sonido sale por", value: mixer.outputName ?? "—")
                     LabeledContent("Salidas en uso", value: "\(mixer.outputChannelCount) canales")
+                    Toggle("No mandar el sonido a la tele por AirPlay", isOn: Binding(
+                        get: { mixer.keepsSoundLocal },
+                        set: { mixer.setKeepsSoundLocal($0) }
+                    ))
                     Toggle("Usar la salida de auriculares de la interfaz", isOn: Binding(
                         get: { mixer.usesHeadphoneOutput },
                         set: { mixer.setUsesHeadphoneOutput($0) }

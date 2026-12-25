@@ -96,6 +96,11 @@ public final class MixerEngine {
         usesHeadphoneOutput = UserDefaults.standard.object(forKey: Self.headphoneOutputKey) as? Bool ?? true
         dj_engine_set_phones_gain(core.pointer, phonesVolume * phonesVolume)
         setPreparesStems(UserDefaults.standard.bool(forKey: Self.stemsKey))
+        // On unless the user turned it off.
+        keepsSoundLocal = UserDefaults.standard.object(forKey: Self.soundLocalKey) as? Bool ?? true
+        #if os(iOS)
+        session.keepsSoundLocal = keepsSoundLocal
+        #endif
         if let saved = UserDefaults.standard.array(forKey: Self.graphicEQKey) as? [Double] {
             setGraphicEQ(saved.map { Float($0) })
         }
@@ -231,6 +236,20 @@ public final class MixerEngine {
         dj_engine_set_test_noise(core.pointer, enabled)
     }
 
+    /// When on, the music stays in the loudspeakers while a television shows
+    /// the screen over AirPlay.
+    public private(set) var keepsSoundLocal = true
+    private static let soundLocalKey = "keepsSoundLocal"
+
+    public func setKeepsSoundLocal(_ enabled: Bool) {
+        keepsSoundLocal = enabled
+        UserDefaults.standard.set(enabled, forKey: Self.soundLocalKey)
+        #if os(iOS)
+        session.keepsSoundLocal = enabled
+        if isRunning { start() }
+        #endif
+    }
+
     /// Whether the microphone is open.
     public var isMeasuring: Bool {
         #if os(iOS)
@@ -350,7 +369,13 @@ public final class MixerEngine {
         case .interruptionEnded(let shouldResume):
             if shouldResume { start() }
         case .routeChanged:
-            refreshSessionStats()
+            if session.shouldLeaveAirPlay {
+                // The television took the sound along with the picture: take it back.
+                start()
+            } else {
+                outputName = session.outputName
+                refreshSessionStats()
+            }
         }
     }
     #endif

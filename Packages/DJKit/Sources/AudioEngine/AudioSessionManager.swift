@@ -17,6 +17,21 @@ public final class AudioSessionManager {
     /// measure the room. Takes effect on the next `activate()`.
     public var recordsInput = false
 
+    /// Keep the music out of a television that is showing the screen over
+    /// AirPlay: a DJ's sound belongs in the loudspeakers, and AirPlay would
+    /// also make it late. Takes effect on the next `activate()`.
+    public var keepsSoundLocal = true
+    /// Set once the sound was found going to AirPlay and was taken back.
+    public private(set) var blocksAirPlay = false
+
+    /// The sound is going to a television or loudspeaker over AirPlay.
+    public var isOnAirPlay: Bool {
+        session.currentRoute.outputs.contains { $0.portType == .airPlay }
+    }
+
+    /// The sound has just gone to AirPlay and should be taken back.
+    public var shouldLeaveAirPlay: Bool { keepsSoundLocal && !blocksAirPlay && isOnAirPlay }
+
     private var observers: [NSObjectProtocol] = []
     private var session: AVAudioSession { .sharedInstance() }
 
@@ -35,14 +50,18 @@ public final class AudioSessionManager {
 
     /// Safe to call repeatedly, e.g. to reactivate after an interruption.
     public func activate(preferredBufferDuration: TimeInterval = 0.005) throws {
-        if recordsInput {
-            // Keep every way out that plain playback has: a television over
-            // AirPlay or a wireless loudspeaker must not drop out when the
-            // microphone opens.
-            try session.setCategory(
-                .playAndRecord, mode: .measurement,
-                options: [.defaultToSpeaker, .allowAirPlay, .allowBluetoothA2DP]
-            )
+        if !keepsSoundLocal {
+            blocksAirPlay = false
+        } else if isOnAirPlay {
+            blocksAirPlay = true
+        }
+        if recordsInput || blocksAirPlay {
+            // Plain playback always follows AirPlay. This category only does
+            // when asked to, which is how the sound is kept in the
+            // loudspeakers while the television shows the picture.
+            var options: AVAudioSession.CategoryOptions = [.defaultToSpeaker, .allowBluetoothA2DP]
+            if !blocksAirPlay { options.insert(.allowAirPlay) }
+            try session.setCategory(.playAndRecord, mode: recordsInput ? .measurement : .default, options: options)
         } else {
             try session.setCategory(.playback, mode: .default, options: [])
         }

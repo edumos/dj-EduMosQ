@@ -99,6 +99,9 @@ Cada punto es algo que las pruebas automáticas no cubren. Anota lo que falle.
 - [ ] Medidor de la sala: abrirlo corta el sonido solo un instante y la música
       sigue saliendo por la Hercules, el HDMI o AirPlay; la barra sube al cantar
       y no con el bombo.
+- [ ] Sonido con AirPlay: al duplicar la pantalla en la tele, la música sigue
+      saliendo por la controladora o el altavoz y no por la tele; probar
+      también empezando con la tele ya conectada y con el ajuste desactivado.
 - [ ] Retraso de la tele: por AirPlay, ajustarlo hasta que los destellos y la
       cuenta atrás caigan con la música; el iPad no cambia.
 - [ ] Fotos de invitados: mandar una foto desde iPhone y desde Android; llega a
