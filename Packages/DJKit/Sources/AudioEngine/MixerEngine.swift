@@ -236,6 +236,15 @@ public final class MixerEngine {
         dj_engine_set_test_noise(core.pointer, enabled)
     }
 
+    /// The outputs and the session as the system reports them right now.
+    public var routeDetail: String {
+        #if os(iOS)
+        return session.routeDetail
+        #else
+        return ""
+        #endif
+    }
+
     /// When on, the music stays in the loudspeakers while a television shows
     /// the screen over AirPlay.
     public private(set) var keepsSoundLocal = true

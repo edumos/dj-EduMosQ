@@ -29,6 +29,16 @@ public final class AudioSessionManager {
         session.currentRoute.outputs.contains { $0.portType == .airPlay }
     }
 
+    /// How the system describes the outputs and the session, to find out
+    /// why the sound goes where it goes.
+    public var routeDetail: String {
+        let outputs = session.currentRoute.outputs.map { "\($0.portName) [\($0.portType.rawValue)]" }
+        let category = session.category == .playAndRecord ? "reproducir y escuchar" : "solo reproducir"
+        let airPlay = session.categoryOptions.contains(.allowAirPlay) || session.category == .playback
+        return (outputs.isEmpty ? "sin salida" : outputs.joined(separator: " + "))
+            + " · \(category) · AirPlay \(airPlay ? "permitido" : "bloqueado")"
+    }
+
     /// The sound has just gone to AirPlay and should be taken back.
     public var shouldLeaveAirPlay: Bool { keepsSoundLocal && !blocksAirPlay && isOnAirPlay }
 

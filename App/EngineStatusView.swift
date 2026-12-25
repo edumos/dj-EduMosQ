@@ -1,4 +1,5 @@
 import AudioEngine
+import AVKit
 import SwiftUI
 
 /// Diagnostic sheet: engine state, latency figures and a test tone to check
@@ -69,6 +70,13 @@ struct EngineStatusView: View {
                 Section {
                     LabeledContent("El sonido sale por", value: mixer.outputName ?? "—")
                     LabeledContent("Salidas en uso", value: "\(mixer.outputChannelCount) canales")
+                    LabeledContent("Elegir la salida") {
+                        RoutePicker().frame(width: 44, height: 32)
+                    }
+                    Text(mixer.routeDetail)
+                        .font(.caption.monospaced())
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
                     Toggle("No mandar el sonido a la tele por AirPlay", isOn: Binding(
                         get: { mixer.keepsSoundLocal },
                         set: { mixer.setKeepsSoundLocal($0) }
@@ -165,4 +173,18 @@ struct EngineStatusView: View {
     private func milliseconds(_ seconds: TimeInterval) -> String {
         String(format: "%.1f ms", seconds * 1_000)
     }
+}
+
+/// The system's button to choose where the sound goes: the controller, the
+/// iPad, a television…
+private struct RoutePicker: UIViewRepresentable {
+    func makeUIView(context: Context) -> AVRoutePickerView {
+        let view = AVRoutePickerView()
+        view.tintColor = UIColor(Neon.ice)
+        view.activeTintColor = UIColor(Neon.lime)
+        view.prioritizesVideoDevices = false
+        return view
+    }
+
+    func updateUIView(_ view: AVRoutePickerView, context: Context) {}
 }
