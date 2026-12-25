@@ -55,7 +55,7 @@ struct MixScreen: View {
         }
         .sheet(isPresented: $showsEqualizer) {
             GraphicEQView()
-                .presentationDetents([.height(340)])
+                .presentationDetents([.height(380)])
                 // The decks stay usable while the equaliser is showing.
                 .presentationBackgroundInteraction(.enabled)
         }

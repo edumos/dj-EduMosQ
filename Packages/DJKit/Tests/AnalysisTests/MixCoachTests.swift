@@ -86,4 +86,31 @@ final class MixCoachTests: XCTestCase {
         short.update(decks: [deck(), deck(playing: false)], elapsed: 0.1)
         XCTAssertEqual(short.status.phase, .failed(.tooShort(beats: 4)))
     }
+
+    // MARK: - Room correction
+
+    func testRoomCorrectionEvensOutTheBands() {
+        let quiet = Array(repeating: -80.0, count: 10)
+        //            31   62  125  250  500   1k   2k   4k   8k  16k
+        let signal = [-52, -40, -40, -34, -40, -40, -43.2, -40, -40, -70.0]
+        let curve = RoomCorrection.curve(signal: signal, floor: quiet)
+        // Reference: mean of 125 Hz … 8 kHz = -39.6 dB.
+        XCTAssertEqual(curve, [3, 0.5, 0.5, -5.5, 0.5, 0.5, 3.5, 0.5, 0.5, 3])
+    }
+
+    func testRoomCorrectionIgnoresBandsLostInNoise() {
+        var floor = Array(repeating: -80.0, count: 10)
+        var signal = Array(repeating: -40.0, count: 10)
+        signal[0] = -60
+        floor[0] = -58 // the 31 Hz band is all room rumble
+        signal[5] = -30
+        // Reference: (6 × -40 - 30) / 7 = -38.57 dB.
+        XCTAssertEqual(
+            RoomCorrection.curve(signal: signal, floor: floor),
+            [0, 1.5, 1.5, 1.5, 1.5, -8.5, 1.5, 1.5, 1.5, 1.5])
+
+        // Too quiet everywhere: nothing can be said.
+        XCTAssertNil(RoomCorrection.curve(signal: Array(repeating: -78.0, count: 10), floor: floor))
+        XCTAssertNil(RoomCorrection.curve(signal: [0, 0], floor: [0, 0]))
+    }
 }

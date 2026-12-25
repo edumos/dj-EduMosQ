@@ -2,6 +2,7 @@
 
 #include "Biquad.h"
 #include "Deck.h"
+#include "FFT.h"
 #include "Sampler.h"
 
 #include <algorithm>
@@ -9,6 +10,7 @@
 #include <cmath>
 #include <memory>
 #include <new>
+#include <vector>
 
 namespace {
 
@@ -30,6 +32,8 @@ constexpr float kGraphicRange = 12.0f;
 // Largest gain change per 64-frame chunk, so moving a slider never clicks.
 constexpr float kGraphicStep = 0.25f;
 constexpr float kGraphicFlat = 0.01f;
+constexpr float kNoiseAmplitude = 0.07f; // about -20 dBFS RMS
+constexpr int kMeasureSize = 8192;
 
 } // namespace
 
@@ -40,6 +44,7 @@ struct DJEngine {
     std::atomic<float> crossfader{0.0f};
     std::atomic<bool> toneEnabled{false};
     std::atomic<float> toneFrequency{440.0f};
+    std::atomic<bool> noiseEnabled{false};
 
     // Meters: written by the audio thread, consumed by control threads.
     std::atomic<float> peak[2] = {{0.0f}, {0.0f}};
@@ -75,6 +80,21 @@ struct DJEngine {
     Biquad graphicFilter[DJ_GRAPHIC_EQ_BAND_COUNT];
     float graphicCurrent[DJ_GRAPHIC_EQ_BAND_COUNT] = {};
     double graphicRate = 0.0;
+    float smoothedNoiseLevel = 0.0f;
+    uint32_t noiseSeed = 0x9E3779B9u;
+    float pink[3] = {0.0f, 0.0f, 0.0f};
+
+    // Pink noise: white noise through Paul Kellett's three-pole filter.
+    float nextPink() {
+        noiseSeed ^= noiseSeed << 13;
+        noiseSeed ^= noiseSeed >> 17;
+        noiseSeed ^= noiseSeed << 5;
+        const float white = static_cast<float>(noiseSeed) * (2.0f / 4294967296.0f) - 1.0f;
+        pink[0] = 0.99765f * pink[0] + white * 0.0990460f;
+        pink[1] = 0.96300f * pink[1] + white * 0.2965164f;
+        pink[2] = 0.57000f * pink[2] + white * 1.0526913f;
+        return pink[0] + pink[1] + pink[2] + white * 0.1848f;
+    }
 
     // Applies the graphic equaliser to one chunk of the master bus. Bands at
     // 0 dB are skipped, so a flat equaliser costs nothing and changes nothing.
@@ -112,6 +132,7 @@ struct DJEngine {
         const double rate = sampleRate.load(std::memory_order_relaxed);
         const float targetGain = masterGain.load(std::memory_order_relaxed);
         const float targetTone = toneEnabled.load(std::memory_order_relaxed) ? kToneAmplitude : 0.0f;
+        const float targetNoise = noiseEnabled.load(std::memory_order_relaxed) ? kNoiseAmplitude : 0.0f;
         const double phaseStep = kTwoPi * toneFrequency.load(std::memory_order_relaxed) / rate;
         const float smoothing = static_cast<float>(1.0 - std::exp(-1.0 / (kSmoothingSeconds * rate)));
         const float limiterRelease =
@@ -168,6 +189,9 @@ struct DJEngine {
                     tonePhase += phaseStep;
                     if (tonePhase >= kTwoPi) tonePhase -= kTwoPi;
                 }
+
+                smoothedNoiseLevel += (targetNoise - smoothedNoiseLevel) * smoothing;
+                if (smoothedNoiseLevel > 1.0e-6f) tone += nextPink() * smoothedNoiseLevel;
 
                 float l = (busLeft[i] + tone) * smoothedGain;
                 float r = (busRight[i] + tone) * smoothedGain;
@@ -296,6 +320,40 @@ void dj_engine_set_graphic_eq_enabled(DJEngine *engine, bool enabled) {
 
 double dj_graphic_eq_frequency(int32_t band) {
     return band >= 0 && band < DJ_GRAPHIC_EQ_BAND_COUNT ? kGraphicFrequencies[band] : 0.0;
+}
+
+void dj_engine_set_test_noise(DJEngine *engine, bool enabled) {
+    engine->noiseEnabled.store(enabled, std::memory_order_relaxed);
+}
+
+bool dj_measure_octave_bands(const float *samples, int64_t sample_count, double sample_rate,
+                             float *out_decibels) {
+    if (samples == nullptr || out_decibels == nullptr || !(sample_rate > 0.0)) return false;
+    // Short recordings get a shorter transform, down to a quarter of a second.
+    int size = kMeasureSize;
+    while (size > 1024 && sample_count < 2 * size) size /= 2;
+    if (sample_count < size || sample_count < static_cast<int64_t>(0.25 * sample_rate)) return false;
+
+    FFT fft(size);
+    std::vector<float> magnitudes(size / 2 + 1);
+    std::vector<double> power(size / 2 + 1, 0.0);
+    int frames = 0;
+    for (int64_t start = 0; start + size <= sample_count; start += size / 2) {
+        fft.magnitudes(samples + start, samples + start, magnitudes.data());
+        for (int k = 0; k <= size / 2; ++k) power[k] += double(magnitudes[k]) * magnitudes[k];
+        ++frames;
+    }
+    const double binWidth = sample_rate / size;
+    for (int band = 0; band < DJ_GRAPHIC_EQ_BAND_COUNT; ++band) {
+        const double low = kGraphicFrequencies[band] * 0.7071067811865476;
+        const double high = std::min(kGraphicFrequencies[band] * 1.4142135623730951, 0.5 * sample_rate);
+        const int first = std::max(static_cast<int>(std::ceil(low / binWidth)), 1);
+        const int last = std::min(static_cast<int>(std::floor(high / binWidth)), size / 2);
+        double sum = 0.0;
+        for (int k = first; k <= last; ++k) sum += power[k];
+        out_decibels[band] = static_cast<float>(10.0 * std::log10(sum / frames + 1.0e-20));
+    }
+    return true;
 }
 
 void dj_engine_set_recording(DJEngine *engine, bool recording) {

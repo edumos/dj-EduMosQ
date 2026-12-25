@@ -13,6 +13,10 @@ public final class AudioSessionManager {
     /// Called on the main queue.
     public var onEvent: ((Event) -> Void)?
 
+    /// Open the microphone as well, with the system's processing off, to
+    /// measure the room. Takes effect on the next `activate()`.
+    public var recordsInput = false
+
     private var observers: [NSObjectProtocol] = []
     private var session: AVAudioSession { .sharedInstance() }
 
@@ -28,7 +32,11 @@ public final class AudioSessionManager {
 
     /// Safe to call repeatedly, e.g. to reactivate after an interruption.
     public func activate(preferredBufferDuration: TimeInterval = 0.005) throws {
-        try session.setCategory(.playback, mode: .default, options: [])
+        if recordsInput {
+            try session.setCategory(.playAndRecord, mode: .measurement, options: [.defaultToSpeaker])
+        } else {
+            try session.setCategory(.playback, mode: .default, options: [])
+        }
         // A preference only: the system picks the closest duration the route supports.
         try session.setPreferredIOBufferDuration(preferredBufferDuration)
         try session.setActive(true)

@@ -1215,6 +1215,43 @@ int main() {
         dj_engine_destroy(e);
     });
 
+    test("pink noise measures flat across the octave bands", [] {
+        DJEngine *e = dj_engine_create(kRate);
+        dj_engine_set_test_noise(e, true);
+        render(e, 0.5);
+        Output out = render(e, 6.0);
+        CHECK(allFinite(out));
+        CHECK(out.peak(6.0) < 0.9);
+        CHECK(amplitudeBetween(out, 0.0, 6.0) / std::sqrt(2.0) > 0.05);
+        CHECK(amplitudeBetween(out, 0.0, 6.0) / std::sqrt(2.0) < 0.2);
+
+        float bands[DJ_GRAPHIC_EQ_BAND_COUNT];
+        CHECK(dj_measure_octave_bands(out.left.data(), static_cast<int64_t>(out.left.size()), kRate, bands));
+        double mean = 0.0;
+        for (float band : bands) mean += band / DJ_GRAPHIC_EQ_BAND_COUNT;
+        for (float band : bands) CHECK_NEAR(band, mean, 2.0);
+
+        // A room that booms at 1 kHz shows up in that band.
+        for (size_t i = 0; i < out.left.size(); ++i) {
+            out.left[i] += 0.1f * static_cast<float>(std::sin(6.283185307179586 * 1000.0 * i / kRate));
+        }
+        float coloured[DJ_GRAPHIC_EQ_BAND_COUNT];
+        CHECK(dj_measure_octave_bands(out.left.data(), static_cast<int64_t>(out.left.size()), kRate, coloured));
+        CHECK(coloured[5] - bands[5] > 6.0);
+        CHECK_NEAR(coloured[1], bands[1], 0.3);
+        CHECK_NEAR(coloured[9], bands[9], 0.3);
+
+        // The noise fades out when switched off.
+        dj_engine_set_test_noise(e, false);
+        render(e, 0.3);
+        CHECK(render(e, 0.1).peak(0.1) < 1e-4);
+
+        CHECK(!dj_measure_octave_bands(out.left.data(), 1000, kRate, bands));
+        CHECK(!dj_measure_octave_bands(nullptr, 100000, kRate, bands));
+        CHECK(dj_measure_octave_bands(out.left.data(), 14000, kRate, bands)); // short: smaller transform
+        dj_engine_destroy(e);
+    });
+
     test("flat graphic equaliser leaves the signal untouched", [] {
         DJEngine *plain = dj_engine_create(kRate);
         DJEngine *moved = dj_engine_create(kRate);

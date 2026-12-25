@@ -63,6 +63,16 @@ void dj_engine_set_graphic_eq_enabled(DJEngine *engine, bool enabled);
 // Centre frequency of a band in Hz; 0 for an invalid band.
 double dj_graphic_eq_frequency(int32_t band);
 
+// Pink noise on the master, after the graphic equaliser, for measuring how a
+// room and its loudspeakers colour the sound.
+void dj_engine_set_test_noise(DJEngine *engine, bool enabled);
+// Level of each of the graphic equaliser's octave bands in a mono recording,
+// in decibels, into `out_decibels[DJ_GRAPHIC_EQ_BAND_COUNT]`. Pink noise
+// reads the same in every band. Returns false if the recording is too short
+// (under a quarter of a second). Not for the audio thread.
+bool dj_measure_octave_bands(const float *samples, int64_t sample_count, double sample_rate,
+                             float *out_decibels);
+
 // Headphones: 0 = only the decks being pre-listened (see dj_deck_set_cue),
 // 1 = only the master. Clamped to [0, 1].
 void dj_engine_set_cue_mix(DJEngine *engine, float mix);

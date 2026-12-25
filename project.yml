@@ -39,6 +39,7 @@ targets:
         # Only standard system encryption (none of our own): no export paperwork.
         ITSAppUsesNonExemptEncryption: false
         UIBackgroundModes: [audio]
+        NSMicrophoneUsageDescription: Cabina usa el micrófono solo para medir cómo suena la sala y proponer un ajuste del ecualizador. No se guarda ni se envía ningún audio.
         # Show the app's Documents folder in Files, so music can be copied in.
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true

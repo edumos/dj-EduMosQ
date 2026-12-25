@@ -5,6 +5,7 @@ import SwiftUI
 /// decks stay reachable.
 struct GraphicEQView: View {
     @Environment(MixerEngine.self) private var mixer
+    @State private var tuner = RoomTuner()
 
     private struct Preset: Identifiable {
         let name: String
@@ -26,6 +27,7 @@ struct GraphicEQView: View {
     var body: some View {
         VStack(spacing: 10) {
             header
+            roomStatus
             // Ten faders do not fit across a phone: there they scroll sideways.
             ViewThatFits(in: .horizontal) {
                 bands
@@ -37,6 +39,27 @@ struct GraphicEQView: View {
         .frame(maxHeight: .infinity, alignment: .top)
         .background(Color(white: 0.07))
         .preferredColorScheme(.dark)
+    }
+
+    /// What the room measurement is doing or found.
+    @ViewBuilder
+    private var roomStatus: some View {
+        switch tuner.state {
+        case .idle:
+            EmptyView()
+        case .measuring:
+            HStack(spacing: 8) {
+                ProgressView()
+                Text("Midiendo la sala: sonará ruido unos segundos. Guarda silencio.")
+            }
+            .font(.caption)
+        case .done:
+            Text("Curva de la sala aplicada. Retócala a tu gusto; el micrófono del dispositivo no es de medición.")
+                .font(.caption)
+                .foregroundStyle(.green)
+        case .failed(let message):
+            Text(message).font(.caption).foregroundStyle(.orange)
+        }
     }
 
     private var bands: some View {
@@ -52,6 +75,11 @@ struct GraphicEQView: View {
             Text("ECUALIZADOR").font(.headline)
             Text("Máster").font(.caption).foregroundStyle(.secondary)
             Spacer(minLength: 0)
+            Button("Medir sala", systemImage: "mic.fill") {
+                Task { await tuner.measure(with: mixer) }
+            }
+            .buttonStyle(.bordered)
+            .disabled(tuner.state == .measuring)
             Menu("Ajustes") {
                 ForEach(Self.presets) { preset in
                     Button(preset.name) { mixer.setGraphicEQ(preset.decibels) }

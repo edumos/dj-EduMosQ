@@ -201,6 +201,21 @@ public final class MixerEngine {
         }
     }
 
+    /// Pink noise on the master, after the equaliser, to measure the room.
+    public func setTestNoise(_ enabled: Bool) {
+        dj_engine_set_test_noise(core.pointer, enabled)
+    }
+
+    /// Opens the microphone for a room measurement, or closes it again.
+    /// Restarts the audio engine, which interrupts the sound for a moment.
+    public func setMeasuring(_ measuring: Bool) {
+        #if os(iOS)
+        guard session.recordsInput != measuring else { return }
+        session.recordsInput = measuring
+        if isRunning { start() }
+        #endif
+    }
+
     public func setTestTone(enabled: Bool, frequency: Float? = nil) {
         testToneEnabled = enabled
         if let frequency { testToneFrequency = frequency }
