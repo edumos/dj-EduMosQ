@@ -29,8 +29,8 @@ struct PerformancePanel: View {
                 Toggle(isOn: $isDeleting) {
                     Image(systemName: "trash")
                 }
-                .toggleStyle(.button)
-                .tint(.red)
+                .toggleStyle(.neon)
+                .tint(Neon.red)
                 .opacity(mode == .cues ? 1 : 0)
                 .disabled(mode != .cues)
                 .accessibilityLabel("Borrar hot cues, deck \(deck.name)")
@@ -120,8 +120,9 @@ struct PerformancePanel: View {
                         Button(Self.beats(size)) { deck.setBeatJumpBeats(size) }
                     }
                 } label: {
-                    Text(Self.beats(deck.beatJumpBeats)).frame(minWidth: 28)
+                    Text(Self.beats(deck.beatJumpBeats)).frame(minWidth: 28).neonChip()
                 }
+                .buttonStyle(.plain)
                 .accessibilityLabel("Tamaño del salto, deck \(deck.name)")
                 Button { deck.beatJump(direction: 1) } label: { Image(systemName: "forward.fill") }
                     .accessibilityLabel("Saltar adelante, deck \(deck.name)")
@@ -129,15 +130,15 @@ struct PerformancePanel: View {
                 Spacer(minLength: 0)
 
                 Toggle("SLIP", isOn: Binding(get: { deck.slipEnabled }, set: { deck.setSlip($0) }))
-                    .toggleStyle(.button)
+                    .toggleStyle(.neon)
                     .accessibilityLabel("Modo slip, deck \(deck.name)")
                 Toggle("QUANT", isOn: Binding(get: { deck.quantizeEnabled }, set: { deck.setQuantize($0) }))
-                    .toggleStyle(.button)
+                    .toggleStyle(.neon)
                     .accessibilityLabel("Cuantizar al beat, deck \(deck.name)")
             }
             .frame(height: 43)
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.neon)
         .tint(tint)
         .disabled(!deck.hasTrack)
     }
@@ -154,6 +155,7 @@ struct PerformancePanel: View {
                 } label: {
                     Label(deck.effect.label, systemImage: "chevron.up.chevron.down")
                         .frame(minWidth: 96)
+                        .neonChip()
                 }
                 .accessibilityLabel("Efecto, deck \(deck.name)")
 
@@ -164,11 +166,12 @@ struct PerformancePanel: View {
                 } label: {
                     Label(Self.beats(deck.effectBeats), systemImage: "metronome")
                         .frame(minWidth: 96)
+                        .neonChip()
                 }
                 .disabled(!deck.effect.usesBeats)
                 .accessibilityLabel("Duración del efecto en tiempos, deck \(deck.name)")
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.plain)
             .tint(tint)
 
             Knob(
@@ -226,7 +229,7 @@ struct PerformancePanel: View {
                     deck.setMelodyLevel(1)
                 }
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.neon)
             .tint(tint)
         } else {
             VStack(spacing: 6) {

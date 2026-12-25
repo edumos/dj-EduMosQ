@@ -23,15 +23,15 @@ struct MixerView: View {
                 )
                 .frame(height: 44)
                 HStack {
-                    Text("A").foregroundStyle(DeckTint.a)
+                    Text("A").foregroundStyle(DeckTint.a).neonGlow(DeckTint.a)
                     Spacer()
-                    Text("B").foregroundStyle(DeckTint.b)
+                    Text("B").foregroundStyle(DeckTint.b).neonGlow(DeckTint.b)
                 }
                 .font(.caption.weight(.bold))
             }
         }
         .padding(16)
-        .background(Color(white: 0.09), in: RoundedRectangle(cornerRadius: 14))
+        .neonPanel(Neon.violet)
     }
 
     private var master: some View {
@@ -40,19 +40,22 @@ struct MixerView: View {
                 label: "MÁSTER",
                 value: Binding(get: { mixer.masterGain }, set: { mixer.setMasterGain($0) }),
                 range: 0...1,
-                defaultValue: 1
+                defaultValue: 1,
+                tint: Neon.violet
             )
             Knob(
                 label: "CUE MIX",
                 value: Binding(get: { mixer.cueMix }, set: { mixer.setCueMix($0) }),
                 range: 0...1,
-                defaultValue: 0
+                defaultValue: 0,
+                tint: Neon.violet
             )
             Knob(
                 label: "PHONES",
                 value: Binding(get: { mixer.phonesVolume }, set: { mixer.setPhonesVolume($0) }),
                 range: 0...1,
-                defaultValue: 0.8
+                defaultValue: 0.8,
+                tint: Neon.violet
             )
             HStack(spacing: 3) {
                 LevelMeter(label: "Máster izquierdo", peak: mixer.peakLeft)
@@ -72,7 +75,8 @@ private struct ChannelStrip: View {
         VStack(spacing: 10) {
             Knob(
                 label: "GAIN",
-                value: Binding(get: { deck.trimKnob }, set: { deck.setTrimKnob($0) })
+                value: Binding(get: { deck.trimKnob }, set: { deck.setTrimKnob($0) }),
+                tint: tint
             )
             eqKnob("HI", .high)
             eqKnob("MID", .mid)
@@ -85,7 +89,7 @@ private struct ChannelStrip: View {
             Toggle(isOn: Binding(get: { deck.cueEnabled }, set: { deck.setCueEnabled($0) })) {
                 Image(systemName: "headphones")
             }
-            .toggleStyle(.button)
+            .toggleStyle(.neon)
             .tint(tint)
             .accessibilityLabel("Pre-escucha en auriculares, deck \(deck.name)")
             HStack(spacing: 6) {
@@ -96,7 +100,8 @@ private struct ChannelStrip: View {
                 .frame(width: 16)
                 Fader(
                     label: "Volumen, deck \(deck.name)",
-                    value: Binding(get: { deck.faderPosition }, set: { deck.setFaderPosition($0) })
+                    value: Binding(get: { deck.faderPosition }, set: { deck.setFaderPosition($0) }),
+                    tint: tint
                 )
                 .frame(width: 44)
             }
@@ -107,12 +112,13 @@ private struct ChannelStrip: View {
     private func eqKnob(_ label: String, _ band: Deck.EQBand) -> some View {
         Knob(
             label: label,
-            value: Binding(get: { deck.eq(band) }, set: { deck.setEQ(band, $0) })
+            value: Binding(get: { deck.eq(band) }, set: { deck.setEQ(band, $0) }),
+            tint: tint
         )
     }
 }
 
 enum DeckTint {
-    static let a = Color(red: 0.25, green: 0.72, blue: 1.0)
-    static let b = Color(red: 1.0, green: 0.55, blue: 0.2)
+    static let a = Neon.cyan
+    static let b = Neon.magenta
 }

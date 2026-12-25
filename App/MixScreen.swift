@@ -41,7 +41,7 @@ struct MixScreen: View {
                 bottomBar.labelStyle(.iconOnly)
             }
         }
-        .background(Color.black.ignoresSafeArea())
+        .background(ClubBackdrop())
         .overlay(alignment: .top) { browseSelection }
         .overlay(alignment: .top) { ReplayBanner() }
         .sheet(isPresented: $showsEngineStatus) {
@@ -85,7 +85,7 @@ struct MixScreen: View {
             } label: {
                 Label("EQ", systemImage: "slider.vertical.3")
             }
-            .tint(equalizerIsShaping ? Color.orange : nil)
+            .tint(equalizerIsShaping ? Neon.amber : nil)
             .accessibilityLabel("Ecualizador gráfico del máster")
 
             Button {
@@ -97,7 +97,7 @@ struct MixScreen: View {
                 )
                 .monospacedDigit()
             }
-            .tint(.red)
+            .tint(Neon.red)
             .accessibilityLabel(mixer.recorder.isRecording ? "Detener la grabación" : "Grabar la mezcla")
 
             automixMenu
@@ -119,13 +119,21 @@ struct MixScreen: View {
             } label: {
                 Image(systemName: mixer.isRunning ? "gearshape.fill" : "exclamationmark.triangle.fill")
             }
-            .tint(mixer.isRunning ? Color.secondary : Color.red)
+            .tint(mixer.isRunning ? Neon.ice : Neon.red)
             .accessibilityLabel("Ajustes y estado del motor de audio")
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.neon)
         .font(.system(size: 13, weight: .semibold))
         .padding(.horizontal, 12)
-        .padding(.vertical, 6)
+        .padding(.vertical, 8)
+        .background(alignment: .top) {
+            // A line of light where the booth meets the bar.
+            LinearGradient(
+                colors: [Neon.cyan, Neon.violet, Neon.magenta], startPoint: .leading, endPoint: .trailing
+            )
+            .frame(height: 1)
+            .opacity(0.55)
+        }
     }
 
     private var automixMenu: some View {
@@ -146,8 +154,10 @@ struct MixScreen: View {
             Toggle("Orden aleatorio", isOn: $automix.shuffles)
         } label: {
             Label("Automix", systemImage: automix.isRunning ? "wand.and.stars" : "wand.and.stars.inverse")
+                .neonChip(isOn: automix.isRunning)
         }
-        .tint(automix.isRunning ? Color.green : nil)
+        .buttonStyle(.plain)
+        .tint(automix.isRunning ? Neon.lime : nil)
     }
 
     /// What the controller's browse knob has selected, shown while it turns.
@@ -169,7 +179,9 @@ struct MixScreen: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
-            .background(Color(white: 0.2), in: Capsule())
+            .background(Neon.panelTop, in: Capsule())
+            .overlay(Capsule().strokeBorder(Neon.violet.opacity(0.7), lineWidth: 1))
+            .neonGlow(Neon.violet, radius: 10)
             .padding(.top, 8)
             .accessibilityElement(children: .combine)
         }
@@ -237,7 +249,7 @@ private struct CompactMix: View {
                 .font(.system(size: 15, weight: .bold))
                 .frame(width: 64, height: 40)
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.neon)
         .tint(tint)
         .disabled(!deck.hasTrack)
         .accessibilityLabel(deck.isPlaying ? "Pausa, deck \(deck.name)" : "Reproducir, deck \(deck.name)")

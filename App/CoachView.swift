@@ -33,7 +33,7 @@ struct CoachView: View {
         }
         .padding(16)
         .frame(maxHeight: .infinity, alignment: .top)
-        .background(Color(white: 0.07))
+        .background(Neon.sheet)
         .preferredColorScheme(.dark)
         .onAppear { coach.start(coach.challenge) }
         .onDisappear { coach.stop() }
@@ -53,13 +53,13 @@ struct CoachView: View {
                 Text(String(repeating: "★", count: MixCoach.stars(forScore: score)))
                     .foregroundStyle(.yellow)
                 Spacer(minLength: 0)
-                Button("Repetir") { coach.start(coach.challenge) }.buttonStyle(.bordered)
+                Button("Repetir") { coach.start(coach.challenge) }.buttonStyle(.neon)
             }
         case .failed(let failure):
             HStack {
                 Label(Self.text(failure), systemImage: "xmark.octagon.fill").foregroundStyle(.orange)
                 Spacer(minLength: 0)
-                Button("Reintentar") { coach.start(coach.challenge) }.buttonStyle(.bordered)
+                Button("Reintentar") { coach.start(coach.challenge) }.buttonStyle(.neon)
             }
         }
     }

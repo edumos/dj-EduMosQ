@@ -26,7 +26,7 @@ struct SamplerView: View {
                 )
                 .frame(width: 180, height: 36)
                 Button("Parar") { sampler.stopAll() }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.neon)
             }
 
             let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 4)
@@ -38,7 +38,7 @@ struct SamplerView: View {
         }
         .padding(16)
         .frame(maxHeight: .infinity, alignment: .top)
-        .background(Color(white: 0.07))
+        .background(Neon.sheet)
         .preferredColorScheme(.dark)
         .fileImporter(
             isPresented: Binding(get: { importingPad != nil }, set: { if !$0 { importingPad = nil } }),

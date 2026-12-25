@@ -36,7 +36,7 @@ struct SessionsView: View {
                             dismiss()
                         }
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.neon)
                     .disabled(sessions.replaying != nil)
                 }
                 .padding(.vertical, 4)
@@ -78,7 +78,7 @@ struct ReplayBanner: View {
                     .buttonStyle(.borderedProminent)
                     .disabled(sessions.isPreparingReplay)
                 Button("Detener") { sessions.stopReplay() }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.neon)
             }
             .font(.subheadline.weight(.semibold))
             .padding(.horizontal, 14)

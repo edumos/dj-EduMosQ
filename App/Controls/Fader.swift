@@ -11,6 +11,7 @@ struct Fader: View {
     var axis: Axis = .vertical
     /// When true on a vertical fader, the top is the minimum (pitch-fader style).
     var inverted = false
+    var tint: Color = Neon.ice
 
     @State private var dragStart: Float?
 
@@ -30,15 +31,23 @@ struct Fader: View {
 
             ZStack {
                 Capsule()
-                    .fill(Color(white: 0.24))
-                    .frame(width: vertical ? 4 : nil, height: vertical ? nil : 4)
+                    .fill(Neon.well)
+                    .overlay(Capsule().strokeBorder(Neon.groove, lineWidth: 1))
+                    .frame(width: vertical ? 6 : nil, height: vertical ? nil : 6)
                 RoundedRectangle(cornerRadius: 5)
-                    .fill(Color(white: 0.82))
+                    .fill(LinearGradient(
+                        colors: [Color(white: 0.34), Color(white: 0.1)],
+                        startPoint: vertical ? .top : .leading, endPoint: vertical ? .bottom : .trailing
+                    ))
+                    .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
                     .overlay(
-                        Rectangle()
-                            .fill(Color(white: 0.2))
-                            .frame(width: vertical ? nil : 2, height: vertical ? 2 : nil)
+                        Capsule()
+                            .fill(tint)
+                            .frame(width: vertical ? nil : 3, height: vertical ? 3 : nil)
+                            .padding(vertical ? .horizontal : .vertical, 5)
+                            .neonGlow(tint, radius: 4)
                     )
+                    .shadow(color: .black.opacity(0.6), radius: 3, y: 2)
                     .frame(width: vertical ? capBreadth : capLength, height: vertical ? capLength : capBreadth)
                     .position(
                         x: vertical ? proxy.size.width / 2 : capLength / 2 + offset * travel,

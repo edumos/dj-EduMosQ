@@ -37,7 +37,7 @@ struct GraphicEQView: View {
         }
         .padding(16)
         .frame(maxHeight: .infinity, alignment: .top)
-        .background(Color(white: 0.07))
+        .background(Neon.sheet)
         .preferredColorScheme(.dark)
     }
 
@@ -78,14 +78,16 @@ struct GraphicEQView: View {
             Button("Medir sala", systemImage: "mic.fill") {
                 Task { await tuner.measure(with: mixer) }
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.neon)
             .disabled(tuner.state == .measuring)
-            Menu("Ajustes") {
+            Menu {
                 ForEach(Self.presets) { preset in
                     Button(preset.name) { mixer.setGraphicEQ(preset.decibels) }
                 }
+            } label: {
+                Text("Ajustes").neonChip()
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.plain)
             Toggle(
                 "Activo",
                 isOn: Binding(get: { mixer.graphicEQEnabled }, set: { mixer.setGraphicEQEnabled($0) })
@@ -101,7 +103,7 @@ struct GraphicEQView: View {
             Text(Self.gainLabel(value))
                 .font(.system(size: 11, weight: .medium))
                 .monospacedDigit()
-                .foregroundStyle(value == 0 ? Color.secondary : Color.orange)
+                .foregroundStyle(value == 0 ? Color.secondary : Neon.amber)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Fader(

@@ -5,9 +5,9 @@ import SwiftUI
 /// Drawing shared by the two waveform views. Bars are coloured by frequency
 /// band and layered: bass at the back, treble in front.
 enum WaveformRenderer {
-    static let lowColor = Color(red: 0.16, green: 0.36, blue: 1.0)
-    static let midColor = Color(red: 1.0, green: 0.62, blue: 0.12)
-    static let highColor = Color(white: 0.96)
+    static let lowColor = Color(red: 0.3, green: 0.24, blue: 1.0)
+    static let midColor = Color(red: 1.0, green: 0.2, blue: 0.75)
+    static let highColor = Color(red: 0.78, green: 1.0, blue: 1.0)
 
     /// Draws columns `range` of `waveform`, mirrored around the vertical centre.
     /// `x` maps a column index to its left edge.
@@ -42,7 +42,7 @@ enum WaveformRenderer {
         Color(red: 0.2, green: 0.85, blue: 0.85), Color(red: 0.3, green: 0.55, blue: 1.0),
         Color(red: 0.7, green: 0.45, blue: 1.0), Color(red: 1.0, green: 0.45, blue: 0.8),
     ]
-    static let loopColor = Color(red: 0.3, green: 0.9, blue: 0.45)
+    static let loopColor = Neon.lime
 
     static func hotCueColor(_ pad: Int) -> Color {
         hotCueColors[pad % hotCueColors.count]
@@ -137,7 +137,7 @@ struct ScrollingWaveform: View {
                     }
 
                     if duration > 0 {
-                        WaveformRenderer.drawMarker(&context, size: size, x: xOf(cuePoint), color: .orange)
+                        WaveformRenderer.drawMarker(&context, size: size, x: xOf(cuePoint), color: Neon.amber)
                     }
                     for (pad, time) in hotCues.enumerated() {
                         guard let time else { continue }
@@ -151,11 +151,24 @@ struct ScrollingWaveform: View {
                             &context, size: size, x: xOf(slipPosition), color: .white.opacity(0.7)
                         )
                     }
-                    WaveformRenderer.drawMarker(&context, size: size, x: Double(size.width) / 2, color: .red)
+                    // The playhead, with a halo so it reads over any colour.
+                    WaveformRenderer.drawMarker(
+                        &context, size: size, x: Double(size.width) / 2, color: .white.opacity(0.25), width: 8
+                    )
+                    WaveformRenderer.drawMarker(&context, size: size, x: Double(size.width) / 2, color: .white)
                 }
             }
-            .background(Color(white: 0.05))
-            .clipShape(RoundedRectangle(cornerRadius: 6))
+            // The track fades in from the right and out to the left.
+            .mask(LinearGradient(
+                stops: [
+                    .init(color: .clear, location: 0), .init(color: .black, location: 0.1),
+                    .init(color: .black, location: 0.9), .init(color: .clear, location: 1),
+                ],
+                startPoint: .leading, endPoint: .trailing
+            ))
+            .background(Neon.well)
+            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Color.white.opacity(0.09), lineWidth: 1))
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0)
@@ -240,22 +253,23 @@ struct WaveformOverview: View {
                     if let last = entry?.lastEntry {
                         // From here on there is no whole phrase left to mix over.
                         WaveformRenderer.drawRegion(
-                            &context, size: size, from: width * last / duration, to: width, color: .red
+                            &context, size: size, from: width * last / duration, to: width, color: Neon.red
                         )
                     }
                     if let next = entry?.nextPhrase {
                         WaveformRenderer.drawMarker(
-                            &context, size: size, x: width * next / duration, color: .green, width: 3
+                            &context, size: size, x: width * next / duration, color: Neon.lime, width: 3
                         )
                     }
                 }
                 if let cueFraction {
-                    WaveformRenderer.drawMarker(&context, size: size, x: width * cueFraction, color: .orange)
+                    WaveformRenderer.drawMarker(&context, size: size, x: width * cueFraction, color: Neon.amber)
                     WaveformRenderer.drawMarker(&context, size: size, x: width * played, color: .white)
                 }
             }
-            .background(Color(white: 0.14))
-            .clipShape(RoundedRectangle(cornerRadius: 6))
+            .background(Neon.well)
+            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Color.white.opacity(0.09), lineWidth: 1))
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0).onChanged { gesture in

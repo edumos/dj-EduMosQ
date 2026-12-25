@@ -6,26 +6,41 @@ struct Knob: View {
     @Binding var value: Float
     var range: ClosedRange<Float> = -1...1
     var defaultValue: Float = 0
-    var tint: Color = .white
+    var tint: Color = Neon.ice
 
     @State private var dragStart: Float?
 
     private var span: Float { range.upperBound - range.lowerBound }
     private var normalized: Double { Double((value - range.lowerBound) / span) }
+    /// Where the lit arc starts: the centre on a control that goes both ways.
+    private var origin: Double { range.lowerBound < 0 ? 0.5 : 0 }
 
     var body: some View {
         VStack(spacing: 3) {
             ZStack {
-                Circle().fill(Color(white: 0.16))
                 Circle()
                     .trim(from: 0, to: 0.75)
-                    .stroke(Color(white: 0.34), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                    .stroke(Neon.groove, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                     .rotationEffect(.degrees(135))
                     .padding(2)
+                // Lit from where the control rests to where it is now.
+                Circle()
+                    .trim(from: min(origin, normalized) * 0.75, to: max(origin, normalized) * 0.75)
+                    .stroke(tint, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                    .rotationEffect(.degrees(135))
+                    .padding(2)
+                    .neonGlow(tint, radius: 4)
+                Circle()
+                    .fill(RadialGradient(
+                        colors: [Color(white: 0.27), Color(white: 0.06)],
+                        center: UnitPoint(x: 0.35, y: 0.28), startRadius: 1, endRadius: 26
+                    ))
+                    .overlay(Circle().strokeBorder(Color.white.opacity(0.1), lineWidth: 1))
+                    .padding(7)
                 Capsule()
                     .fill(tint)
-                    .frame(width: 3, height: 13)
-                    .offset(y: -12)
+                    .frame(width: 3, height: 9)
+                    .offset(y: -9)
                     .rotationEffect(.degrees(-135 + 270 * normalized))
             }
             .frame(width: 46, height: 46)

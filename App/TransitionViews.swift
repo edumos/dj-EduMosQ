@@ -37,11 +37,11 @@ struct TransitionButton: View {
 
     private var tint: Color? {
         guard let advice = assistant.advice else { return nil }
-        if assistant.isArmed { return Color.purple }
+        if assistant.isArmed { return Neon.violet }
         switch advice.timing {
-        case .now: return Color.green
-        case .soon: return Color.yellow
-        case .late: return Color.red
+        case .now: return Neon.lime
+        case .soon: return Neon.amber
+        case .late: return Neon.red
         case .wait, .unknown: return nil
         }
     }
@@ -131,7 +131,7 @@ struct TransitionDetail: View {
                     )
                     Spacer(minLength: 8)
                     Button("Igualar") { assistant.matchTempo() }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.neon)
                 }
             }
         } else {
