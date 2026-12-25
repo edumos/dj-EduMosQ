@@ -26,6 +26,7 @@ final class ControllerCoordinator {
     @ObservationIgnored private var lightTimer: Timer?
     @ObservationIgnored private var lightStates: [ControlBinding: Bool] = [:]
     @ObservationIgnored private var browseGeneration = 0
+    @ObservationIgnored private var tempoTakeover: [Int: SoftTakeover] = [:]
 
     private static let mappingKey = "controllerMapping"
 
@@ -137,7 +138,12 @@ final class ControllerCoordinator {
             case .eqMid: deck?.setEQ(.mid, centred)
             case .eqHigh: deck?.setEQ(.high, centred)
             case .filter: deck?.setFilterKnob(centred)
-            case .tempo: deck?.setTempoSlider(centred)
+            case .tempo:
+                // After SYNC the fader has to move clearly to take the tempo back.
+                if let deck, tempoTakeover[deck.index, default: SoftTakeover()]
+                    .accepts(hardware: centred, current: deck.tempoSlider) {
+                    deck.setTempoSlider(centred)
+                }
             case .effectAmount: deck?.setEffectAmount(Float(value))
             default: break
             }
@@ -246,6 +252,12 @@ final class ControllerCoordinator {
         case .slip: return deck.slipEnabled
         case .quantize: return deck.quantizeEnabled
         case .keyLock: return deck.keyLockEnabled
+        case .sync:
+            // Lit while this deck runs at the other's tempo (or half or double).
+            guard let own = deck.bpm, let other = mixer.decks.first(where: { $0 !== deck })?.bpm, other > 0
+            else { return false }
+            let ratio = own / other
+            return [0.5, 1, 2].contains { abs(ratio - $0) < 0.002 }
         case .loopIn, .loopToggle: return deck.isLooping || deck.loopInPoint != nil
         case .effectToggle: return deck.effectEnabled
         case .hotCue: return deck.hotCues.indices.contains(pad) && deck.hotCues[pad] != nil
