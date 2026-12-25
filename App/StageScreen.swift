@@ -679,16 +679,16 @@ final class CameraFeed {
         problem = nil
 
         // Starting blocks for a moment: keep it off the main thread.
-        let session = self.session
+        let running = self.session
         await Task.detached(priority: .userInitiated) {
-            if !session.isRunning { session.startRunning() }
+            if !running.isRunning { running.startRunning() }
         }.value
     }
 
     func stop() {
-        let session = self.session
+        let running = self.session
         Task.detached(priority: .utility) {
-            if session.isRunning { session.stopRunning() }
+            if running.isRunning { running.stopRunning() }
         }
     }
 }
