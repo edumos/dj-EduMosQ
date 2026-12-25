@@ -49,6 +49,11 @@ final class GuestController {
     private static let queue = DispatchQueue(label: "guests")
     private static let maximumConnections = 64
 
+    /// Song requests and messages still waiting for the DJ.
+    var pendingCount: Int {
+        board.requests.count + board.pendingMessages.count
+    }
+
     func attach(mixer: MixerEngine, library: LibraryModel, stage: StageController) {
         self.mixer = mixer
         self.library = library

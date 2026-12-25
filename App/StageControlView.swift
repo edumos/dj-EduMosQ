@@ -5,6 +5,7 @@ import SwiftUI
 /// it is, what is on screen, and the special moments of the night.
 struct StageControlView: View {
     @Environment(StageController.self) private var stage
+    @Environment(GuestController.self) private var guests
     @Environment(\.dismiss) private var dismiss
     @State private var pickedPhotos: [PhotosPickerItem] = []
     @State private var isLoadingPhotos = false
@@ -50,6 +51,7 @@ struct StageControlView: View {
                         GuestsView()
                     } label: {
                         Label("Invitados: pedir, votar y mensajes", systemImage: "qrcode")
+                            .badge(guests.pendingCount)
                     }
                 }
 

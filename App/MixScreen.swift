@@ -14,6 +14,7 @@ struct MixScreen: View {
     @Environment(ControllerCoordinator.self) private var controllers
     @Environment(AutomixController.self) private var automix
     @Environment(StageController.self) private var stage
+    @Environment(GuestController.self) private var guests
     @State private var showsEngineStatus = false
     @State private var showsSampler = false
     @State private var showsEqualizer = false
@@ -149,7 +150,22 @@ struct MixScreen: View {
                 Label("Pantalla", systemImage: "tv")
             }
             .tint(stage.isExternalConnected ? Neon.lime : nil)
+            .overlay(alignment: .topTrailing) {
+                // Requests and messages from the guests that nobody has looked at.
+                if guests.pendingCount > 0 {
+                    Text(guests.pendingCount > 99 ? "99+" : "\(guests.pendingCount)")
+                        .font(.system(size: 11, weight: .bold).monospacedDigit())
+                        .foregroundStyle(.black)
+                        .padding(.horizontal, 5)
+                        .frame(minWidth: 18, minHeight: 18)
+                        .background(Neon.amber, in: Capsule())
+                        .offset(x: 6, y: -6)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+            }
             .accessibilityLabel("Pantalla del evento")
+            .accessibilityValue(guests.pendingCount > 0 ? "\(guests.pendingCount) de invitados sin atender" : "")
 
             Button {
                 showsEngineStatus = true
