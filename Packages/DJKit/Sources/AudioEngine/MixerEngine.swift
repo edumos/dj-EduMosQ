@@ -236,6 +236,15 @@ public final class MixerEngine {
         dj_engine_set_test_noise(core.pointer, enabled)
     }
 
+    /// The sound is going to a television or loudspeaker over AirPlay.
+    public var isOnAirPlay: Bool {
+        #if os(iOS)
+        return session.isOnAirPlay
+        #else
+        return false
+        #endif
+    }
+
     /// The outputs and the session as the system reports them right now.
     public var routeDetail: String {
         #if os(iOS)

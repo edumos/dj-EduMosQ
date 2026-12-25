@@ -77,6 +77,11 @@ struct EngineStatusView: View {
                         .font(.caption.monospaced())
                         .foregroundStyle(.secondary)
                         .textSelection(.enabled)
+                    if mixer.isOnAirPlay, mixer.keepsSoundLocal {
+                        Text("El sonido se está yendo a la tele. Desconecta el cable de la controladora del "
+                            + "iPad y vuelve a conectarlo: el sistema manda el sonido a lo último que se conecta.")
+                            .foregroundStyle(Neon.amber)
+                    }
                     Toggle("No mandar el sonido a la tele por AirPlay", isOn: Binding(
                         get: { mixer.keepsSoundLocal },
                         set: { mixer.setKeepsSoundLocal($0) }

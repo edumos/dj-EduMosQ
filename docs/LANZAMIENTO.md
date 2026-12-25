@@ -99,6 +99,10 @@ Cada punto es algo que las pruebas automáticas no cubren. Anota lo que falle.
 - [ ] Medidor de la sala: abrirlo corta el sonido solo un instante y la música
       sigue saliendo por la Hercules, el HDMI o AirPlay; la barra sube al cantar
       y no con el bombo.
+- Comprobado en un iPad Pro M4 con Hercules Inpulse 300 y tele por AirPlay: al
+  duplicar la pantalla el sonido se va a la tele aunque la app lo pida de
+  vuelta; se recupera desconectando y volviendo a conectar el hub de la
+  controladora, porque el sistema manda el sonido a lo último que se conecta.
 - [ ] Sonido con AirPlay: al duplicar la pantalla en la tele, la música sigue
       saliendo por la controladora o el altavoz y no por la tele; probar
       también empezando con la tele ya conectada y con el ajuste desactivado.
