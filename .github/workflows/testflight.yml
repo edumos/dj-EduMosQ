@@ -10,6 +10,11 @@ on:
         description: "Versión visible (p. ej. 0.1.0). Vacío = la de project.yml"
         required: false
         default: ""
+      runner:
+        description: "Máquina. xcode-27 es la que Apple exige desde abril de 2027; la Intel queda de reserva"
+        type: choice
+        options: [xcode-27, macos-15-intel]
+        default: xcode-27
 
 concurrency:
   group: testflight
@@ -27,9 +32,10 @@ defaults:
 
 jobs:
   upload:
-    # The Intel runners get picked up reliably; the Apple silicon ones are
-    # often short of capacity. This image carries a current Xcode as well.
-    runs-on: macos-15-intel
+    # Xcode 27 by default: uploads must be built with it from April 2027, and
+    # the Intel machines are being retired. Those stay selectable in case the
+    # new ones are short of capacity on the day.
+    runs-on: ${{ inputs.runner || 'xcode-27' }}
     timeout-minutes: 100
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
@@ -78,9 +84,13 @@ jobs:
 
       - name: Select the newest released Xcode
         run: |
-          xcode=$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|candidate' | sort -V | tail -1)
-          echo "Using $xcode"
-          sudo xcode-select -s "$xcode"
+          xcode=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -viE 'beta|candidate' | sort -V | tail -1 || true)
+          if [ -n "$xcode" ]; then
+            echo "Using $xcode"
+            sudo xcode-select -s "$xcode"
+          else
+            echo "No released Xcode found by name; keeping the image's default"
+          fi
           xcodebuild -version
 
       - name: Test audio core
