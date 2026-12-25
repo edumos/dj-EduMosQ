@@ -19,6 +19,12 @@ concurrency:
 permissions:
   contents: write
 
+# Named explicitly so that a failure anywhere in a pipeline fails the step
+# (GitHub's default shell does not set pipefail).
+defaults:
+  run:
+    shell: bash
+
 jobs:
   upload:
     # The Intel runners get picked up reliably; the Apple silicon ones are

@@ -14,6 +14,12 @@ concurrency:
 permissions:
   contents: read
 
+# Named explicitly so that a failure anywhere in a pipeline fails the step
+# (GitHub's default shell does not set pipefail).
+defaults:
+  run:
+    shell: bash
+
 jobs:
   build-and-test:
     # Two runner types with separate queues: GitHub's Apple-silicon pool is
