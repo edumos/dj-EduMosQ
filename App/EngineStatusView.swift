@@ -66,6 +66,7 @@ struct EngineStatusView: View {
                 }
 
                 Section {
+                    LabeledContent("El sonido sale por", value: mixer.outputName ?? "—")
                     LabeledContent("Salidas en uso", value: "\(mixer.outputChannelCount) canales")
                     Toggle("Usar la salida de auriculares de la interfaz", isOn: Binding(
                         get: { mixer.usesHeadphoneOutput },

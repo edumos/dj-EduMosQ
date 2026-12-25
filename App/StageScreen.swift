@@ -1,0 +1,640 @@
+import Analysis
+import AVFoundation
+import SwiftUI
+import UIKit
+
+/// The show for the audience, on a television or projector. A scene (visuals,
+/// photos or camera) with the event's texts on top, all moving with the
+/// music: it knows where the next drop is and builds up to it.
+struct StageScreen: View {
+    @Environment(StageController.self) private var stage
+
+    var body: some View {
+        GeometryReader { proxy in
+            TimelineView(.animation(minimumInterval: 1.0 / 30)) { timeline in
+                // Read here, on the main actor; the canvases only get plain values.
+                let frame = stage.frame(at: timeline.date)
+                let settings = stage.settings
+                let special = Self.special(stage: stage, date: timeline.date)
+                let unit = min(proxy.size.width, proxy.size.height) / 100
+
+                ZStack {
+                    Color.black
+                    scene(frame, settings: settings)
+                    Canvas { context, size in
+                        StageVisuals.draw(
+                            &context, size: size, frame: frame,
+                            quiet: settings.scene != .visuals,
+                            countdown: settings.showsDropCountdown,
+                            confetti: settings.showsConfetti && settings.template == .birthday,
+                            celebration: special.celebration
+                        )
+                    }
+                    if settings.showsDropCountdown, special.text == nil { dropCountdown(frame, unit: unit) }
+                    texts(frame, settings: settings, special: special, unit: unit)
+                }
+            }
+        }
+        .ignoresSafeArea()
+        .accessibilityElement()
+        .accessibilityLabel("Pantalla para el público")
+    }
+
+    // MARK: - Scene
+
+    @ViewBuilder
+    private func scene(_ frame: StageFrame, settings: StageController.Settings) -> some View {
+        switch settings.scene {
+        case .visuals:
+            EmptyView()
+        case .photos:
+            PhotoWall(urls: stage.photoURLs, moment: frame.moment)
+        case .camera:
+            CameraScene(feed: stage.camera, usesFront: settings.usesFrontCamera)
+                // The picture breathes with the beat.
+                .scaleEffect(1 + 0.02 * Self.pulse(frame.moment))
+                .overlay(frame.tint.opacity(0.12 + 0.1 * Self.pulse(frame.moment)).blendMode(.plusLighter))
+        }
+    }
+
+    /// 1 on the beat, falling to 0 before the next.
+    static func pulse(_ moment: StageMoment) -> Double {
+        guard moment.hasBeat else { return 0 }
+        let remaining = 1 - moment.beatPhase
+        return remaining * remaining
+    }
+
+    // MARK: - Texts
+
+    /// The numbers that count the last four beats before a drop.
+    @ViewBuilder
+    private func dropCountdown(_ frame: StageFrame, unit: CGFloat) -> some View {
+        if frame.isPlaying, let beats = frame.moment.beatsToDrop, beats > 0, beats <= 4 {
+            let number = Int(beats.rounded(.up))
+            Text("\(number)")
+                .font(.system(size: unit * 46, weight: .black, design: .rounded))
+                .foregroundStyle(.white)
+                .shadow(color: frame.tint, radius: unit * 3)
+                .scaleEffect(0.8 + 0.5 * Self.pulse(frame.moment))
+                .opacity(0.35 + 0.65 * Self.pulse(frame.moment))
+        }
+    }
+
+    @ViewBuilder
+    private func texts(
+        _ frame: StageFrame, settings: StageController.Settings, special: Special, unit: CGFloat
+    ) -> some View {
+        if let text = special.text {
+            VStack(spacing: unit * 2) {
+                Text(text)
+                    .font(.system(size: unit * (special.isNumber ? 50 : 13), weight: .black, design: .rounded))
+                    .multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.4)
+                if let detail = special.detail {
+                    Text(detail)
+                        .font(.system(size: unit * 8, weight: .heavy, design: .rounded))
+                        .foregroundStyle(frame.tint)
+                        .multilineTextAlignment(.center)
+                        .minimumScaleFactor(0.4)
+                }
+            }
+            .foregroundStyle(.white)
+            .shadow(color: frame.tint, radius: unit * 2.5)
+            .padding(unit * 6)
+        } else {
+            VStack(spacing: 0) {
+                if settings.showsTitle {
+                    VStack(spacing: unit) {
+                        Text(settings.title)
+                            .font(.system(size: unit * 7.5, weight: .black, design: .rounded))
+                        if !settings.names.isEmpty {
+                            Text(settings.names)
+                                .font(.system(size: unit * 5.5, weight: .heavy, design: .rounded))
+                                .foregroundStyle(frame.tint)
+                        }
+                    }
+                    .multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.5)
+                    .lineLimit(2)
+                    .foregroundStyle(.white)
+                    .shadow(color: frame.tint.opacity(0.9), radius: unit * CGFloat(0.9 + 0.6 * Self.pulse(frame.moment)))
+                }
+                Spacer(minLength: 0)
+                HStack(alignment: .bottom) {
+                    if settings.showsNowPlaying { nowPlaying(frame, unit: unit) }
+                    Spacer(minLength: 0)
+                    if let clock = special.clock {
+                        VStack(alignment: .trailing, spacing: 0) {
+                            Text("FALTAN").font(.system(size: unit * 2, weight: .bold)).tracking(unit * 0.5)
+                            Text(clock).font(.system(size: unit * 6, weight: .bold, design: .monospaced))
+                        }
+                        .foregroundStyle(.white)
+                        .shadow(color: frame.tint, radius: unit)
+                    }
+                }
+            }
+            .padding(unit * 5)
+        }
+    }
+
+    @ViewBuilder
+    private func nowPlaying(_ frame: StageFrame, unit: CGFloat) -> some View {
+        if frame.title != nil || frame.nextTitle != nil {
+            VStack(alignment: .leading, spacing: unit * 0.4) {
+                if let title = frame.title {
+                    Text("AHORA SUENA")
+                        .font(.system(size: unit * 1.8, weight: .bold))
+                        .tracking(unit * 0.5)
+                        .foregroundStyle(frame.tint)
+                    Text(title).font(.system(size: unit * 4, weight: .bold, design: .rounded)).lineLimit(1)
+                    if let artist = frame.artist {
+                        Text(artist).font(.system(size: unit * 2.6, weight: .medium)).opacity(0.8).lineLimit(1)
+                    }
+                }
+                if let next = frame.nextTitle {
+                    Text("SIGUIENTE · \(next)")
+                        .font(.system(size: unit * 2, weight: .semibold))
+                        .opacity(0.75)
+                        .lineLimit(1)
+                        .padding(.top, unit * 0.6)
+                }
+            }
+            .foregroundStyle(.white)
+            .padding(unit * 1.6)
+            .background(.black.opacity(0.55), in: Chamfer(cut: unit * 1.5))
+            .overlay(Chamfer(cut: unit * 1.5).strokeBorder(frame.tint.opacity(0.7), lineWidth: 1))
+            .frame(maxWidth: unit * 90, alignment: .leading)
+        }
+    }
+
+    // MARK: - Special moments
+
+    /// What a special moment puts on screen, if one is on.
+    struct Special {
+        /// Replaces the event's texts while set.
+        var text: String?
+        var detail: String?
+        /// `text` is a count: draw it huge.
+        var isNumber = false
+        /// Time left to midnight, when it is worth showing.
+        var clock: String?
+        /// 0 when nothing is being celebrated; otherwise seconds since the
+        /// celebration started, to move the confetti and fireworks.
+        var celebration: Double = 0
+    }
+
+    private static func special(stage: StageController, date: Date) -> Special {
+        var special = Special()
+        let settings = stage.settings
+
+        if let moment = stage.activeMoment {
+            let elapsed = max(date.timeIntervalSince(stage.momentStart), 0)
+            switch moment {
+            case .cake:
+                special.text = settings.template == .birthday ? "¡Feliz cumpleaños!" : settings.title
+                special.detail = settings.names.isEmpty ? nil : settings.names
+                special.celebration = elapsed + 0.01
+            case .toast:
+                special.text = "¡Salud!"
+                special.detail = settings.names.isEmpty ? nil : settings.names
+                special.celebration = elapsed + 0.01
+            case .countdown:
+                let left = StageController.countdownSeconds - elapsed
+                if left > 0 {
+                    special.text = "\(Int(left.rounded(.up)))"
+                    special.isNumber = true
+                } else {
+                    special.text = "¡Ya!"
+                    special.detail = settings.names.isEmpty ? nil : settings.names
+                    special.celebration = -left + 0.01
+                }
+            case .midnight:
+                special.text = "¡Feliz \(stage.newYear)!"
+                special.detail = settings.names.isEmpty ? nil : settings.names
+                special.celebration = elapsed + 0.01
+            }
+            return special
+        }
+
+        // Fin de año: a clock in the last hour, and the last ten seconds huge.
+        if settings.template == .newYear, settings.countsToMidnight {
+            let left = stage.midnight.timeIntervalSince(date)
+            if left > 0, left <= 10 {
+                special.text = "\(Int(left.rounded(.up)))"
+                special.isNumber = true
+            } else if left > 10, left <= 3_600 {
+                let whole = Int(left.rounded(.up))
+                special.clock = String(format: "%02d:%02d", whole / 60, whole % 60)
+            }
+        }
+        return special
+    }
+}
+
+// MARK: - Visuals
+
+/// The moving light behind everything. Three looks that take turns, phrase
+/// by phrase, plus what happens around a drop.
+enum StageVisuals {
+    static func draw(
+        _ context: inout GraphicsContext, size: CGSize, frame: StageFrame,
+        quiet: Bool, countdown: Bool, confetti: Bool, celebration: Double
+    ) {
+        guard size.width > 10, size.height > 10 else { return }
+        let moment = frame.moment
+        let center = CGPoint(x: size.width / 2, y: size.height / 2)
+        let reach = hypot(size.width, size.height) / 2
+        let pulse = StageScreen.pulse(moment)
+        // Over photos or the camera the light stays in the background.
+        let strength = quiet ? 0.4 : 1.0
+
+        // A glow of the leading deck's colour that swells with every beat.
+        context.fill(
+            Path(CGRect(origin: .zero, size: size)),
+            with: .radialGradient(
+                Gradient(colors: [frame.tint.opacity((0.16 + 0.2 * pulse) * strength), .clear]),
+                center: center, startRadius: 0, endRadius: reach * CGFloat(0.7 + 0.15 * pulse)
+            )
+        )
+
+        if frame.isPlaying, moment.hasBeat {
+            var light = context
+            light.opacity = strength
+            light.addFilter(.shadow(color: frame.tint.opacity(0.6), radius: size.height * 0.012))
+            switch moment.phraseIndex % 3 {
+            case 0: tunnel(&light, size: size, frame: frame)
+            case 1: horizon(&light, size: size, frame: frame)
+            default: orbits(&light, size: size, frame: frame)
+            }
+        } else if !quiet {
+            // Nothing playing: a slow ring, so the screen is never dead.
+            let seconds = frame.date.timeIntervalSinceReferenceDate
+            let breathe = 0.5 + 0.5 * sin(seconds * 0.8)
+            context.stroke(
+                circle(center, size.height * CGFloat(0.22 + 0.02 * breathe)),
+                with: .color(frame.tint.opacity(0.35 + 0.3 * breathe)), lineWidth: 3
+            )
+        }
+
+        // Building up: the screen darkens and a ring closes in on the centre.
+        if countdown, frame.isPlaying, let beats = moment.beatsToDrop, beats > 0, beats <= 16 {
+            let tension = 1 - beats / 16
+            context.fill(
+                Path(CGRect(origin: .zero, size: size)), with: .color(.black.opacity(0.55 * tension))
+            )
+            context.stroke(
+                circle(center, reach * CGFloat(beats / 16)),
+                with: .color(.white.opacity(0.25 + 0.6 * tension)), lineWidth: 2 + 4 * CGFloat(tension)
+            )
+        }
+
+        // The drop: a flash, then a burst that flies outwards.
+        if frame.isPlaying, let since = moment.beatsSinceDrop, since < 8 {
+            if since < 1 {
+                let flash = (1 - since) * (1 - since)
+                context.fill(
+                    Path(CGRect(origin: .zero, size: size)), with: .color(.white.opacity(0.85 * flash * strength))
+                )
+            }
+            burst(&context, size: size, progress: since / 8, colors: [frame.tint, frame.otherTint, .white])
+            if confetti { fall(&context, size: size, seconds: since * 0.5) }
+        }
+
+        if celebration > 0 {
+            fall(&context, size: size, seconds: celebration)
+            // Fireworks: a new burst every second and a half, in turn.
+            let period = 1.5
+            let index = Int(celebration / period)
+            let progress = (celebration - Double(index) * period) / period
+            var shifted = context
+            shifted.translateBy(
+                x: CGFloat(noise(index, 5) - 0.5) * size.width * 0.5,
+                y: CGFloat(noise(index, 6) - 0.5) * size.height * 0.35
+            )
+            burst(&shifted, size: size, progress: progress, colors: [Neon.amber, Neon.magenta, Neon.cyan, .white])
+        }
+    }
+
+    /// Rings that fly towards the viewer, one per beat, around the sound.
+    private static func tunnel(_ context: inout GraphicsContext, size: CGSize, frame: StageFrame) {
+        let center = CGPoint(x: size.width / 2, y: size.height / 2)
+        let reach = hypot(size.width, size.height) / 2
+        let travel = frame.moment.beat - frame.moment.beat.rounded(.down)
+        let rings = 7
+        for ring in 0..<rings {
+            let depth = (Double(ring) + travel) / Double(rings)
+            let radius = reach * CGFloat(depth * depth)
+            let color = ring % 2 == 0 ? frame.tint : frame.otherTint
+            context.stroke(
+                circle(center, radius), with: .color(color.opacity(0.9 * (1 - depth) + 0.1)),
+                lineWidth: 1.5 + 7 * CGFloat(depth)
+            )
+        }
+        rays(&context, center: center, radius: size.height * 0.2, length: size.height * 0.16, frame: frame)
+    }
+
+    /// The sound as a skyline over a floor of lines that rush forward.
+    private static func horizon(_ context: inout GraphicsContext, size: CGSize, frame: StageFrame) {
+        let middle = size.height * 0.56
+        let count = max(frame.rays.count, 1)
+        let step = size.width / CGFloat(count)
+        var bars = Path()
+        for (index, level) in frame.rays.enumerated() {
+            let height = size.height * CGFloat(0.02 + 0.34 * level)
+            bars.addRect(CGRect(
+                x: CGFloat(index) * step + step * 0.15, y: middle - height, width: step * 0.7, height: height
+            ))
+        }
+        context.fill(bars, with: .linearGradient(
+            Gradient(colors: [frame.otherTint, frame.tint]),
+            startPoint: CGPoint(x: 0, y: middle - size.height * 0.36), endPoint: CGPoint(x: 0, y: middle)
+        ))
+
+        var floor = Path()
+        let travel = frame.moment.beat - frame.moment.beat.rounded(.down)
+        for line in 0..<9 {
+            let depth = (Double(line) + travel) / 9
+            let y = middle + (size.height - middle) * CGFloat(depth * depth)
+            floor.move(to: CGPoint(x: 0, y: y))
+            floor.addLine(to: CGPoint(x: size.width, y: y))
+        }
+        for line in -8...8 {
+            let x = size.width / 2 + CGFloat(line) * size.width * 0.035
+            floor.move(to: CGPoint(x: x, y: middle))
+            floor.addLine(to: CGPoint(x: size.width / 2 + CGFloat(line) * size.width * 0.16, y: size.height))
+        }
+        context.stroke(floor, with: .color(frame.tint.opacity(0.7)), lineWidth: 1.5)
+    }
+
+    /// Three curves that weave around each other and swell on the beat.
+    private static func orbits(_ context: inout GraphicsContext, size: CGSize, frame: StageFrame) {
+        let center = CGPoint(x: size.width / 2, y: size.height / 2)
+        let pulse = StageScreen.pulse(frame.moment)
+        let turn = frame.moment.beat * 0.2
+        let colors = [frame.tint, frame.otherTint, Color.white]
+        for curve in 0..<3 {
+            let a = Double(2 + curve)
+            let b = Double(3 + curve)
+            let width = size.width * CGFloat(0.3 + 0.05 * Double(curve) + 0.03 * pulse)
+            let height = size.height * CGFloat(0.3 + 0.04 * Double(curve) + 0.03 * pulse)
+            var path = Path()
+            let steps = 220
+            for step in 0...steps {
+                let t = Double(step) / Double(steps) * 2 * Double.pi
+                let point = CGPoint(
+                    x: center.x + width * CGFloat(sin(a * t + turn + Double(curve))),
+                    y: center.y + height * CGFloat(sin(b * t))
+                )
+                if step == 0 { path.move(to: point) } else { path.addLine(to: point) }
+            }
+            context.stroke(path, with: .color(colors[curve].opacity(curve == 2 ? 0.45 : 0.85)), lineWidth: 2.5)
+        }
+        rays(&context, center: center, radius: size.height * 0.1, length: size.height * 0.1, frame: frame)
+    }
+
+    /// The sound around the playhead, as rays around a circle.
+    private static func rays(
+        _ context: inout GraphicsContext, center: CGPoint, radius: CGFloat, length: CGFloat, frame: StageFrame
+    ) {
+        let count = max(frame.rays.count, 1)
+        var path = Path()
+        for (index, level) in frame.rays.enumerated() {
+            let angle = Double(index) / Double(count) * 2 * Double.pi - Double.pi / 2
+            let outer = radius + length * CGFloat(0.08 + 0.92 * level)
+            path.move(to: point(center, radius, angle))
+            path.addLine(to: point(center, outer, angle))
+        }
+        context.stroke(path, with: .color(.white.opacity(0.9)), lineWidth: max(radius * 0.035, 2))
+    }
+
+    /// Sparks flying out from the centre; `progress` runs from 0 to 1.
+    private static func burst(_ context: inout GraphicsContext, size: CGSize, progress: Double, colors: [Color]) {
+        guard progress >= 0, progress < 1, !colors.isEmpty else { return }
+        let center = CGPoint(x: size.width / 2, y: size.height / 2)
+        // Fast at first, then slowing, like something thrown.
+        let flown = 1 - (1 - progress) * (1 - progress)
+        let fade = 1 - progress
+        for spark in 0..<90 {
+            let angle = noise(spark, 1) * 2 * Double.pi
+            let speed = 0.25 + 0.75 * noise(spark, 2)
+            let distance = size.height * CGFloat(0.75 * speed * flown)
+            let at = point(center, distance, angle)
+            let side = size.height * CGFloat(0.004 + 0.008 * noise(spark, 3))
+            context.fill(
+                Path(ellipseIn: CGRect(x: at.x - side, y: at.y - side, width: side * 2, height: side * 2)),
+                with: .color(colors[spark % colors.count].opacity(fade))
+            )
+        }
+    }
+
+    /// Confetti falling from the top; `seconds` is how long it has been falling.
+    private static func fall(_ context: inout GraphicsContext, size: CGSize, seconds: Double) {
+        let colors = [Neon.amber, Neon.magenta, Neon.cyan, Neon.lime, Color.white, Neon.red]
+        for piece in 0..<150 {
+            // Each piece starts at its own moment and falls at its own speed.
+            let delay = noise(piece, 7) * 3
+            let time = seconds - delay
+            guard time > 0 else { continue }
+            let speed = 0.16 + 0.2 * noise(piece, 8)
+            let fallen = (time * speed).truncatingRemainder(dividingBy: 1.15)
+            let x = noise(piece, 9) * Double(size.width) + sin(time * 2.2 + Double(piece)) * Double(size.width) * 0.012
+            let y = (fallen - 0.08) * Double(size.height)
+            let width = Double(size.height) * (0.008 + 0.006 * noise(piece, 10))
+            // Turning over as it falls.
+            let height = width * 1.7 * abs(cos(time * 4 + Double(piece)))
+            context.fill(
+                Path(CGRect(x: x, y: y, width: width, height: max(height, 1))),
+                with: .color(colors[piece % colors.count])
+            )
+        }
+    }
+
+    /// A repeatable value from 0 to 1 for item `index`.
+    private static func noise(_ index: Int, _ salt: Int) -> Double {
+        let value = sin(Double(index) * 12.9898 + Double(salt) * 78.233) * 43_758.5453
+        return value - value.rounded(.down)
+    }
+
+    private static func point(_ center: CGPoint, _ radius: CGFloat, _ angle: Double) -> CGPoint {
+        CGPoint(x: center.x + radius * CGFloat(cos(angle)), y: center.y + radius * CGFloat(sin(angle)))
+    }
+
+    private static func circle(_ center: CGPoint, _ radius: CGFloat) -> Path {
+        Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2))
+    }
+}
+
+// MARK: - Photo wall
+
+/// The event's photos, one per phrase, zooming slowly and cutting on the beat.
+private struct PhotoWall: View {
+    let urls: [URL]
+    let moment: StageMoment
+
+    @State private var image: UIImage?
+    @State private var shown = -1
+
+    /// Which photo is on: a new one every phrase, or every eight seconds
+    /// when there is no music to follow.
+    private var index: Int {
+        guard !urls.isEmpty else { return -1 }
+        let step = moment.hasBeat ? moment.phraseIndex : Int(Date().timeIntervalSinceReferenceDate / 8)
+        return ((step % urls.count) + urls.count) % urls.count
+    }
+
+    var body: some View {
+        // Zooms in through the phrase, and jumps a little on every beat.
+        let through = moment.hasBeat
+            ? (moment.beat / Double(TrackStructure.blockBeats)).truncatingRemainder(dividingBy: 1)
+            : 0
+        let zoom = 1.04 + 0.1 * max(through, 0) + 0.015 * StageScreen.pulse(moment)
+
+        ZStack {
+            if let image {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+                    .scaleEffect(zoom)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .clipped()
+                    .overlay(Color.black.opacity(0.25))
+            } else {
+                Text(urls.isEmpty ? "Elige las fotos en la app" : "")
+                    .font(.title)
+                    .foregroundStyle(.white.opacity(0.6))
+            }
+        }
+        .task(id: index) { await load(index) }
+    }
+
+    private func load(_ index: Int) async {
+        guard index >= 0, index < urls.count, index != shown else { return }
+        let url = urls[index]
+        let loaded = await Task.detached(priority: .userInitiated) { UIImage(contentsOfFile: url.path) }.value
+        guard !Task.isCancelled else { return }
+        withAnimation(.easeInOut(duration: 0.25)) {
+            image = loaded
+            shown = index
+        }
+    }
+}
+
+// MARK: - Camera
+
+/// The dance floor, live from the iPad's camera.
+private struct CameraScene: View {
+    /// Shared, so the preview on the iPad and the big screen show one camera.
+    let feed: CameraFeed
+    let usesFront: Bool
+
+    var body: some View {
+        ZStack {
+            CameraPreview(feed: feed)
+            if let problem = feed.problem {
+                Text(problem)
+                    .font(.title2)
+                    .foregroundStyle(.white.opacity(0.7))
+                    .multilineTextAlignment(.center)
+                    .padding()
+            }
+        }
+        .task(id: usesFront) { await feed.start(front: usesFront) }
+        .onAppear { feed.addViewer() }
+        .onDisappear { feed.removeViewer() }
+    }
+}
+
+/// Owns the camera. Video only: it never touches the audio session.
+@MainActor
+@Observable
+final class CameraFeed {
+    private(set) var problem: String?
+    @ObservationIgnored let session = AVCaptureSession()
+    @ObservationIgnored private(set) var device: AVCaptureDevice?
+    @ObservationIgnored private var viewers = 0
+
+    func addViewer() {
+        viewers += 1
+    }
+
+    /// Turns the camera off once nothing is showing it.
+    func removeViewer() {
+        viewers = max(viewers - 1, 0)
+        if viewers == 0 { stop() }
+    }
+
+    func start(front: Bool) async {
+        guard await AVCaptureDevice.requestAccess(for: .video) else {
+            problem = "Sin permiso para la cámara.\nActívalo en Ajustes → Cabina."
+            return
+        }
+        guard let camera = AVCaptureDevice.default(
+            .builtInWideAngleCamera, for: .video, position: front ? .front : .back
+        ), let input = try? AVCaptureDeviceInput(device: camera) else {
+            problem = "Este dispositivo no tiene esa cámara."
+            return
+        }
+        session.beginConfiguration()
+        session.automaticallyConfiguresApplicationAudioSession = false
+        session.inputs.forEach { session.removeInput($0) }
+        if session.canSetSessionPreset(.hd1280x720) { session.sessionPreset = .hd1280x720 }
+        guard session.canAddInput(input) else {
+            session.commitConfiguration()
+            problem = "No se pudo abrir la cámara."
+            return
+        }
+        session.addInput(input)
+        session.commitConfiguration()
+        device = camera
+        problem = nil
+
+        // Starting blocks for a moment: keep it off the main thread.
+        let session = self.session
+        await Task.detached(priority: .userInitiated) {
+            if !session.isRunning { session.startRunning() }
+        }.value
+    }
+
+    func stop() {
+        let session = self.session
+        Task.detached(priority: .utility) {
+            if session.isRunning { session.stopRunning() }
+        }
+    }
+}
+
+private struct CameraPreview: UIViewRepresentable {
+    let feed: CameraFeed
+
+    func makeUIView(context: Context) -> PreviewView {
+        let view = PreviewView()
+        view.previewLayer.session = feed.session
+        view.previewLayer.videoGravity = .resizeAspectFill
+        return view
+    }
+
+    func updateUIView(_ view: PreviewView, context: Context) {
+        view.device = feed.device
+        view.setNeedsLayout()
+    }
+
+    final class PreviewView: UIView {
+        override class var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
+
+        var previewLayer: AVCaptureVideoPreviewLayer {
+            // The layer class is set above, so this cast cannot fail.
+            layer as! AVCaptureVideoPreviewLayer
+        }
+
+        var device: AVCaptureDevice?
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            // Keep the horizon level however the iPad is turned.
+            guard let device, let connection = previewLayer.connection else { return }
+            let coordinator = AVCaptureDevice.RotationCoordinator(device: device, previewLayer: previewLayer)
+            let angle = coordinator.videoRotationAngleForHorizonLevelPreview
+            if connection.isVideoRotationAngleSupported(angle) { connection.videoRotationAngle = angle }
+        }
+    }
+}

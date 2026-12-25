@@ -50,6 +50,20 @@ public struct TrackStructure: Equatable, Sendable {
     /// Beat where the wind-down starts; equal to `totalBeats` if there is none.
     public var outroStartBeat: Int
 
+    public init(
+        beatInterval: TimeInterval, firstBeat: TimeInterval, totalBeats: Int, phraseOffset: Int,
+        sections: [Section], energy: Double, introBeats: Int, outroStartBeat: Int
+    ) {
+        self.beatInterval = beatInterval
+        self.firstBeat = firstBeat
+        self.totalBeats = totalBeats
+        self.phraseOffset = phraseOffset
+        self.sections = sections
+        self.energy = energy
+        self.introBeats = introBeats
+        self.outroStartBeat = outroStartBeat
+    }
+
     public var outroBeats: Int { totalBeats - outroStartBeat }
 
     /// Track time of a beat counted from the first beat.

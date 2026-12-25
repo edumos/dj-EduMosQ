@@ -13,11 +13,13 @@ struct MixScreen: View {
     @Environment(LibraryModel.self) private var library
     @Environment(ControllerCoordinator.self) private var controllers
     @Environment(AutomixController.self) private var automix
+    @Environment(StageController.self) private var stage
     @State private var showsEngineStatus = false
     @State private var showsSampler = false
     @State private var showsEqualizer = false
     @State private var showsCoach = false
     @State private var showsLibrary = false
+    @State private var showsStage = false
     /// Only the dials, the waveforms and the copilot: to be read from a
     /// distance, and to look good on video.
     @AppStorage("performanceMode") private var performanceMode = false
@@ -53,6 +55,9 @@ struct MixScreen: View {
         .sheet(isPresented: $showsLibrary) {
             // Tapping a track loads it on the deck that is free.
             LibraryView(target: mixer.decks.first(where: { !$0.isPlaying }) ?? mixer.decks[0])
+        }
+        .sheet(isPresented: $showsStage) {
+            StageControlView()
         }
         .sheet(isPresented: $showsSampler) {
             SamplerView()
@@ -137,6 +142,14 @@ struct MixScreen: View {
             .toggleStyle(.neon)
             .tint(Neon.lime)
             .accessibilityLabel("Modo actuación")
+
+            Button {
+                showsStage = true
+            } label: {
+                Label("Pantalla", systemImage: "tv")
+            }
+            .tint(stage.isExternalConnected ? Neon.lime : nil)
+            .accessibilityLabel("Pantalla del evento")
 
             Button {
                 showsEngineStatus = true

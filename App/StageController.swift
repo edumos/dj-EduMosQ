@@ -1,0 +1,340 @@
+import Analysis
+import AudioEngine
+import Foundation
+import MusicLibrary
+import Observation
+import SwiftUI
+import UIKit
+
+/// Everything the show on the big screen needs at one instant, as plain values.
+struct StageFrame {
+    var moment = StageMoment()
+    var isPlaying = false
+    /// Colour of the deck the audience hears most, and of the other one.
+    var tint = Neon.cyan
+    var otherTint = Neon.magenta
+    /// Level of the sound around the playhead, 0…1 each.
+    var rays: [Double] = []
+    /// Level of the master right now, 0…1.
+    var level = 0.0
+    var title: String?
+    var artist: String?
+    var nextTitle: String?
+    var date = Date()
+}
+
+/// Runs the show for a television or projector: which scene is on, the
+/// event's texts, the photos, and the special moments of the night.
+@MainActor
+@Observable
+final class StageController {
+    enum Template: String, CaseIterable, Codable, Identifiable {
+        case party, birthday, newYear, graduation, wedding
+
+        var id: String { rawValue }
+
+        var label: String {
+            switch self {
+            case .party: "Fiesta"
+            case .birthday: "Cumpleaños"
+            case .newYear: "Fin de año"
+            case .graduation: "Graduación"
+            case .wedding: "Boda"
+            }
+        }
+
+        /// What goes on screen until the user writes something else.
+        var defaultTitle: String {
+            switch self {
+            case .party: "¡Que empiece la fiesta!"
+            case .birthday: "¡Feliz cumpleaños!"
+            case .newYear: "¡Feliz año nuevo!"
+            case .graduation: "¡Felicidades, graduados!"
+            case .wedding: "¡Vivan los novios!"
+            }
+        }
+    }
+
+    enum Scene: String, CaseIterable, Codable, Identifiable {
+        case visuals, photos, camera
+
+        var id: String { rawValue }
+
+        var label: String {
+            switch self {
+            case .visuals: "Visuales"
+            case .photos: "Fotos"
+            case .camera: "Cámara"
+            }
+        }
+    }
+
+    enum Moment: String, Equatable {
+        case cake, toast, countdown, midnight
+
+        /// Seconds it stays on screen.
+        var duration: TimeInterval {
+            switch self {
+            case .cake: 14
+            case .toast: 10
+            case .countdown: 16
+            case .midnight: 30
+            }
+        }
+    }
+
+    struct Settings: Codable, Equatable {
+        var template = Template.party
+        var title = Template.party.defaultTitle
+        /// Who the party is for: "Ana", "Ana y Luis", "Promoción 2026".
+        var names = ""
+        var scene = Scene.visuals
+        var showsTitle = true
+        var showsNowPlaying = true
+        var showsDropCountdown = true
+        var showsConfetti = true
+        var playsSoundOnMoments = true
+        var usesFrontCamera = false
+        /// Fin de año: count down to midnight on screen.
+        var countsToMidnight = true
+        /// Fin de año: at midnight, start the deck that is waiting.
+        var playsAtMidnight = false
+    }
+
+    var settings = Settings() {
+        didSet {
+            guard settings != oldValue else { return }
+            if let data = try? JSONEncoder().encode(settings) {
+                UserDefaults.standard.set(data, forKey: Self.settingsKey)
+            }
+        }
+    }
+
+    /// A television or projector is showing the stage.
+    private(set) var isExternalConnected = false
+    private(set) var photoURLs: [URL] = []
+    private(set) var activeMoment: Moment?
+    private(set) var momentStart = Date.distantPast
+    /// The next midnight that starts a year.
+    private(set) var midnight = StageController.nextNewYear(after: Date())
+    private(set) var photoError: String?
+    /// The camera for the dance-floor scene.
+    @ObservationIgnored let camera = CameraFeed()
+
+    static let countdownSeconds = 10.0
+    static let maximumPhotos = 60
+    private static let settingsKey = "stageSettings"
+
+    @ObservationIgnored private weak var mixer: MixerEngine?
+    @ObservationIgnored private weak var library: LibraryModel?
+    @ObservationIgnored private weak var automix: AutomixController?
+    @ObservationIgnored private var timer: Timer?
+    @ObservationIgnored private var structures: [Int: (identity: String, structure: TrackStructure?)] = [:]
+    @ObservationIgnored private var midnightFired = false
+    @ObservationIgnored private var countdownSounded = false
+
+    init() {
+        if let data = UserDefaults.standard.data(forKey: Self.settingsKey),
+           let saved = try? JSONDecoder().decode(Settings.self, from: data) {
+            settings = saved
+        }
+        photoURLs = Self.savedPhotos()
+    }
+
+    func attach(mixer: MixerEngine, library: LibraryModel, automix: AutomixController) {
+        self.mixer = mixer
+        self.library = library
+        self.automix = automix
+        guard timer == nil else { return }
+        timer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.tick() }
+        }
+    }
+
+    func setExternalConnected(_ connected: Bool) {
+        isExternalConnected = connected
+    }
+
+    /// Switches template, replacing the title if the user had not changed it.
+    func setTemplate(_ template: Template) {
+        let untouched = settings.title.isEmpty || settings.title == settings.template.defaultTitle
+        settings.template = template
+        if untouched { settings.title = template.defaultTitle }
+    }
+
+    // MARK: - Moments
+
+    func trigger(_ moment: Moment) {
+        activeMoment = moment
+        momentStart = Date()
+        countdownSounded = false
+        // The countdown makes its noise when it reaches zero.
+        if moment != .countdown { playMomentSound() }
+    }
+
+    func endMoment() {
+        activeMoment = nil
+    }
+
+    private func playMomentSound() {
+        guard settings.playsSoundOnMoments, let mixer, mixer.isRunning else { return }
+        // The air horn among the built-in sampler sounds.
+        mixer.sampler.trigger(4)
+    }
+
+    private func tick() {
+        let now = Date()
+        if let moment = activeMoment {
+            let elapsed = now.timeIntervalSince(momentStart)
+            if moment == .countdown, !countdownSounded, elapsed >= Self.countdownSeconds {
+                countdownSounded = true
+                playMomentSound()
+            }
+            if elapsed >= moment.duration { activeMoment = nil }
+        }
+
+        guard settings.template == .newYear, settings.countsToMidnight else { return }
+        if !midnightFired, now >= midnight {
+            midnightFired = true
+            trigger(.midnight)
+            if settings.playsAtMidnight { startWaitingDeck() }
+        } else if midnightFired, now.timeIntervalSince(midnight) > 3_600 {
+            // Ready for next year, for the app that is never closed.
+            midnight = Self.nextNewYear(after: now)
+            midnightFired = false
+        }
+    }
+
+    /// Cuts to the deck that has a track loaded and is not playing.
+    private func startWaitingDeck() {
+        guard let mixer, let deck = mixer.decks.first(where: { $0.hasTrack && !$0.isPlaying }) else { return }
+        deck.togglePlay()
+        mixer.setCrossfader(deck.index == 0 ? -1 : 1)
+    }
+
+    nonisolated static func nextNewYear(after date: Date) -> Date {
+        let calendar = Calendar.current
+        let year = calendar.component(.year, from: date) + 1
+        return calendar.date(from: DateComponents(year: year, month: 1, day: 1)) ?? date.addingTimeInterval(86_400)
+    }
+
+    /// The year that starts at `midnight`, for the greeting.
+    var newYear: Int {
+        Calendar.current.component(.year, from: midnight)
+    }
+
+    // MARK: - Photos
+
+    private static var photoFolder: URL {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        return base.appendingPathComponent("Escena", isDirectory: true)
+    }
+
+    private static func savedPhotos() -> [URL] {
+        let files = (try? FileManager.default.contentsOfDirectory(
+            at: photoFolder, includingPropertiesForKeys: nil
+        )) ?? []
+        return files.filter { $0.pathExtension == "jpg" }.sorted { $0.lastPathComponent < $1.lastPathComponent }
+    }
+
+    /// Replaces the photo wall with these pictures, given as encoded image
+    /// data. They are scaled down and kept inside the app.
+    func setPhotos(_ pictures: [Data]) async {
+        let folder = Self.photoFolder
+        let limit = Self.maximumPhotos
+        let failed = await Task.detached(priority: .userInitiated) { () -> Int in
+            let files = FileManager.default
+            try? files.removeItem(at: folder)
+            try? files.createDirectory(at: folder, withIntermediateDirectories: true)
+            var failures = 0
+            for (index, data) in pictures.prefix(limit).enumerated() {
+                guard let image = UIImage(data: data), let scaled = Self.scaled(image, longestSide: 1_600),
+                      let encoded = scaled.jpegData(compressionQuality: 0.82)
+                else {
+                    failures += 1
+                    continue
+                }
+                let url = folder.appendingPathComponent(String(format: "%03d.jpg", index))
+                if (try? encoded.write(to: url, options: .atomic)) == nil { failures += 1 }
+            }
+            return failures
+        }.value
+        photoURLs = Self.savedPhotos()
+        photoError = failed > 0 ? "No se pudieron usar \(failed) foto(s)." : nil
+    }
+
+    func removePhotos() {
+        try? FileManager.default.removeItem(at: Self.photoFolder)
+        photoURLs = []
+        photoError = nil
+    }
+
+    private nonisolated static func scaled(_ image: UIImage, longestSide: CGFloat) -> UIImage? {
+        let longest = max(image.size.width, image.size.height)
+        guard longest > 0 else { return nil }
+        let factor = min(longestSide / longest, 1)
+        let size = CGSize(width: (image.size.width * factor).rounded(), height: (image.size.height * factor).rounded())
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        return UIGraphicsImageRenderer(size: size, format: format).image { _ in
+            image.draw(in: CGRect(origin: .zero, size: size))
+        }
+    }
+
+    // MARK: - The instant
+
+    /// What the show should draw right now. Reads the decks live, so call it
+    /// once per frame, on the main actor.
+    func frame(at date: Date) -> StageFrame {
+        var frame = StageFrame()
+        frame.date = date
+        guard let mixer, mixer.decks.count == 2 else { return frame }
+        frame.level = Double(min(max(mixer.peakLeft, mixer.peakRight), 1))
+
+        let playing = mixer.decks.filter { $0.isPlaying && $0.hasTrack }
+        // With both decks playing, the one the crossfader favours leads.
+        let lead = playing.count == 2 ? mixer.decks[mixer.crossfader <= 0 ? 0 : 1] : playing.first
+        guard let lead else {
+            // Nothing playing: show what is loaded, if anything.
+            if let waiting = mixer.decks.first(where: \.hasTrack) { frame.nextTitle = waiting.title }
+            return frame
+        }
+        let other = mixer.decks[1 - lead.index]
+        frame.isPlaying = true
+        frame.tint = lead.index == 0 ? DeckTint.a : DeckTint.b
+        frame.otherTint = lead.index == 0 ? DeckTint.b : DeckTint.a
+        frame.title = lead.title
+        frame.artist = lead.artist
+        frame.nextTitle = other.hasTrack && !other.isPlaying ? other.title : automix?.upNext?.title
+
+        let position = lead.livePosition()
+        frame.moment = StageMoment.at(position: position, structure: structure(of: lead))
+
+        if let waveform = lead.waveform, waveform.columnCount > 0 {
+            let count = 96
+            var rays = [Double](repeating: 0, count: count)
+            let column = Int(position * waveform.columnsPerSecond)
+            for index in 0..<count {
+                let at = column + (index - count / 2) * 2
+                guard at >= 0, at < waveform.columnCount else { continue }
+                rays[index] = (0.5 * Double(waveform.low[at]) + 0.3 * Double(waveform.mid[at])
+                    + 0.2 * Double(waveform.high[at])) / 255
+            }
+            frame.rays = rays
+        }
+        return frame
+    }
+
+    /// The deck's structure, worked out once per track.
+    private func structure(of deck: Deck) -> TrackStructure? {
+        let identity = "\(deck.title ?? "")#\(deck.duration)#\(deck.analysis?.bpm ?? 0)#\(deck.waveform?.columnCount ?? 0)"
+        if let cached = structures[deck.index], cached.identity == identity { return cached.structure }
+        var structure: TrackStructure?
+        if let waveform = deck.waveform, let analysis = deck.analysis {
+            structure = TrackStructure.analyse(waveform: waveform, analysis: analysis, duration: deck.duration)
+        }
+        structures[deck.index] = (identity: identity, structure: structure)
+        return structure
+    }
+}

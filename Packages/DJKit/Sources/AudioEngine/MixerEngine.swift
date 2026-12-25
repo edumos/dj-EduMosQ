@@ -34,6 +34,9 @@ public final class MixerEngine {
     /// has a separate headphone output, on channels 3 and 4.
     public private(set) var outputChannelCount = 2
     public var hasHeadphoneOutput: Bool { outputChannelCount >= 4 }
+    /// Where the sound is going, as the system names it. Worth a look when a
+    /// television is connected: the system may send the sound there.
+    public private(set) var outputName: String?
     /// Headphones: 0 = pre-listened decks only, 1 = master only.
     public private(set) var cueMix: Float = 0
     /// Headphone volume knob position, 0…1.
@@ -283,6 +286,9 @@ public final class MixerEngine {
         sourceNode = node
         sampleRate = rate
         outputChannelCount = separatePhones ? Int(hardwareFormat.channelCount) : 2
+        #if os(iOS)
+        outputName = session.outputName
+        #endif
         isRunning = true
         refreshSessionStats()
         startDisplayTimer()

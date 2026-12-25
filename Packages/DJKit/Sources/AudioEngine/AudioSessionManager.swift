@@ -29,6 +29,9 @@ public final class AudioSessionManager {
     public var sampleRate: Double { session.sampleRate }
     public var ioBufferDuration: TimeInterval { session.ioBufferDuration }
     public var outputLatency: TimeInterval { session.outputLatency }
+    /// Name of the output the sound is going to: the speaker, an audio
+    /// interface, a television on HDMI…
+    public var outputName: String? { session.currentRoute.outputs.first?.portName }
 
     /// Safe to call repeatedly, e.g. to reactivate after an interruption.
     public func activate(preferredBufferDuration: TimeInterval = 0.005) throws {
