@@ -42,6 +42,7 @@ struct MixScreen: View {
         }
         .background(Color.black.ignoresSafeArea())
         .overlay(alignment: .top) { browseSelection }
+        .overlay(alignment: .top) { ReplayBanner() }
         .sheet(isPresented: $showsEngineStatus) {
             EngineStatusView()
         }

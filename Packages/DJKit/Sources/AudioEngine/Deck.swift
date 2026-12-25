@@ -429,6 +429,12 @@ public final class Deck {
         dj_deck_set_loop(core.pointer, deckIndex, start, end)
     }
 
+    /// Loops an exact region, as when replaying a recorded session.
+    public func restoreLoop(from start: TimeInterval, to end: TimeInterval) {
+        guard hasTrack else { return }
+        setLoop(from: start, to: end)
+    }
+
     /// Loop roll: repeats `beats` beats for as long as the pad is held while
     /// the track carries on underneath, as in slip mode.
     public func beginLoopRoll(beats: Double) {

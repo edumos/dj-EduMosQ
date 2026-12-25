@@ -46,6 +46,7 @@ struct EngineStatusView: View {
                 }
 
                 Section("Grabación") {
+                    NavigationLink("Sesiones grabadas") { SessionsView() }
                     if mixer.recorder.isRecording {
                         LabeledContent("Grabando", value: "\(Int(mixer.recorder.elapsed)) s")
                     }
