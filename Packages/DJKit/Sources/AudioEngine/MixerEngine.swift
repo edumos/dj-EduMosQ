@@ -22,6 +22,13 @@ public final class MixerEngine {
 
     public let sampler: Sampler
     public let recorder: Recorder
+    /// Speaks to the DJ through the headphones.
+    public let voice: CopilotVoice
+    /// Whether the copilot may speak. Remembered between launches.
+    public private(set) var copilotVoiceEnabled = false
+    private static let copilotVoiceKey = "copilotVoice"
+    /// Speech is only heard where there is a headphone mix to carry it.
+    public var canSpeakPrivately: Bool { hasHeadphoneOutput || splitCueEnabled }
 
     /// Channels of the output in use. Four or more means the audio interface
     /// has a separate headphone output, on channels 3 and 4.
@@ -81,6 +88,8 @@ public final class MixerEngine {
         decks = (0..<Int(DJ_DECK_COUNT)).map { Deck(core: core, index: $0) }
         sampler = Sampler(core: core)
         recorder = Recorder(core: core)
+        voice = CopilotVoice(core: core)
+        copilotVoiceEnabled = UserDefaults.standard.bool(forKey: Self.copilotVoiceKey)
         usesHeadphoneOutput = UserDefaults.standard.object(forKey: Self.headphoneOutputKey) as? Bool ?? true
         dj_engine_set_phones_gain(core.pointer, phonesVolume * phonesVolume)
         setPreparesStems(UserDefaults.standard.bool(forKey: Self.stemsKey))
@@ -151,6 +160,19 @@ public final class MixerEngine {
     public func setPhonesVolume(_ volume: Float) {
         phonesVolume = min(max(volume, 0), 1)
         dj_engine_set_phones_gain(core.pointer, phonesVolume * phonesVolume)
+    }
+
+    public func setCopilotVoiceEnabled(_ enabled: Bool) {
+        copilotVoiceEnabled = enabled
+        UserDefaults.standard.set(enabled, forKey: Self.copilotVoiceKey)
+        if !enabled { voice.stop() }
+    }
+
+    /// Says `text` to the DJ, if the voice is on and there are headphones
+    /// that the audience cannot hear.
+    public func announce(_ text: String) {
+        guard copilotVoiceEnabled, canSpeakPrivately, isRunning else { return }
+        voice.speak(text)
     }
 
     public func setSplitCue(_ enabled: Bool) {

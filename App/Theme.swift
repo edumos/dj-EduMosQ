@@ -1,33 +1,88 @@
 import SwiftUI
 
-/// The app's look: a dark club with neon light. Every colour and shared
-/// surface comes from here, so the whole app changes in one place.
+/// The app's look: a head-up display in a dark club. Thin lines of light,
+/// cut corners and instrument readouts. Every colour and shared surface comes
+/// from here, so the whole app changes in one place.
 enum Neon {
-    static let background = Color(red: 0.027, green: 0.022, blue: 0.055)
-    static let panelTop = Color(red: 0.09, green: 0.08, blue: 0.15)
-    static let panelBottom = Color(red: 0.045, green: 0.04, blue: 0.085)
+    static let background = Color(red: 0.02, green: 0.027, blue: 0.05)
+    static let panelTop = Color(red: 0.04, green: 0.075, blue: 0.115)
+    static let panelBottom = Color(red: 0.028, green: 0.05, blue: 0.085)
     /// Backdrop of sheets.
-    static let sheet = Color(red: 0.055, green: 0.048, blue: 0.1)
+    static let sheet = Color(red: 0.03, green: 0.05, blue: 0.085)
     /// Recessed areas: waveforms, fader grooves, unlit meters.
-    static let well = Color(red: 0.02, green: 0.017, blue: 0.045)
-    static let groove = Color(red: 0.17, green: 0.16, blue: 0.26)
+    static let well = Color(red: 0.012, green: 0.02, blue: 0.04)
+    static let groove = Color(red: 0.09, green: 0.17, blue: 0.24)
 
-    static let cyan = Color(red: 0.0, green: 0.9, blue: 1.0)
-    static let magenta = Color(red: 1.0, green: 0.17, blue: 0.84)
+    static let cyan = Color(red: 0.13, green: 0.89, blue: 1.0)
+    static let magenta = Color(red: 1.0, green: 0.24, blue: 0.83)
     static let violet = Color(red: 0.62, green: 0.42, blue: 1.0)
-    static let lime = Color(red: 0.56, green: 1.0, blue: 0.3)
-    static let amber = Color(red: 1.0, green: 0.72, blue: 0.1)
-    static let red = Color(red: 1.0, green: 0.22, blue: 0.36)
+    static let lime = Color(red: 0.61, green: 1.0, blue: 0.29)
+    static let amber = Color(red: 1.0, green: 0.69, blue: 0.13)
+    static let red = Color(red: 1.0, green: 0.3, blue: 0.42)
     /// Neutral light, for controls that belong to neither deck.
     static let ice = Color(red: 0.86, green: 0.9, blue: 1.0)
 }
 
-/// The room behind everything: near black, with a wash of each deck's light
-/// coming from its side.
+/// A rectangle with two opposite corners cut off, the shape of every panel
+/// and button.
+struct Chamfer: InsettableShape {
+    var cut: CGFloat = 14
+    /// Cut the top-right and bottom-left corners instead of the other two.
+    var mirrored = false
+    var insetAmount: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let box = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let size = max(min(cut, min(box.width, box.height) / 2), 0)
+        var path = Path()
+        if mirrored {
+            path.move(to: CGPoint(x: box.minX, y: box.minY))
+            path.addLine(to: CGPoint(x: box.maxX - size, y: box.minY))
+            path.addLine(to: CGPoint(x: box.maxX, y: box.minY + size))
+            path.addLine(to: CGPoint(x: box.maxX, y: box.maxY))
+            path.addLine(to: CGPoint(x: box.minX + size, y: box.maxY))
+            path.addLine(to: CGPoint(x: box.minX, y: box.maxY - size))
+        } else {
+            path.move(to: CGPoint(x: box.minX + size, y: box.minY))
+            path.addLine(to: CGPoint(x: box.maxX, y: box.minY))
+            path.addLine(to: CGPoint(x: box.maxX, y: box.maxY - size))
+            path.addLine(to: CGPoint(x: box.maxX - size, y: box.maxY))
+            path.addLine(to: CGPoint(x: box.minX, y: box.maxY))
+            path.addLine(to: CGPoint(x: box.minX, y: box.minY + size))
+        }
+        path.closeSubpath()
+        return path
+    }
+
+    func inset(by amount: CGFloat) -> Chamfer {
+        var shape = self
+        shape.insetAmount += amount
+        return shape
+    }
+}
+
+/// The room behind everything: near black, a faint measuring grid, and a wash
+/// of each deck's light coming from its side.
 struct ClubBackdrop: View {
     var body: some View {
         ZStack {
             Neon.background
+            Canvas { context, size in
+                var grid = Path()
+                var x: CGFloat = 0
+                while x < size.width {
+                    grid.move(to: CGPoint(x: x, y: 0))
+                    grid.addLine(to: CGPoint(x: x, y: size.height))
+                    x += 32
+                }
+                var y: CGFloat = 0
+                while y < size.height {
+                    grid.move(to: CGPoint(x: 0, y: y))
+                    grid.addLine(to: CGPoint(x: size.width, y: y))
+                    y += 32
+                }
+                context.stroke(grid, with: .color(Neon.cyan.opacity(0.05)), lineWidth: 1)
+            }
             RadialGradient(
                 colors: [Neon.cyan.opacity(0.17), .clear],
                 center: .topLeading, startRadius: 0, endRadius: 560
@@ -46,10 +101,10 @@ struct ClubBackdrop: View {
 }
 
 extension View {
-    /// A raised panel edged with neon of the given colour.
-    func neonPanel(_ tint: Color = Neon.violet, cornerRadius: CGFloat = 16) -> some View {
+    /// A panel with cut corners, edged with light of the given colour.
+    func neonPanel(_ tint: Color = Neon.violet, cut: CGFloat = 16, mirrored: Bool = false) -> some View {
         background {
-            let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+            let shape = Chamfer(cut: cut, mirrored: mirrored)
             shape
                 .fill(LinearGradient(
                     colors: [Neon.panelTop, Neon.panelBottom], startPoint: .top, endPoint: .bottom
@@ -60,13 +115,20 @@ extension View {
                     ),
                     lineWidth: 1
                 ))
-                .shadow(color: tint.opacity(0.3), radius: 14)
+                .shadow(color: tint.opacity(0.22), radius: 12)
         }
     }
 
     /// Light spilling from a lit element.
     func neonGlow(_ color: Color, radius: CGFloat = 6) -> some View {
         shadow(color: color.opacity(0.8), radius: radius)
+    }
+
+    /// Small capitals with wide spacing, for the name of a readout.
+    func hudLabel() -> some View {
+        font(.system(size: 10, weight: .semibold))
+            .tracking(2)
+            .foregroundStyle(.secondary)
     }
 
     /// The look of a neon button, for labels that are not inside a `Button`
@@ -83,7 +145,7 @@ struct NeonChip: ViewModifier {
     @Environment(\.isEnabled) private var isEnabled
 
     func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 9, style: .continuous)
+        let shape = Chamfer(cut: 6)
         let tint = TintShapeStyle()
         content
             .padding(.horizontal, 11)

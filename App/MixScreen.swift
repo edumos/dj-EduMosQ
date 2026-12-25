@@ -3,9 +3,11 @@ import AudioEngine
 import MusicLibrary
 import SwiftUI
 
-/// Main screen. Wide and tall enough (iPad, landscape): deck A, mixer and
-/// deck B side by side. Otherwise (iPhone, iPad in portrait or split view) one
-/// section at a time, with the crossfader and both play buttons always at hand.
+/// Main screen. Wide and tall enough (iPad, landscape): the copilot, both
+/// waveforms together, then deck A, mixer and deck B side by side; or, in
+/// performance mode, just the two dials. Otherwise (iPhone, iPad in portrait
+/// or split view) one section at a time, with the crossfader and both play
+/// buttons always at hand.
 struct MixScreen: View {
     @Environment(MixerEngine.self) private var mixer
     @Environment(LibraryModel.self) private var library
@@ -15,20 +17,21 @@ struct MixScreen: View {
     @State private var showsSampler = false
     @State private var showsEqualizer = false
     @State private var showsCoach = false
+    @State private var showsLibrary = false
+    /// Only the dials, the waveforms and the copilot: to be read from a
+    /// distance, and to look good on video.
+    @AppStorage("performanceMode") private var performanceMode = false
 
     var body: some View {
         VStack(spacing: 0) {
             GeometryReader { proxy in
-                let sideBySide = proxy.size.width >= 900 && proxy.size.height >= 700
+                let sideBySide = proxy.size.width >= 900 && proxy.size.height >= 690
 
                 Group {
-                    if sideBySide {
-                        HStack(alignment: .top, spacing: 12) {
-                            DeckView(deck: mixer.decks[0], other: mixer.decks[1], tint: DeckTint.a)
-                            MixerView().fixedSize(horizontal: true, vertical: false)
-                            DeckView(deck: mixer.decks[1], other: mixer.decks[0], tint: DeckTint.b)
-                        }
-                        .padding(12)
+                    if sideBySide, performanceMode {
+                        StageMix()
+                    } else if sideBySide {
+                        WideMix(isShort: proxy.size.height < 800)
                     } else {
                         CompactMix()
                     }
@@ -46,6 +49,10 @@ struct MixScreen: View {
         .overlay(alignment: .top) { ReplayBanner() }
         .sheet(isPresented: $showsEngineStatus) {
             EngineStatusView()
+        }
+        .sheet(isPresented: $showsLibrary) {
+            // Tapping a track loads it on the deck that is free.
+            LibraryView(target: mixer.decks.first(where: { !$0.isPlaying }) ?? mixer.decks[0])
         }
         .sheet(isPresented: $showsSampler) {
             SamplerView()
@@ -75,6 +82,12 @@ struct MixScreen: View {
     private var bottomBar: some View {
         HStack(spacing: 10) {
             Button {
+                showsLibrary = true
+            } label: {
+                Label("Biblioteca", systemImage: "music.note.list")
+            }
+
+            Button {
                 showsSampler = true
             } label: {
                 Label("Sampler", systemImage: "square.grid.2x2.fill")
@@ -101,7 +114,6 @@ struct MixScreen: View {
             .accessibilityLabel(mixer.recorder.isRecording ? "Detener la grabación" : "Grabar la mezcla")
 
             automixMenu
-            TransitionButton()
             Button {
                 showsCoach = true
             } label: {
@@ -112,7 +124,19 @@ struct MixScreen: View {
                 Text(error).font(.caption).foregroundStyle(.red).lineLimit(1)
             }
 
-            Spacer(minLength: 0)
+            if automix.isRunning, automix.setEnergies.count > 1 {
+                SetArcView(energies: automix.setEnergies, current: automix.setPosition)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            } else {
+                Spacer(minLength: 0)
+            }
+
+            Toggle(isOn: $performanceMode) {
+                Label("Actuación", systemImage: "viewfinder")
+            }
+            .toggleStyle(.neon)
+            .tint(Neon.lime)
+            .accessibilityLabel("Modo actuación")
 
             Button {
                 showsEngineStatus = true
@@ -126,6 +150,7 @@ struct MixScreen: View {
         .font(.system(size: 13, weight: .semibold))
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
+        .frame(height: 52)
         .background(alignment: .top) {
             // A line of light where the booth meets the bar.
             LinearGradient(
@@ -148,7 +173,7 @@ struct MixScreen: View {
                 Text("Para empezar, abre la biblioteca y elige Automix en la lista que quieras.")
             }
             if automix.isRunning, let plan = automix.plan {
-                Text("Próxima mezcla: \(Self.describe(plan))")
+                Text("Próxima mezcla: \(CopilotMessage.describe(plan))")
             }
             Section("Modo DJ") {
                 Toggle("Mezclar como un DJ", isOn: $automix.mixesLikeDJ)
@@ -204,13 +229,98 @@ struct MixScreen: View {
         let whole = Int(seconds)
         return String(format: "%02d:%02d", whole / 60, whole % 60)
     }
+}
 
-    private static func describe(_ plan: MixPlan) -> String {
-        switch plan.style {
-        case .stemSwap: "cambio de melodías, \(plan.lengthBeats) tiempos"
-        case .bassSwap: "cambio de graves, \(plan.lengthBeats) tiempos"
-        case .filterFade: "fundido con filtro, \(Int(plan.lengthSeconds.rounded())) s"
+/// Both decks' zoomed waveforms, one above the other, so the beats and
+/// phrases of the two tracks can be lined up by eye.
+private struct StackedWaveforms: View {
+    @Environment(MixerEngine.self) private var mixer
+    let height: CGFloat
+
+    var body: some View {
+        VStack(spacing: 4) {
+            row(mixer.decks[0], tint: DeckTint.a)
+            row(mixer.decks[1], tint: DeckTint.b)
         }
+    }
+
+    private func row(_ deck: Deck, tint: Color) -> some View {
+        ScrollingWaveform(deck: deck)
+            .frame(height: height)
+            .overlay(alignment: .topLeading) {
+                Text(deck.name)
+                    .font(.system(size: 12, weight: .heavy))
+                    .foregroundStyle(tint)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .allowsHitTesting(false)
+            }
+    }
+}
+
+/// Layout for a wide, tall screen: everything at once.
+private struct WideMix: View {
+    @Environment(MixerEngine.self) private var mixer
+    /// Less height than a large iPad: tighter waveforms and mixer.
+    let isShort: Bool
+
+    var body: some View {
+        VStack(spacing: 8) {
+            CopilotBar()
+            StackedWaveforms(height: isShort ? 50 : 66)
+            HStack(alignment: .top, spacing: 10) {
+                DeckView(deck: mixer.decks[0], other: mixer.decks[1], tint: DeckTint.a)
+                MixerView(dense: isShort).fixedSize(horizontal: true, vertical: false)
+                DeckView(deck: mixer.decks[1], other: mixer.decks[0], tint: DeckTint.b)
+            }
+        }
+        .padding(10)
+    }
+}
+
+/// Performance mode: the two dials as large as they fit, the waveforms, the
+/// copilot and the controls a set cannot do without.
+private struct StageMix: View {
+    @Environment(MixerEngine.self) private var mixer
+
+    var body: some View {
+        VStack(spacing: 10) {
+            CopilotBar()
+            StackedWaveforms(height: 84)
+            HStack(alignment: .top, spacing: 12) {
+                stage(mixer.decks[0], other: mixer.decks[1], tint: DeckTint.a)
+                stage(mixer.decks[1], other: mixer.decks[0], tint: DeckTint.b)
+            }
+            HStack(spacing: 12) {
+                Text("A").font(.system(size: 14, weight: .heavy)).foregroundStyle(DeckTint.a)
+                Fader(
+                    label: "Crossfader",
+                    value: Binding(get: { mixer.crossfader }, set: { mixer.setCrossfader($0) }),
+                    range: -1...1,
+                    defaultValue: 0,
+                    axis: .horizontal
+                )
+                .frame(height: 44)
+                Text("B").font(.system(size: 14, weight: .heavy)).foregroundStyle(DeckTint.b)
+            }
+            .padding(.horizontal, 8)
+        }
+        .padding(12)
+    }
+
+    private func stage(_ deck: Deck, other: Deck, tint: Color) -> some View {
+        VStack(spacing: 10) {
+            Text(deck.title ?? "Sin pista")
+                .font(.system(.title3, design: .rounded).weight(.semibold))
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: deck.index == 0 ? .leading : .trailing)
+            DeckRing(deck: deck, tint: tint)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            DeckTransport(deck: deck, other: other, tint: tint)
+                .frame(height: 66)
+        }
+        .padding(14)
+        .neonPanel(tint, mirrored: deck.index == 1)
     }
 }
 
@@ -226,6 +336,7 @@ private struct CompactMix: View {
 
     var body: some View {
         VStack(spacing: 8) {
+            CopilotBar()
             Picker("Sección", selection: $page) {
                 Text("Deck A").tag(Page.deckA)
                 Text("Mezclador").tag(Page.mixer)
@@ -236,11 +347,17 @@ private struct CompactMix: View {
             ScrollView {
                 switch page {
                 case .deckA:
-                    DeckView(deck: mixer.decks[0], other: mixer.decks[1], tint: DeckTint.a)
+                    DeckView(
+                        deck: mixer.decks[0], other: mixer.decks[1], tint: DeckTint.a,
+                        showsWaveform: true, ringHeight: 250
+                    )
                 case .mixer:
                     MixerView().frame(height: 600)
                 case .deckB:
-                    DeckView(deck: mixer.decks[1], other: mixer.decks[0], tint: DeckTint.b)
+                    DeckView(
+                        deck: mixer.decks[1], other: mixer.decks[0], tint: DeckTint.b,
+                        showsWaveform: true, ringHeight: 250
+                    )
                 }
             }
 

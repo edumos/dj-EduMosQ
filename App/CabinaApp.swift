@@ -38,6 +38,7 @@ struct CabinaApp: App {
                     sessions.attach(mixer: mixer, library: library)
                     coach.attach(mixer: mixer)
                 }
+                .overlay { BootSequence() }
                 .preferredColorScheme(.dark)
                 .tint(Neon.violet)
         }

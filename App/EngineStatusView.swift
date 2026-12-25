@@ -75,6 +75,16 @@ struct EngineStatusView: View {
                         get: { mixer.splitCueEnabled },
                         set: { mixer.setSplitCue($0) }
                     ))
+                    Toggle("Voz del copiloto en los auriculares", isOn: Binding(
+                        get: { mixer.copilotVoiceEnabled },
+                        set: { mixer.setCopilotVoiceEnabled($0) }
+                    ))
+                    if mixer.copilotVoiceEnabled, !mixer.canSpeakPrivately {
+                        Text("La voz solo suena con una salida de auriculares aparte o con split cue: "
+                            + "así el público no la oye.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
                 } header: {
                     Text("Auriculares")
                 } footer: {

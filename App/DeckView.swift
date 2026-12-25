@@ -2,48 +2,51 @@ import Analysis
 import AudioEngine
 import SwiftUI
 
-/// One deck: track info, waveforms, transport and tempo.
+/// One deck: track info, the dial, performance pads and transport.
 struct DeckView: View {
     let deck: Deck
     /// The opposite deck, which SYNC follows.
     let other: Deck
     let tint: Color
+    /// Show the zoomed waveform inside the deck. Off where the screen shows
+    /// both decks' waveforms together above them.
+    var showsWaveform = false
+    /// Height of the dial; `nil` lets it take the room that is left.
+    var ringHeight: CGFloat?
 
     @State private var showsLibrary = false
-    @State private var isCueHeld = false
+
+    /// Deck B mirrors deck A, so the tempo faders sit on the inner sides.
+    private var mirrored: Bool { deck.index == 1 }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             header
-            ScrollingWaveform(deck: deck)
-                .frame(height: 96)
-            WaveformOverview(deck: deck, tint: tint)
-                .frame(height: 40)
-            times
-            analysisRow
-            PerformancePanel(deck: deck, tint: tint)
-            HStack(alignment: .bottom, spacing: 16) {
-                transport
-                Spacer(minLength: 0)
-                tempo
+            if showsWaveform {
+                ScrollingWaveform(deck: deck)
+                    .frame(height: 84)
             }
+            WaveformOverview(deck: deck, tint: tint)
+                .frame(height: 28)
+            dialRow
+            PerformancePanel(deck: deck, tint: tint)
+            DeckTransport(deck: deck, other: other, tint: tint)
+                .frame(height: 66)
         }
-        .padding(16)
-        .neonPanel(tint)
+        .padding(14)
+        .neonPanel(tint, mirrored: mirrored)
         .sheet(isPresented: $showsLibrary) {
             LibraryView(target: deck)
         }
     }
 
     private var header: some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .center, spacing: 12) {
             Text(deck.name)
                 .font(.system(size: 22, weight: .heavy, design: .rounded))
-                .foregroundStyle(tint)
-                .neonGlow(tint)
-                .frame(width: 38, height: 38)
-                .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(tint, lineWidth: 1.5))
+                .foregroundStyle(.black)
+                .frame(width: 40, height: 40)
+                .background(tint, in: Chamfer(cut: 9))
                 .neonGlow(tint, radius: 8)
 
             VStack(alignment: .leading, spacing: 2) {
@@ -51,7 +54,7 @@ struct DeckView: View {
                     .font(.system(.headline, design: .rounded))
                     .lineLimit(1)
                 if let error = deck.loadError {
-                    Text(error).font(.subheadline).foregroundStyle(.red).lineLimit(2)
+                    Text(error).font(.subheadline).foregroundStyle(Neon.red).lineLimit(2)
                 } else {
                     Text(deck.artist ?? (deck.hasTrack ? "Artista desconocido" : "Elige una pista de la biblioteca"))
                         .font(.subheadline)
@@ -77,98 +80,14 @@ struct DeckView: View {
         }
     }
 
-    private var times: some View {
-        HStack {
-            Text(Self.clock(deck.position))
-            Spacer()
-            Text(String(format: "%+.1f %%", deck.tempoPercent))
-                .foregroundStyle(deck.tempoSlider == 0 ? Color.secondary : tint)
-            Spacer()
-            Text("-" + Self.clock(max(deck.duration - deck.position, 0)))
+    private var dialRow: some View {
+        HStack(alignment: .center, spacing: 12) {
+            if mirrored { tempo }
+            DeckRing(deck: deck, tint: tint)
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: ringHeight ?? 170, maxHeight: ringHeight ?? .infinity)
+            if !mirrored { tempo }
         }
-        .font(.system(.callout, design: .monospaced))
-    }
-
-    private var analysisRow: some View {
-        HStack(spacing: 10) {
-            readout("BPM", deck.bpm.map { String(format: "%.1f", $0) } ?? "--")
-            readout("KEY", deck.analysis?.key?.camelot ?? "--")
-                .accessibilityValue(deck.analysis?.key?.name ?? "desconocida")
-
-            Spacer(minLength: 0)
-
-            Button("SYNC") { deck.sync(to: other) }
-                .buttonStyle(.neon)
-                .tint(tint)
-                .disabled(!deck.canSync(to: other))
-                .accessibilityLabel("Sincronizar deck \(deck.name) con deck \(other.name)")
-
-            Toggle(isOn: Binding(get: { deck.keyLockEnabled }, set: { deck.setKeyLock($0) })) {
-                Label("KEY LOCK", systemImage: deck.keyLockEnabled ? "lock.fill" : "lock.open")
-            }
-            .toggleStyle(.neon)
-            .tint(tint)
-            .accessibilityLabel("Bloqueo de tono, deck \(deck.name)")
-        }
-        .font(.system(size: 13, weight: .semibold))
-    }
-
-    private func readout(_ label: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(label).font(.system(size: 10, weight: .semibold)).foregroundStyle(.secondary)
-            Text(value)
-                .font(.system(.title3, design: .monospaced).weight(.semibold))
-                .foregroundStyle(tint)
-                .neonGlow(tint, radius: 5)
-        }
-        .frame(minWidth: 62, alignment: .leading)
-        .accessibilityElement(children: .combine)
-    }
-
-    private var transport: some View {
-        HStack(spacing: 14) {
-            // CUE acts on press and on release, so it uses a gesture instead of a Button.
-            Text("CUE")
-                .font(.system(size: 17, weight: .bold))
-                .frame(width: 84, height: 84)
-                .foregroundStyle(Neon.amber)
-                .background(Neon.amber.opacity(isCueHeld ? 0.35 : 0.08), in: Circle())
-                .overlay(
-                    Circle()
-                        .strokeBorder(Neon.amber, lineWidth: 3)
-                        .neonGlow(Neon.amber, radius: isCueHeld ? 14 : 5)
-                )
-                .contentShape(Circle())
-                .gesture(
-                    DragGesture(minimumDistance: 0)
-                        .onChanged { _ in
-                            guard !isCueHeld else { return }
-                            isCueHeld = true
-                            deck.cuePressed()
-                        }
-                        .onEnded { _ in
-                            isCueHeld = false
-                            deck.cueReleased()
-                        }
-                )
-                .accessibilityAddTraits(.isButton)
-                .accessibilityLabel("Cue, deck \(deck.name)")
-
-            Button {
-                deck.togglePlay()
-            } label: {
-                Image(systemName: deck.isPlaying ? "pause.fill" : "play.fill")
-                    .font(.system(size: 30))
-                    .frame(width: 84, height: 84)
-                    .foregroundStyle(Neon.lime)
-                    .background(Neon.lime.opacity(deck.isPlaying ? 0.16 : 0.07), in: Circle())
-                    .overlay(BeatRing(deck: deck))
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(deck.isPlaying ? "Pausa, deck \(deck.name)" : "Reproducir, deck \(deck.name)")
-        }
-        .opacity(deck.hasTrack ? 1 : 0.4)
-        .disabled(!deck.hasTrack)
     }
 
     private var tempo: some View {
@@ -182,7 +101,8 @@ struct DeckView: View {
                 inverted: true,
                 tint: tint
             )
-            .frame(width: 48, height: 150)
+            .frame(width: 48)
+            .frame(minHeight: 110, maxHeight: 240)
 
             Menu {
                 ForEach(Deck.TempoRange.allCases, id: \.self) { range in
@@ -198,20 +118,108 @@ struct DeckView: View {
             .tint(tint)
         }
     }
+}
 
-    private static func clock(_ seconds: TimeInterval) -> String {
-        let tenths = Int((seconds * 10).rounded(.down))
-        return String(format: "%02d:%02d.%d", tenths / 600, (tenths / 10) % 60, tenths % 10)
+/// CUE, play, SYNC and key lock for one deck.
+struct DeckTransport: View {
+    let deck: Deck
+    let other: Deck
+    let tint: Color
+
+    @State private var isCueHeld = false
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if deck.index == 1 { sync }
+            if deck.index == 0 { cue }
+            play
+            if deck.index == 1 { cue }
+            if deck.index == 0 { sync }
+        }
+        .opacity(deck.hasTrack ? 1 : 0.4)
+        .disabled(!deck.hasTrack)
+    }
+
+    /// CUE acts on press and on release, so it uses a gesture instead of a Button.
+    private var cue: some View {
+        Text("CUE")
+            .font(.system(size: 17, weight: .bold))
+            .tracking(2)
+            .foregroundStyle(Neon.amber)
+            .frame(width: 84)
+            .frame(maxHeight: .infinity)
+            .background(Neon.amber.opacity(isCueHeld ? 0.35 : 0.08), in: Chamfer(cut: 9))
+            .overlay(
+                Chamfer(cut: 9)
+                    .strokeBorder(Neon.amber, lineWidth: 2)
+                    .neonGlow(Neon.amber, radius: isCueHeld ? 12 : 4)
+            )
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { _ in
+                        guard !isCueHeld else { return }
+                        isCueHeld = true
+                        deck.cuePressed()
+                    }
+                    .onEnded { _ in
+                        isCueHeld = false
+                        deck.cueReleased()
+                    }
+            )
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel("Cue, deck \(deck.name)")
+    }
+
+    private var play: some View {
+        Button {
+            deck.togglePlay()
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: deck.isPlaying ? "pause.fill" : "play.fill")
+                    .font(.system(size: 22))
+                Text(deck.isPlaying ? "EN EL AIRE" : "PLAY")
+                    .font(.system(size: 15, weight: .bold))
+                    .tracking(2)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .foregroundStyle(deck.isPlaying ? Color.black : Neon.lime)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Neon.lime.opacity(deck.isPlaying ? 1 : 0.08), in: Chamfer(cut: 9))
+            .overlay(BeatEdge(deck: deck))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(deck.isPlaying ? "Pausa, deck \(deck.name)" : "Reproducir, deck \(deck.name)")
+    }
+
+    private var sync: some View {
+        VStack(spacing: 6) {
+            Button("SYNC") { deck.sync(to: other) }
+                .buttonStyle(.neon)
+                .disabled(!deck.canSync(to: other))
+                .accessibilityLabel("Sincronizar deck \(deck.name) con deck \(other.name)")
+
+            Toggle(isOn: Binding(get: { deck.keyLockEnabled }, set: { deck.setKeyLock($0) })) {
+                Image(systemName: deck.keyLockEnabled ? "lock.fill" : "lock.open")
+                    .frame(minWidth: 30)
+            }
+            .toggleStyle(.neon)
+            .accessibilityLabel("Bloqueo de tono, deck \(deck.name)")
+        }
+        .font(.system(size: 12, weight: .bold))
+        .tint(tint)
     }
 }
 
-/// The ring around the play button. While the deck plays it flashes on every
+/// The edge of the play button. While the deck plays it flashes on every
 /// beat and fades until the next one.
-private struct BeatRing: View {
+private struct BeatEdge: View {
     let deck: Deck
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: nil, paused: !deck.isPlaying)) { _ in
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !deck.isPlaying)) { _ in
             // Read here, on the main actor.
             let interval = deck.analysis?.beatInterval ?? 0
             let firstBeat = deck.analysis?.firstBeatOffset ?? 0
@@ -219,9 +227,9 @@ private struct BeatRing: View {
             let pulse = Self.pulse(
                 isPlaying: deck.isPlaying, position: position, interval: interval, firstBeat: firstBeat
             )
-            Circle()
-                .strokeBorder(Neon.lime, lineWidth: 3)
-                .shadow(color: Neon.lime.opacity(0.35 + 0.65 * pulse), radius: 4 + 12 * pulse)
+            Chamfer(cut: 9)
+                .strokeBorder(Neon.lime, lineWidth: 2)
+                .shadow(color: Neon.lime.opacity(0.3 + 0.7 * pulse), radius: 4 + 12 * pulse)
         }
     }
 

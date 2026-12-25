@@ -31,11 +31,11 @@ struct PadButton<Label: View>: View {
             .foregroundStyle(isLit ? Color.black : color)
             .background(
                 isLit ? color.opacity(isHeld ? 1 : 0.88) : color.opacity(isHeld ? 0.3 : 0.08),
-                in: RoundedRectangle(cornerRadius: 8)
+                in: Chamfer(cut: 7)
             )
-            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(color.opacity(0.75), lineWidth: 1.5))
+            .overlay(Chamfer(cut: 7).strokeBorder(color.opacity(0.75), lineWidth: 1.5))
             .shadow(color: color.opacity(isLit ? 0.65 : (isHeld ? 0.4 : 0)), radius: 8)
-            .contentShape(RoundedRectangle(cornerRadius: 8))
+            .contentShape(Chamfer(cut: 7))
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { _ in

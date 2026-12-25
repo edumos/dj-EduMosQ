@@ -66,6 +66,18 @@ Cada punto es algo que las pruebas automáticas no cubren. Anota lo que falle.
       bombos desfasados. Con stems activados, tampoco dos melodías a la vez.
       Comprueba también pistas de tempos muy distintos (fundido con filtro) y
       "Pasar a la siguiente".
+- [ ] Interfaz HUD: al abrir, la secuencia de arranque dura unos dos segundos y
+      deja paso a la cabina. El anillo de cada deck muestra las secciones de la
+      pista, la aguja de posición, el compás y la frase; se lee bien a un metro.
+- [ ] El anillo como plato: girarlo con el dedo mueve la pista (scratch) y al
+      soltar sigue sonando; no se queda enganchado.
+- [ ] Copiloto (barra superior): el mensaje coincide con lo que suena; "Entrar
+      en la frase" arranca a compás y "Otra pista" abre la biblioteca.
+- [ ] Modo actuación (barra inferior): solo quedan anillos, ondas, copiloto,
+      transporte y crossfader; al salir vuelve todo.
+- [ ] Voz del copiloto (Ajustes → Auriculares): con la Hercules o con split cue
+      se oye solo en los auriculares, nunca por el máster ni en la grabación.
+- [ ] En un iPad de 11 pulgadas todo cabe sin cortes (mezclador compacto).
 - [ ] Vídeo para redes: se crea desde Ajustes → Grabación y se reproduce en
       Fotos con imagen y sonido.
 

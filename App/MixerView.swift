@@ -4,13 +4,16 @@ import SwiftUI
 /// Two channel strips, master section and crossfader.
 struct MixerView: View {
     @Environment(MixerEngine.self) private var mixer
+    /// Shorter layout for screens with little height: the knobs of each
+    /// channel go two abreast.
+    var dense = false
 
     var body: some View {
         VStack(spacing: 16) {
             HStack(alignment: .top, spacing: 14) {
-                ChannelStrip(deck: mixer.decks[0], tint: DeckTint.a)
+                ChannelStrip(deck: mixer.decks[0], tint: DeckTint.a, dense: dense)
                 master
-                ChannelStrip(deck: mixer.decks[1], tint: DeckTint.b)
+                ChannelStrip(deck: mixer.decks[1], tint: DeckTint.b, dense: dense)
             }
 
             VStack(spacing: 4) {
@@ -31,7 +34,7 @@ struct MixerView: View {
             }
         }
         .padding(16)
-        .neonPanel(Neon.violet)
+        .neonPanel(Neon.ice)
     }
 
     private var master: some View {
@@ -41,21 +44,21 @@ struct MixerView: View {
                 value: Binding(get: { mixer.masterGain }, set: { mixer.setMasterGain($0) }),
                 range: 0...1,
                 defaultValue: 1,
-                tint: Neon.violet
+                tint: Neon.ice
             )
             Knob(
                 label: "CUE MIX",
                 value: Binding(get: { mixer.cueMix }, set: { mixer.setCueMix($0) }),
                 range: 0...1,
                 defaultValue: 0,
-                tint: Neon.violet
+                tint: Neon.ice
             )
             Knob(
                 label: "PHONES",
                 value: Binding(get: { mixer.phonesVolume }, set: { mixer.setPhonesVolume($0) }),
                 range: 0...1,
                 defaultValue: 0.8,
-                tint: Neon.violet
+                tint: Neon.ice
             )
             HStack(spacing: 3) {
                 LevelMeter(label: "Máster izquierdo", peak: mixer.peakLeft)
@@ -70,28 +73,56 @@ struct MixerView: View {
 private struct ChannelStrip: View {
     let deck: Deck
     let tint: Color
+    var dense = false
+
+    private var gain: some View {
+        Knob(
+            label: "GAIN",
+            value: Binding(get: { deck.trimKnob }, set: { deck.setTrimKnob($0) }),
+            tint: tint
+        )
+    }
+
+    private var filter: some View {
+        Knob(
+            label: "FILTER",
+            value: Binding(get: { deck.filterKnob }, set: { deck.setFilterKnob($0) }),
+            tint: tint
+        )
+    }
+
+    private var cue: some View {
+        Toggle(isOn: Binding(get: { deck.cueEnabled }, set: { deck.setCueEnabled($0) })) {
+            Image(systemName: "headphones")
+        }
+        .toggleStyle(.neon)
+        .tint(tint)
+        .accessibilityLabel("Pre-escucha en auriculares, deck \(deck.name)")
+    }
 
     var body: some View {
-        VStack(spacing: 10) {
-            Knob(
-                label: "GAIN",
-                value: Binding(get: { deck.trimKnob }, set: { deck.setTrimKnob($0) }),
-                tint: tint
-            )
-            eqKnob("HI", .high)
-            eqKnob("MID", .mid)
-            eqKnob("LOW", .low)
-            Knob(
-                label: "FILTER",
-                value: Binding(get: { deck.filterKnob }, set: { deck.setFilterKnob($0) }),
-                tint: tint
-            )
-            Toggle(isOn: Binding(get: { deck.cueEnabled }, set: { deck.setCueEnabled($0) })) {
-                Image(systemName: "headphones")
+        VStack(spacing: dense ? 8 : 10) {
+            if dense {
+                HStack(spacing: 6) {
+                    gain
+                    filter
+                }
+                HStack(spacing: 6) {
+                    eqKnob("HI", .high)
+                    eqKnob("MID", .mid)
+                }
+                HStack(spacing: 6) {
+                    eqKnob("LOW", .low)
+                    cue.frame(width: 46)
+                }
+            } else {
+                gain
+                eqKnob("HI", .high)
+                eqKnob("MID", .mid)
+                eqKnob("LOW", .low)
+                filter
+                cue
             }
-            .toggleStyle(.neon)
-            .tint(tint)
-            .accessibilityLabel("Pre-escucha en auriculares, deck \(deck.name)")
             HStack(spacing: 6) {
                 HStack(spacing: 3) {
                     LevelMeter(label: "Nivel izquierdo, deck \(deck.name)", peak: deck.peakLeft)
@@ -105,7 +136,7 @@ private struct ChannelStrip: View {
                 )
                 .frame(width: 44)
             }
-            .frame(height: 150)
+            .frame(minHeight: dense ? 90 : 150, maxHeight: 150)
         }
     }
 

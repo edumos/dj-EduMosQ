@@ -24,6 +24,13 @@ final class AutomixController {
     }
     /// The transition planned for the tracks now on the decks.
     private(set) var plan: MixPlan?
+    /// Energy of each track of the set in playing order, 0…1; negative where
+    /// it is not known. Empty while automix is off.
+    private(set) var setEnergies: [Double] = []
+    /// Position in the set of the track that is playing.
+    var setPosition: Int {
+        max((automix.isIncomingReady ? automix.nextIndex - 2 : automix.nextIndex - 1), 0)
+    }
 
     /// The mix being carried out, and between which decks.
     @ObservationIgnored private var activeMix: (plan: MixPlan, from: Int, to: Int)?
@@ -70,7 +77,11 @@ final class AutomixController {
         } else if shuffles {
             queue.shuffle()
         }
+        setEnergies = queue.map { id in
+            tracks.first(where: { $0.id == id }).flatMap { library?.energy(of: $0) } ?? -1
+        }
         perform(automix.start(queue: queue, decks: deckStates(mixer)))
+        if !automix.isRunning { setEnergies = [] }
         guard automix.isRunning, timer == nil else { return }
         timer = Timer.scheduledTimer(withTimeInterval: Self.interval, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
@@ -87,6 +98,7 @@ final class AutomixController {
         plan = nil
         plannedPair = []
         returnsTempo = false
+        setEnergies = []
     }
 
     /// The queue in the order a DJ would play it, following on from whatever
@@ -187,6 +199,11 @@ final class AutomixController {
         self.plan = plan
         apply(TransitionPlanner.controls(style: plan.style, progress: 0), to: mix, mixer: mixer)
         if !incoming.isPlaying { incoming.togglePlay() }
+        switch plan.style {
+        case .stemSwap: mixer.announce("Mezclando. Cambio de melodías.")
+        case .bassSwap: mixer.announce("Mezclando. Cambio de graves.")
+        case .filterFade: mixer.announce("Mezclando. Fundido.")
+        }
         return true
     }
 

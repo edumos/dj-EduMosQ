@@ -66,6 +66,8 @@ struct DJEngine {
 
     Deck decks[DJ_DECK_COUNT];
     SamplerSlot sampler[DJ_SAMPLER_SLOT_COUNT];
+    // Spoken announcements, mixed into the headphones only.
+    SamplerSlot voice;
 
     // Audio-thread-only state.
     float smoothedGain = 1.0f;
@@ -140,6 +142,7 @@ struct DJEngine {
 
         for (Deck &deck : decks) deck.beginBlock();
         for (SamplerSlot &slot : sampler) slot.beginBlock();
+        voice.beginBlock();
         // One gain step per render call is fine for a volume knob.
         samplerGainCurrent = samplerGain.load(std::memory_order_relaxed);
         for (int d = 0; d < DJ_DECK_COUNT; ++d) {
@@ -178,6 +181,9 @@ struct DJEngine {
                 slot.renderChunk(busLeft, busRight, count, rate, samplerGainCurrent);
             }
             applyGraphic(busLeft, busRight, count, rate);
+            float voiceLeft[kChunkFrames] = {};
+            float voiceRight[kChunkFrames] = {};
+            voice.renderChunk(voiceLeft, voiceRight, count, rate, 1.0f);
 
             for (int i = 0; i < count; ++i) {
                 smoothedGain += (targetGain - smoothedGain) * smoothing;
@@ -222,8 +228,10 @@ struct DJEngine {
                 // their own limiter.
                 cueMixCurrent += (cueMixTarget - cueMixCurrent) * smoothing;
                 phonesGainCurrent += (phonesGainTarget - phonesGainCurrent) * smoothing;
-                float pl = (cueLeft[i] * (1.0f - cueMixCurrent) + l * cueMixCurrent) * phonesGainCurrent;
-                float pr = (cueRight[i] * (1.0f - cueMixCurrent) + r * cueMixCurrent) * phonesGainCurrent;
+                float pl = (cueLeft[i] * (1.0f - cueMixCurrent) + l * cueMixCurrent + voiceLeft[i]) *
+                           phonesGainCurrent;
+                float pr = (cueRight[i] * (1.0f - cueMixCurrent) + r * cueMixCurrent + voiceRight[i]) *
+                           phonesGainCurrent;
                 const float phonesLevel = std::max(std::fabs(pl), std::fabs(pr));
                 const float phonesNeeded =
                     phonesLevel > kLimiterCeiling ? kLimiterCeiling / phonesLevel : 1.0f;
@@ -388,6 +396,7 @@ int64_t dj_engine_recording_dropped_frames(DJEngine *engine) {
 void dj_engine_collect_garbage(DJEngine *engine) {
     for (Deck &deck : engine->decks) deck.collectGarbage();
     for (SamplerSlot &slot : engine->sampler) slot.collectGarbage();
+    engine->voice.collectGarbage();
 }
 
 void dj_engine_set_master_gain(DJEngine *engine, float linear_gain) {
@@ -410,6 +419,22 @@ void dj_engine_set_test_tone(DJEngine *engine, bool enabled, float frequency_hz)
 float dj_engine_get_peak(DJEngine *engine, int32_t channel) {
     if (channel < 0 || channel > 1) return 0.0f;
     return engine->peak[channel].exchange(0.0f, std::memory_order_relaxed);
+}
+
+// ----------------------------------------------------------------- Voice
+
+void dj_voice_play(DJEngine *engine, DJTrack *speech) {
+    if (speech == nullptr) return;
+    engine->voice.load(speech);
+    engine->voice.trigger();
+}
+
+void dj_voice_stop(DJEngine *engine) {
+    engine->voice.stop();
+}
+
+bool dj_voice_is_playing(DJEngine *engine) {
+    return engine->voice.playing.load(std::memory_order_relaxed);
 }
 
 // ---------------------------------------------------------------- Tracks

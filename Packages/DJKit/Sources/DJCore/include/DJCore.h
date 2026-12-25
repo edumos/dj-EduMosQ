@@ -256,6 +256,14 @@ bool dj_sampler_is_playing(DJEngine *engine, int32_t slot);
 // Linear gain for all slots, clamped to [0, 2].
 void dj_sampler_set_gain(DJEngine *engine, float linear_gain);
 
+// ----------------------------------------------------------------- Voice
+// A spoken announcement for the DJ. It is mixed into the headphone output
+// only, at the headphone volume: never into the master or the recording.
+// Takes ownership of `speech`; a new announcement replaces the one sounding.
+void dj_voice_play(DJEngine *engine, DJTrack *speech);
+void dj_voice_stop(DJEngine *engine);
+bool dj_voice_is_playing(DJEngine *engine);
+
 // Synthesises built-in sound `kind` (0 … DJ_BUILTIN_SAMPLE_COUNT - 1: kick,
 // snare, clap, hi-hat, horn, siren, laser, riser). NULL if out of range.
 DJTrack *dj_sample_create_builtin(int32_t kind);

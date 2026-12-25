@@ -76,6 +76,7 @@ final class TransitionAssistant {
         let current = TransitionAdvisor.advise(
             outgoing: Self.snapshot(outgoing), incoming: Self.snapshot(incoming), phraseBeats: phraseBeats
         )
+        announce(current, mixer: mixer)
         if isArmed { fireIfPhraseStarts(current, outgoing: outgoing, incoming: incoming) }
         previousBeatsToPhrase = current.beatsToNextPhrase
 
@@ -86,6 +87,20 @@ final class TransitionAssistant {
             deck: outgoing.index, nextPhrase: current.nextPhraseTime, lastEntry: current.lastEntryTime
         )
         if markers != currentMarkers { markers = currentMarkers }
+    }
+
+    /// Tells the DJ, through the headphones, when a phrase that matters is
+    /// eight beats away: the one the waiting deck will start on, or the last
+    /// one that leaves room to mix.
+    private func announce(_ current: TransitionAdvice, mixer: MixerEngine) {
+        guard let beats = current.beatsToNextPhrase, let previous = previousBeatsToPhrase,
+              previous > 8, beats <= 8
+        else { return }
+        if isArmed {
+            mixer.announce("Entra en ocho")
+        } else if let next = current.nextPhraseTime, let last = current.lastEntryTime, abs(next - last) < 0.01 {
+            mixer.announce("Última frase en ocho")
+        }
     }
 
     /// Starts the waiting deck when the countdown reaches the phrase, or has

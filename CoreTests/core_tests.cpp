@@ -1272,6 +1272,59 @@ int main() {
         dj_engine_destroy(moved);
     });
 
+    test("the copilot voice is heard in the headphones only", [] {
+        DJEngine *e = dj_engine_create(kRate);
+        dj_engine_set_phones_gain(e, 1.0f);
+        const auto renderBoth = [&](double seconds, Output &phones) {
+            Output master;
+            const auto total = static_cast<size_t>(seconds * kRate);
+            master.left.assign(total, 9.0f);
+            master.right.assign(total, 9.0f);
+            phones.left.assign(total, 9.0f);
+            phones.right.assign(total, 9.0f);
+            for (size_t offset = 0; offset < total; offset += 256) {
+                const auto count = static_cast<int32_t>(std::min<size_t>(256, total - offset));
+                dj_engine_render_with_phones(e, master.left.data() + offset, master.right.data() + offset,
+                                             phones.left.data() + offset, phones.right.data() + offset,
+                                             count);
+            }
+            return master;
+        };
+
+        Output phones;
+        dj_engine_set_recording(e, true);
+        CHECK(!dj_voice_is_playing(e));
+        // Half a second of speech, at a rate different from the engine's.
+        dj_voice_play(e, makeTrack(0.5, 22050.0, sine(300, 0.4)));
+        CHECK(dj_voice_is_playing(e));
+        Output master = renderBoth(0.3, phones);
+        CHECK(master.peak(0.3) == 0.0);
+        CHECK_NEAR(amplitudeBetween(phones, 0.1, 0.3), 0.4, 0.02);
+
+        // Nothing of it reaches the recording.
+        std::vector<float> recorded(2 * 4096, 9.0f);
+        const int32_t got = dj_engine_read_recording(e, recorded.data(), 4096);
+        CHECK(got > 0);
+        float loudest = 0.0f;
+        for (int32_t i = 0; i < 2 * got; ++i) loudest = std::max(loudest, std::fabs(recorded[i]));
+        CHECK(loudest == 0.0f);
+
+        // It ends by itself.
+        renderBoth(0.4, phones);
+        CHECK(!dj_voice_is_playing(e));
+        CHECK(phones.peak(0.1) == 0.0);
+
+        // A new announcement replaces the one sounding, and stop silences it.
+        dj_voice_play(e, makeTrack(2.0, 48000.0, sine(300, 0.4)));
+        renderBoth(0.2, phones);
+        dj_voice_stop(e);
+        renderBoth(0.2, phones);
+        CHECK(phones.peak(0.1) == 0.0);
+        CHECK(!dj_voice_is_playing(e));
+        dj_voice_play(e, nullptr); // ignored
+        dj_engine_destroy(e);
+    });
+
     if (failures == 0) {
         std::printf("All core tests passed.\n");
         return 0;
