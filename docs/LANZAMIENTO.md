@@ -47,6 +47,22 @@ Cada punto es algo que las pruebas automáticas no cubren. Anota lo que falle.
 - [ ] Automix con una playlist de cinco pistas.
 - [ ] Stems activados: tiempo de carga y memoria con pistas largas.
 
+**Funciones nuevas**
+
+- [ ] Ecualizador de 10 bandas (botón EQ): cada banda se oye, sin chasquidos al
+      moverlas; los ajustes se conservan al cerrar la app.
+- [ ] Medir sala: pide permiso de micrófono, suena ruido unos segundos y deja
+      una curva razonable. Al terminar, la música vuelve a sonar con normalidad
+      (también con auriculares y con la Hercules conectada).
+- [ ] Asistente de transición (botón Mezcla): la cuenta atrás coincide con las
+      frases que oyes; "Entrar sola en la próxima frase" arranca a compás.
+- [ ] Sesiones: graba una mezcla con REC, repítela desde Ajustes → Sesiones
+      grabadas y comprueba que suena igual; prueba "Tomar el control".
+- [ ] Aprender: los cuatro ejercicios se pueden completar y el medidor de
+      desfase coincide con lo que oyes.
+- [ ] Vídeo para redes: se crea desde Ajustes → Grabación y se reproduce en
+      Fotos con imagen y sonido.
+
 **Hercules Inpulse 300**
 
 - [ ] El iPad la reconoce (aparece en Ajustes → Controlador MIDI).
@@ -141,6 +157,7 @@ identificador no coincida con el de la ficha.
    - Categoría: Música.
    - Privacidad: "No se recopilan datos". La app no se conecta a ningún
      servidor; lo declara `App/PrivacyInfo.xcprivacy`.
+     El micrófono solo se usa para medir la sala y el audio no se guarda.
    - Cifrado: ninguno propio (ya declarado en `project.yml`).
    - URL de soporte y de política de privacidad: las pide Apple aunque no se
      recopile nada.
@@ -159,6 +176,10 @@ identificador no coincida con el de la ficha.
 > - Biblioteca con playlists, búsqueda y sugerencias de pistas compatibles
 > - Automix: deja que una lista se mezcle sola
 > - Pre-escucha por auriculares y grabación de la mezcla
+> - Ecualizador gráfico de 10 bandas que se ajusta solo a tu sala
+> - Asistente de transición: te dice cuándo entrar y si las pistas encajan
+> - Repite tus sesiones en los decks y aprende con ejercicios puntuados
+> - Vídeos verticales de tus mezclas para compartir
 > - Controladores MIDI, con mapeo para Hercules DJControl Inpulse 300
 >
 > Sin cuentas, sin anuncios y sin conexión: la app no recopila ningún dato.
