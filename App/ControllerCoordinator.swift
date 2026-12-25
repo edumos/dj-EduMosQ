@@ -191,8 +191,15 @@ final class ControllerCoordinator {
             if let other = mixer.decks.first(where: { $0 !== deck }) { deck.sync(to: other) }
         case .headphoneCue: deck.setCueEnabled(!deck.cueEnabled)
         case .load:
+            // One load at a time, and never over a deck the audience is hearing:
+            // a second press while the first is still decoding only piles up work.
+            guard !deck.isLoading, !deck.isPlaying else { break }
             if let track = library?.browseTrack, let library {
                 Task { await library.load(track, into: deck) }
+            } else {
+                // Nothing chosen with the browse knob yet: pick the first track and show it.
+                library?.browse(by: 1)
+                flashBrowseSelection()
             }
         case .slip: deck.setSlip(!deck.slipEnabled)
         case .quantize: deck.setQuantize(!deck.quantizeEnabled)
