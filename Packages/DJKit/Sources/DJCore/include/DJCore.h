@@ -52,6 +52,17 @@ void dj_engine_render(DJEngine *engine, float *left, float *right, int32_t frame
 void dj_engine_render_with_phones(DJEngine *engine, float *left, float *right, float *phones_left,
                                   float *phones_right, int32_t frame_count);
 
+// Master graphic equaliser: ten peaking bands, one per octave from 31 Hz to
+// 16 kHz. It acts on the master and the recording, not on the pre-listened
+// decks. Gain per band in decibels, clamped to [-12, 12]; 0 leaves the band
+// untouched. Changes are ramped.
+#define DJ_GRAPHIC_EQ_BAND_COUNT 10
+void dj_engine_set_graphic_eq_band(DJEngine *engine, int32_t band, float decibels);
+// Bypass without losing the band settings. On by default.
+void dj_engine_set_graphic_eq_enabled(DJEngine *engine, bool enabled);
+// Centre frequency of a band in Hz; 0 for an invalid band.
+double dj_graphic_eq_frequency(int32_t band);
+
 // Headphones: 0 = only the decks being pre-listened (see dj_deck_set_cue),
 // 1 = only the master. Clamped to [0, 1].
 void dj_engine_set_cue_mix(DJEngine *engine, float mix);

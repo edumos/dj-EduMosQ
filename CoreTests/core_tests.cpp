@@ -1163,6 +1163,78 @@ int main() {
         dj_engine_destroy(e);
     });
 
+    test("graphic equaliser boosts and cuts its own band only", [] {
+        DJEngine *e = dj_engine_create(kRate);
+        dj_deck_load(e, 0, makeTrack(20.0, 48000.0, sine(1000, 0.25)));
+        dj_engine_set_crossfader(e, -1.0f);
+        dj_deck_set_playing(e, 0, true);
+        render(e, 0.5);
+        const double flat = amplitudeBetween(render(e, 0.5), 0.1, 0.5);
+        CHECK(flat > 0.1);
+
+        CHECK_NEAR(dj_graphic_eq_frequency(5), 1000.0, 1e-9);
+        CHECK(dj_graphic_eq_frequency(DJ_GRAPHIC_EQ_BAND_COUNT) == 0.0);
+
+        dj_engine_set_graphic_eq_band(e, 5, 6.0f);
+        Output out = render(e, 1.0);
+        CHECK(allFinite(out));
+        CHECK_NEAR(amplitudeBetween(out, 0.5, 1.0) / flat, 1.995, 0.03);
+
+        dj_engine_set_graphic_eq_band(e, 5, -40.0f); // clamped to -12 dB
+        out = render(e, 1.0);
+        CHECK_NEAR(amplitudeBetween(out, 0.5, 1.0) / flat, 0.251, 0.01);
+
+        // Bypass and re-enable keep the setting.
+        dj_engine_set_graphic_eq_enabled(e, false);
+        out = render(e, 1.0);
+        CHECK_NEAR(amplitudeBetween(out, 0.5, 1.0) / flat, 1.0, 0.002);
+        dj_engine_set_graphic_eq_enabled(e, true);
+        out = render(e, 1.0);
+        CHECK_NEAR(amplitudeBetween(out, 0.5, 1.0) / flat, 0.251, 0.01);
+
+        // Far-away bands barely touch 1 kHz.
+        dj_engine_set_graphic_eq_band(e, 5, 0.0f);
+        dj_engine_set_graphic_eq_band(e, 0, 12.0f);
+        dj_engine_set_graphic_eq_band(e, 9, -12.0f);
+        out = render(e, 1.0);
+        CHECK_NEAR(amplitudeBetween(out, 0.5, 1.0) / flat, 1.0, 0.03);
+
+        // Every band moving at once, and a sample-rate change, stay finite.
+        for (int band = 0; band < DJ_GRAPHIC_EQ_BAND_COUNT; ++band) {
+            dj_engine_set_graphic_eq_band(e, band, band % 2 == 0 ? 12.0f : -12.0f);
+        }
+        out = render(e, 0.3, 37);
+        CHECK(allFinite(out));
+        CHECK(out.peak(0.3) <= 0.981);
+        dj_engine_set_sample_rate(e, 44100.0);
+        CHECK(allFinite(render(e, 0.3)));
+
+        dj_engine_set_graphic_eq_band(e, -1, 6.0f);
+        dj_engine_set_graphic_eq_band(e, DJ_GRAPHIC_EQ_BAND_COUNT, 6.0f);
+        dj_engine_set_graphic_eq_band(e, 3, std::nanf(""));
+        dj_engine_destroy(e);
+    });
+
+    test("flat graphic equaliser leaves the signal untouched", [] {
+        DJEngine *plain = dj_engine_create(kRate);
+        DJEngine *moved = dj_engine_create(kRate);
+        for (DJEngine *e : {plain, moved}) {
+            dj_deck_load(e, 0, makeTrack(5.0, 48000.0, sine(440, 0.25)));
+            dj_deck_set_playing(e, 0, true);
+        }
+        dj_engine_set_graphic_eq_band(moved, 4, 9.0f);
+        render(plain, 0.5);
+        render(moved, 0.5);
+        dj_engine_set_graphic_eq_band(moved, 4, 0.0f);
+        render(plain, 0.5);
+        render(moved, 0.5);
+        const Output a = render(plain, 0.5);
+        const Output b = render(moved, 0.5);
+        CHECK(largestDifference(a, b) == 0.0);
+        dj_engine_destroy(plain);
+        dj_engine_destroy(moved);
+    });
+
     if (failures == 0) {
         std::printf("All core tests passed.\n");
         return 0;

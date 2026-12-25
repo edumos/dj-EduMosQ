@@ -121,6 +121,17 @@ final class DJCoreTests: XCTestCase {
         XCTAssertFalse(dj_sampler_is_playing(engine, 0))
     }
 
+    func testGraphicEqualiserBands() {
+        XCTAssertEqual(Int(DJ_GRAPHIC_EQ_BAND_COUNT), 10)
+        XCTAssertEqual(dj_graphic_eq_frequency(0), 31.25, accuracy: 1e-9)
+        XCTAssertEqual(dj_graphic_eq_frequency(9), 16_000, accuracy: 1e-9)
+        XCTAssertEqual(dj_graphic_eq_frequency(10), 0)
+        dj_engine_set_graphic_eq_band(engine, 5, 12)
+        dj_engine_set_graphic_eq_band(engine, 99, 12)
+        dj_engine_set_graphic_eq_enabled(engine, false)
+        render(seconds: 0.1)
+    }
+
     func testPeakResetsAfterRead() {
         dj_engine_set_test_tone(engine, true, 1_000)
         render(seconds: 0.5)

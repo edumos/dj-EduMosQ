@@ -1,5 +1,6 @@
 #include "DJCore.h"
 
+#include "Biquad.h"
 #include "Deck.h"
 #include "Sampler.h"
 
@@ -21,6 +22,15 @@ constexpr int64_t kMaxTrackFrames = int64_t(1) << 31;
 constexpr uint64_t kRecordFrames = uint64_t(1) << 18; // 5.4 s at 48 kHz
 constexpr uint64_t kRecordMask = kRecordFrames - 1;
 
+// Master graphic equaliser: one peaking filter per octave.
+constexpr double kGraphicFrequencies[DJ_GRAPHIC_EQ_BAND_COUNT] = {
+    31.25, 62.5, 125.0, 250.0, 500.0, 1000.0, 2000.0, 4000.0, 8000.0, 16000.0};
+constexpr double kGraphicQ = 1.41;
+constexpr float kGraphicRange = 12.0f;
+// Largest gain change per 64-frame chunk, so moving a slider never clicks.
+constexpr float kGraphicStep = 0.25f;
+constexpr float kGraphicFlat = 0.01f;
+
 } // namespace
 
 struct DJEngine {
@@ -38,6 +48,8 @@ struct DJEngine {
     std::atomic<float> cueMix{0.0f};
     std::atomic<float> phonesGain{1.0f};
     std::atomic<bool> splitCue{false};
+    std::atomic<bool> graphicEnabled{true};
+    std::atomic<float> graphicDecibels[DJ_GRAPHIC_EQ_BAND_COUNT] = {};
 
     // Recording: single-producer (audio thread), single-consumer ring of
     // interleaved stereo frames. The indices only ever grow.
@@ -60,6 +72,40 @@ struct DJEngine {
     float cueMixCurrent = 0.0f;
     float phonesGainCurrent = 1.0f;
     float splitCurrent = 0.0f;
+    Biquad graphicFilter[DJ_GRAPHIC_EQ_BAND_COUNT];
+    float graphicCurrent[DJ_GRAPHIC_EQ_BAND_COUNT] = {};
+    double graphicRate = 0.0;
+
+    // Applies the graphic equaliser to one chunk of the master bus. Bands at
+    // 0 dB are skipped, so a flat equaliser costs nothing and changes nothing.
+    void applyGraphic(float *left, float *right, int count, double rate) {
+        const bool enabled = graphicEnabled.load(std::memory_order_relaxed);
+        const bool rateChanged = rate != graphicRate;
+        graphicRate = rate;
+        for (int band = 0; band < DJ_GRAPHIC_EQ_BAND_COUNT; ++band) {
+            const float target =
+                enabled ? graphicDecibels[band].load(std::memory_order_relaxed) : 0.0f;
+            float current = graphicCurrent[band];
+            const bool wasFlat = std::fabs(current) < kGraphicFlat;
+            if (current != target) {
+                current += std::clamp(target - current, -kGraphicStep, kGraphicStep);
+            } else if (wasFlat) {
+                continue;
+            } else if (!rateChanged) {
+                graphicFilter[band].process(left, right, count);
+                continue;
+            }
+            graphicCurrent[band] = current;
+            if (std::fabs(current) < kGraphicFlat) {
+                if (wasFlat) continue;
+                // Finish the ramp with the identity filter, then rest.
+                graphicCurrent[band] = current = 0.0f;
+            }
+            if (wasFlat) graphicFilter[band].reset();
+            graphicFilter[band].setPeak(kGraphicFrequencies[band], rate, kGraphicQ, current);
+            graphicFilter[band].process(left, right, count);
+        }
+    }
 
     // `phonesLeft` and `phonesRight` may be null.
     void render(float *left, float *right, float *phonesLeft, float *phonesRight, int32_t frameCount) {
@@ -110,6 +156,7 @@ struct DJEngine {
             for (SamplerSlot &slot : sampler) {
                 slot.renderChunk(busLeft, busRight, count, rate, samplerGainCurrent);
             }
+            applyGraphic(busLeft, busRight, count, rate);
 
             for (int i = 0; i < count; ++i) {
                 smoothedGain += (targetGain - smoothedGain) * smoothing;
@@ -235,6 +282,20 @@ void dj_engine_set_phones_gain(DJEngine *engine, float linear_gain) {
 
 void dj_engine_set_split_cue(DJEngine *engine, bool enabled) {
     engine->splitCue.store(enabled, std::memory_order_relaxed);
+}
+
+void dj_engine_set_graphic_eq_band(DJEngine *engine, int32_t band, float decibels) {
+    if (band < 0 || band >= DJ_GRAPHIC_EQ_BAND_COUNT || !std::isfinite(decibels)) return;
+    engine->graphicDecibels[band].store(std::clamp(decibels, -kGraphicRange, kGraphicRange),
+                                        std::memory_order_relaxed);
+}
+
+void dj_engine_set_graphic_eq_enabled(DJEngine *engine, bool enabled) {
+    engine->graphicEnabled.store(enabled, std::memory_order_relaxed);
+}
+
+double dj_graphic_eq_frequency(int32_t band) {
+    return band >= 0 && band < DJ_GRAPHIC_EQ_BAND_COUNT ? kGraphicFrequencies[band] : 0.0;
 }
 
 void dj_engine_set_recording(DJEngine *engine, bool recording) {

@@ -43,6 +43,19 @@ public final class MixerEngine {
     public private(set) var preparesStems = false
     private static let stemsKey = "preparesStems"
 
+    /// Master graphic equaliser: gain per band in decibels, low to high.
+    /// Remembered between launches.
+    public private(set) var graphicEQ: [Float] = Array(repeating: 0, count: Int(DJ_GRAPHIC_EQ_BAND_COUNT))
+    public private(set) var graphicEQEnabled = true
+    public static let graphicEQBandCount = Int(DJ_GRAPHIC_EQ_BAND_COUNT)
+    public static let graphicEQRange: ClosedRange<Float> = -12...12
+    /// Centre frequency of each band in Hz.
+    public static let graphicEQFrequencies: [Double] = (0..<Int(DJ_GRAPHIC_EQ_BAND_COUNT)).map {
+        dj_graphic_eq_frequency(Int32($0))
+    }
+    private static let graphicEQKey = "graphicEQ"
+    private static let graphicEQEnabledKey = "graphicEQEnabled"
+
     /// -1 = deck A only, 0 = centre, +1 = deck B only.
     public private(set) var crossfader: Float = 0
     public private(set) var masterGain: Float = 1
@@ -71,6 +84,10 @@ public final class MixerEngine {
         usesHeadphoneOutput = UserDefaults.standard.object(forKey: Self.headphoneOutputKey) as? Bool ?? true
         dj_engine_set_phones_gain(core.pointer, phonesVolume * phonesVolume)
         setPreparesStems(UserDefaults.standard.bool(forKey: Self.stemsKey))
+        if let saved = UserDefaults.standard.array(forKey: Self.graphicEQKey) as? [Double] {
+            setGraphicEQ(saved.map { Float($0) })
+        }
+        setGraphicEQEnabled(UserDefaults.standard.object(forKey: Self.graphicEQEnabledKey) as? Bool ?? true)
 
         configurationObserver = NotificationCenter.default.addObserver(
             forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main
@@ -139,6 +156,28 @@ public final class MixerEngine {
     public func setSplitCue(_ enabled: Bool) {
         splitCueEnabled = enabled
         dj_engine_set_split_cue(core.pointer, enabled)
+    }
+
+    public func setGraphicEQBand(_ band: Int, decibels: Float) {
+        guard graphicEQ.indices.contains(band), decibels.isFinite else { return }
+        let range = Self.graphicEQRange
+        let value = min(max(decibels, range.lowerBound), range.upperBound)
+        graphicEQ[band] = value
+        dj_engine_set_graphic_eq_band(core.pointer, Int32(band), value)
+        UserDefaults.standard.set(graphicEQ.map { Double($0) }, forKey: Self.graphicEQKey)
+    }
+
+    /// Sets every band at once; missing bands are set flat.
+    public func setGraphicEQ(_ decibels: [Float]) {
+        for band in 0..<Self.graphicEQBandCount {
+            setGraphicEQBand(band, decibels: band < decibels.count ? decibels[band] : 0)
+        }
+    }
+
+    public func setGraphicEQEnabled(_ enabled: Bool) {
+        graphicEQEnabled = enabled
+        dj_engine_set_graphic_eq_enabled(core.pointer, enabled)
+        UserDefaults.standard.set(enabled, forKey: Self.graphicEQEnabledKey)
     }
 
     public func setUsesHeadphoneOutput(_ enabled: Bool) {

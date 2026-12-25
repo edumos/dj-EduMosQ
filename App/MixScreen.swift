@@ -13,6 +13,7 @@ struct MixScreen: View {
     @Environment(AutomixController.self) private var automix
     @State private var showsEngineStatus = false
     @State private var showsSampler = false
+    @State private var showsEqualizer = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -46,7 +47,17 @@ struct MixScreen: View {
                 // The decks stay usable while the pads are showing.
                 .presentationBackgroundInteraction(.enabled)
         }
+        .sheet(isPresented: $showsEqualizer) {
+            GraphicEQView()
+                .presentationDetents([.height(340)])
+                // The decks stay usable while the equaliser is showing.
+                .presentationBackgroundInteraction(.enabled)
+        }
         .task { mixer.start() }
+    }
+
+    private var equalizerIsShaping: Bool {
+        mixer.graphicEQEnabled && mixer.graphicEQ.contains(where: { $0 != 0 })
     }
 
     private var bottomBar: some View {
@@ -56,6 +67,14 @@ struct MixScreen: View {
             } label: {
                 Label("Sampler", systemImage: "square.grid.2x2.fill")
             }
+
+            Button {
+                showsEqualizer = true
+            } label: {
+                Label("EQ", systemImage: "slider.vertical.3")
+            }
+            .tint(equalizerIsShaping ? Color.orange : nil)
+            .accessibilityLabel("Ecualizador gráfico del máster")
 
             Button {
                 mixer.toggleRecording()
