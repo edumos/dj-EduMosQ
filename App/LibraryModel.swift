@@ -128,6 +128,19 @@ final class LibraryModel {
         }
     }
 
+    /// The words of the track on a deck, if the user keeps an .lrc file with
+    /// the same name next to it.
+    func lyrics(onDeck index: Int) -> Lyrics? {
+        guard let id = deckTrackIDs[index], let track = library.track(id) else { return nil }
+        let url = store.url(for: track).deletingPathExtension().appendingPathExtension("lrc")
+        guard let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= 300_000,
+              let data = try? Data(contentsOf: url)
+        else { return nil }
+        // Old files are often not UTF-8.
+        let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1) ?? ""
+        return Lyrics(lrc: text)
+    }
+
     private func saveCues(of deck: Deck) {
         guard let id = deckTrackIDs[deck.index] else { return }
         let cuePoint = deck.cuePoint

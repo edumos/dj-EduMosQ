@@ -36,7 +36,13 @@ public final class AudioSessionManager {
     /// Safe to call repeatedly, e.g. to reactivate after an interruption.
     public func activate(preferredBufferDuration: TimeInterval = 0.005) throws {
         if recordsInput {
-            try session.setCategory(.playAndRecord, mode: .measurement, options: [.defaultToSpeaker])
+            // Keep every way out that plain playback has: a television over
+            // AirPlay or a wireless loudspeaker must not drop out when the
+            // microphone opens.
+            try session.setCategory(
+                .playAndRecord, mode: .measurement,
+                options: [.defaultToSpeaker, .allowAirPlay, .allowBluetoothA2DP]
+            )
         } else {
             try session.setCategory(.playback, mode: .default, options: [])
         }

@@ -22,6 +22,10 @@ struct StageFrame {
     var nextTitle: String?
     /// Seconds between beats as they sound now; 0 without a beat grid.
     var beatSeconds = 0.0
+    /// Where the sing-along is, if one is running.
+    var chorus: SingAlong.Phase?
+    /// The words being sung, when the track has them and they should show.
+    var lyric: Lyrics.Moment?
     var date = Date()
 }
 
@@ -120,6 +124,45 @@ final class StageController {
 
     static let maximumScreenDelay = 3.0
     private static let delayKey = "stageScreenDelay"
+
+    /// A sing-along in progress: the plan and what has been measured so far.
+    struct ChorusShow {
+        var plan: SingAlong
+        /// The deck whose music is pulled back.
+        var deck: Int
+        /// Set when the track has no beat grid: the plan counts half seconds from here.
+        var clockStart: Date?
+        /// The two sides of a duel; empty when everyone sings together.
+        var sides: [String] = []
+        /// The microphone is measuring the crowd.
+        var measures = false
+        /// How loud the crowd is right now, 0…1.
+        var level = 0.0
+        /// One per finished turn, 0…100.
+        var scores: [Int] = []
+    }
+
+    struct ChorusScore {
+        var name: String
+        var points: Int
+    }
+
+    struct ChorusResult {
+        var title: String
+        var scores: [ChorusScore] = []
+        var isRecord = false
+        var start: Date
+    }
+
+    /// Set by `ChorusController`.
+    var chorus: ChorusShow?
+    var chorusResult: ChorusResult?
+    /// The words of the track on each deck, when there is an .lrc file for it.
+    @ObservationIgnored var lyricsByDeck: [Int: Lyrics] = [:]
+    /// Show the words all the time, not only during a sing-along.
+    var showsLyrics = UserDefaults.standard.bool(forKey: "stageShowsLyrics") {
+        didSet { UserDefaults.standard.set(showsLyrics, forKey: "stageShowsLyrics") }
+    }
 
     /// A television or projector is showing the stage.
     private(set) var isExternalConnected = false
@@ -334,10 +377,7 @@ final class StageController {
         guard let mixer, mixer.decks.count == 2 else { return frame }
         frame.level = Double(min(max(mixer.peakLeft, mixer.peakRight), 1))
 
-        let playing = mixer.decks.filter { $0.isPlaying && $0.hasTrack }
-        // With both decks playing, the one the crossfader favours leads.
-        let lead = playing.count == 2 ? mixer.decks[mixer.crossfader <= 0 ? 0 : 1] : playing.first
-        guard let lead else {
+        guard let lead = leadDeck() else {
             // Nothing playing: show what is loaded, if anything.
             if let waiting = mixer.decks.first(where: \.hasTrack) { frame.nextTitle = waiting.title }
             return frame
@@ -358,6 +398,17 @@ final class StageController {
             frame.beatSeconds = shape.beatInterval / Double(lead.tempoRatio)
         }
 
+        if let chorus {
+            if let start = chorus.clockStart {
+                frame.chorus = chorus.plan.phase(at: date.timeIntervalSince(start) / 0.5)
+            } else if chorus.deck == lead.index, frame.moment.hasBeat {
+                frame.chorus = chorus.plan.phase(at: frame.moment.beat)
+            }
+        }
+        if showsLyrics || frame.chorus != nil, let lyrics = lyricsByDeck[lead.index] {
+            frame.lyric = lyrics.moment(at: position)
+        }
+
         if let waveform = lead.waveform, waveform.columnCount > 0 {
             let count = 96
             var rays = [Double](repeating: 0, count: count)
@@ -371,6 +422,20 @@ final class StageController {
             frame.rays = rays
         }
         return frame
+    }
+
+    /// The deck the audience hears most: with both playing, the one the
+    /// crossfader favours.
+    func leadDeck() -> Deck? {
+        guard let mixer, mixer.decks.count == 2 else { return nil }
+        let playing = mixer.decks.filter { $0.isPlaying && $0.hasTrack }
+        return playing.count == 2 ? mixer.decks[mixer.crossfader <= 0 ? 0 : 1] : playing.first
+    }
+
+    /// Where `deck` is on its phrase grid, in beats; `nil` without a beat grid.
+    func beat(of deck: Deck) -> Double? {
+        let moment = StageMoment.at(position: deck.livePosition(), structure: structure(of: deck))
+        return moment.hasBeat ? moment.beat : nil
     }
 
     /// The deck's structure, worked out once per track.

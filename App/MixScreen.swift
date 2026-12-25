@@ -15,6 +15,7 @@ struct MixScreen: View {
     @Environment(AutomixController.self) private var automix
     @Environment(StageController.self) private var stage
     @Environment(GuestController.self) private var guests
+    @Environment(ChorusController.self) private var chorus
     @State private var showsEngineStatus = false
     @State private var showsSampler = false
     @State private var showsEqualizer = false
@@ -144,6 +145,8 @@ struct MixScreen: View {
             .tint(Neon.lime)
             .accessibilityLabel("Modo actuación")
 
+            chorusMenu
+
             Button {
                 showsStage = true
             } label: {
@@ -225,6 +228,34 @@ struct MixScreen: View {
         }
         .buttonStyle(.plain)
         .tint(automix.isRunning ? Neon.lime : nil)
+    }
+
+    /// "El coro es tuyo": a tap pulls the music back so the crowd sings.
+    private var chorusMenu: some View {
+        Menu {
+            if chorus.isActive {
+                Button("Cancelar el coro", systemImage: "xmark.circle", role: .destructive) { chorus.cancel() }
+            } else {
+                Button("Coro: cantan todos", systemImage: "music.mic") { chorus.start(duel: false) }
+                Button("Duelo de coros", systemImage: "person.2.fill") { chorus.start(duel: true) }
+            }
+            if let record = chorus.record {
+                Section("Récord de la noche") {
+                    Text("\(record.score) · \(record.title)")
+                }
+            }
+            if let problem = chorus.problem {
+                Section { Text(problem) }
+            }
+        } label: {
+            Label("Coro", systemImage: "music.mic")
+                .neonChip(isOn: chorus.isActive)
+        } primaryAction: {
+            if chorus.isActive { chorus.cancel() } else { chorus.start(duel: false) }
+        }
+        .buttonStyle(.plain)
+        .tint(chorus.isActive ? Neon.magenta : nil)
+        .accessibilityLabel(chorus.isActive ? "Cancelar el coro" : "Coro: bajar la música para que cante el público")
     }
 
     /// What the controller's browse knob has selected, shown while it turns.

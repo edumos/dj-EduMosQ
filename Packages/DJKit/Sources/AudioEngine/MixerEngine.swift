@@ -231,6 +231,15 @@ public final class MixerEngine {
         dj_engine_set_test_noise(core.pointer, enabled)
     }
 
+    /// Whether the microphone is open.
+    public var isMeasuring: Bool {
+        #if os(iOS)
+        return session.recordsInput
+        #else
+        return false
+        #endif
+    }
+
     /// Opens the microphone for a room measurement, or closes it again.
     /// Restarts the audio engine, which interrupts the sound for a moment.
     public func setMeasuring(_ measuring: Bool) {

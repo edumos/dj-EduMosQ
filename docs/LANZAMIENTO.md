@@ -93,6 +93,12 @@ Cada punto es algo que las pruebas automáticas no cubren. Anota lo que falle.
 - [ ] Invitados: con dos móviles en la misma wifi, escanear el código, pedir una
       canción, votar y mandar un mensaje; nada sale en pantalla sin aprobarlo.
       Probar también con el iPad compartiendo su conexión.
+- [ ] Coro: con una pista sonando, el aviso y la cuenta salen en pantalla, la
+      música se hunde justo en el compás y vuelve al terminar. Probar el duelo,
+      los cortes largos, una pista con archivo .lrc y cancelar a medias.
+- [ ] Medidor de la sala: abrirlo corta el sonido solo un instante y la música
+      sigue saliendo por la Hercules, el HDMI o AirPlay; la barra sube al cantar
+      y no con el bombo.
 - [ ] Retraso de la tele: por AirPlay, ajustarlo hasta que los destellos y la
       cuenta atrás caigan con la música; el iPad no cambia.
 - [ ] Fotos de invitados: mandar una foto desde iPhone y desde Android; llega a

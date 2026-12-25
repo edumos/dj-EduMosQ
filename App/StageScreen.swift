@@ -36,9 +36,20 @@ struct StageScreen: View {
                             celebration: special.celebration
                         )
                     }
-                    if settings.showsDropCountdown, special.text == nil { dropCountdown(frame, unit: unit) }
-                    texts(frame, settings: settings, special: special, unit: unit)
-                    if special.text == nil { guestLayer(stage.guests, frame: frame, unit: unit) }
+                    let singing = frame.chorus != nil || stage.chorusResult != nil
+                    if settings.showsDropCountdown, special.text == nil, !singing {
+                        dropCountdown(frame, unit: unit)
+                    }
+                    if !singing { texts(frame, settings: settings, special: special, unit: unit) }
+                    if special.text == nil, !singing { guestLayer(stage.guests, frame: frame, unit: unit) }
+                    if singing {
+                        chorusLayer(frame, show: stage.chorus, result: stage.chorusResult, unit: unit)
+                    } else if let lyric = frame.lyric, special.text == nil {
+                        lyricLine(lyric, frame: frame, size: unit * 5)
+                            .padding(.horizontal, unit * 6)
+                            .padding(.bottom, unit * 16)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                    }
                 }
             }
         }
@@ -342,6 +353,113 @@ struct StageScreen: View {
         .background(.black.opacity(0.72), in: Chamfer(cut: unit * 1.8))
         .overlay(Chamfer(cut: unit * 1.8).strokeBorder(frame.tint.opacity(0.8), lineWidth: 2))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+    }
+
+    // MARK: - Sing-along
+
+    /// The words being sung, lighting up as the line goes by.
+    private func lyricLine(_ lyric: Lyrics.Moment, frame: StageFrame, size: CGFloat) -> some View {
+        let words = Text(lyric.current)
+            .font(.system(size: size, weight: .heavy, design: .rounded))
+            .multilineTextAlignment(.center)
+            .lineLimit(2)
+            .minimumScaleFactor(0.4)
+        return words
+            .foregroundStyle(.white)
+            .overlay {
+                words
+                    .foregroundStyle(frame.tint)
+                    .mask(alignment: .leading) {
+                        GeometryReader { area in
+                            Rectangle().frame(width: area.size.width * min(max(lyric.progress, 0), 1))
+                        }
+                    }
+            }
+            .shadow(color: .black.opacity(0.9), radius: size * 0.12)
+    }
+
+    /// "El coro es tuyo": the warning, the cut with the words and the
+    /// crowd's level, and the result.
+    private func chorusLayer(
+        _ frame: StageFrame, show: StageController.ChorusShow?, result: StageController.ChorusResult?, unit: CGFloat
+    ) -> some View {
+        var headline = ""
+        var detail: String?
+        var count: Int?
+        var isSinging = false
+        func side(_ turn: Int) -> String? {
+            guard let show, show.sides.indices.contains(turn) else { return nil }
+            return show.sides[turn]
+        }
+        switch frame.chorus {
+        case .warning(let turn, let beatsLeft)?:
+            headline = side(turn).map { "PREPÁRATE, \($0.uppercased())" } ?? "¡PREPÁRENSE PARA CANTAR!"
+            if beatsLeft <= 4 { count = max(Int(beatsLeft.rounded(.up)), 1) }
+        case .singing(let turn, _)?:
+            headline = side(turn).map { "¡CANTA, \($0.uppercased())!" } ?? "¡AHORA TODOS!"
+            isSinging = true
+        case .playing(let turn)?:
+            headline = side(turn).map { "AHORA LE TOCA A \($0.uppercased())" } ?? ""
+        case .finished?, nil:
+            if let result {
+                headline = result.title
+                if result.isRecord, result.scores.count == 2 { detail = "¡Y récord de la noche!" }
+            }
+        }
+        let level = show?.level ?? 0
+        let scores = frame.chorus == nil ? result?.scores ?? [] : []
+
+        return VStack(spacing: unit * 2.5) {
+            Text(headline)
+                .font(.system(size: unit * (isSinging ? 6 : 7.5), weight: .black, design: .rounded))
+                .tracking(unit * 0.3)
+                .multilineTextAlignment(.center)
+                .minimumScaleFactor(0.4)
+                .lineLimit(2)
+                .foregroundStyle(isSinging ? frame.otherTint : .white)
+                .shadow(color: frame.tint.opacity(0.9), radius: unit * 2)
+            if let count {
+                Text("\(count)")
+                    .font(.system(size: unit * 26, weight: .black, design: .rounded))
+                    .foregroundStyle(frame.tint)
+                    .shadow(color: frame.tint, radius: unit * 3)
+            }
+            if isSinging, let lyric = frame.lyric {
+                lyricLine(lyric, frame: frame, size: unit * 9)
+            }
+            if isSinging, show?.measures == true {
+                // How loud the room is singing, live.
+                GeometryReader { bar in
+                    Rectangle()
+                        .fill(LinearGradient(colors: [frame.tint, frame.otherTint, .white], startPoint: .leading, endPoint: .trailing))
+                        .frame(width: bar.size.width * level)
+                }
+                .frame(width: unit * 90, height: unit * 5)
+                .background(Color.white.opacity(0.14))
+                .overlay(Rectangle().strokeBorder(.white.opacity(0.6), lineWidth: 1))
+            }
+            if let detail {
+                Text(detail)
+                    .font(.system(size: unit * 4, weight: .bold, design: .rounded))
+                    .foregroundStyle(frame.tint)
+            }
+            ForEach(Array(scores.enumerated()), id: \.offset) { _, score in
+                HStack(spacing: unit * 2) {
+                    if !score.name.isEmpty {
+                        Text(score.name)
+                            .font(.system(size: unit * 4.5, weight: .bold, design: .rounded))
+                            .lineLimit(1)
+                    }
+                    Text("\(score.points)")
+                        .font(.system(size: unit * (score.name.isEmpty ? 16 : 6), weight: .black, design: .monospaced))
+                        .foregroundStyle(frame.tint)
+                }
+                .foregroundStyle(.white)
+            }
+        }
+        .padding(unit * 5)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.black.opacity(isSinging ? 0.55 : 0.4))
     }
 
     // MARK: - Special moments

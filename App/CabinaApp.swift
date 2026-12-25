@@ -17,6 +17,7 @@ final class AppModel {
     let coach = CoachController()
     let stage = StageController()
     let guests = GuestController()
+    let chorus = ChorusController()
     private var isAttached = false
 
     /// Connects the parts to each other. Safe to call more than once.
@@ -31,6 +32,7 @@ final class AppModel {
         coach.attach(mixer: mixer)
         stage.attach(mixer: mixer, library: library, automix: automix)
         guests.attach(mixer: mixer, library: library, stage: stage)
+        chorus.attach(mixer: mixer, stage: stage, library: library)
     }
 }
 
@@ -99,6 +101,7 @@ struct CabinaApp: App {
                 .environment(model.coach)
                 .environment(model.stage)
                 .environment(model.guests)
+                .environment(model.chorus)
                 .task { model.attach() }
                 .modifier(KeepsScreenAwake())
                 .overlay { BootSequence() }

@@ -6,6 +6,9 @@ import SwiftUI
 struct StageControlView: View {
     @Environment(StageController.self) private var stage
     @Environment(GuestController.self) private var guests
+    @Environment(ChorusController.self) private var chorus
+    @AppStorage("battleFirst") private var battleFirst = "Equipo A"
+    @AppStorage("battleSecond") private var battleSecond = "Equipo B"
     @Environment(\.dismiss) private var dismiss
     @State private var pickedPhotos: [PhotosPickerItem] = []
     @State private var isLoadingPhotos = false
@@ -54,6 +57,8 @@ struct StageControlView: View {
                             .badge(guests.pendingCount)
                     }
                 }
+
+                chorusSection
 
                 Section("Evento") {
                     Picker("Tipo", selection: Binding(
@@ -151,6 +156,44 @@ struct StageControlView: View {
             }
         }
         .preferredColorScheme(.dark)
+    }
+
+    /// "El coro es tuyo": the music steps back and the crowd sings.
+    @ViewBuilder
+    private var chorusSection: some View {
+        @Bindable var stage = stage
+        @Bindable var chorus = chorus
+        Section {
+            if chorus.isActive {
+                Button("Cancelar el coro", systemImage: "xmark.circle", role: .destructive) { chorus.cancel() }
+            } else {
+                Button("Coro: cantan todos", systemImage: "music.mic") { chorus.start(duel: false) }
+                Button("Duelo de coros", systemImage: "person.2.fill") { chorus.start(duel: true) }
+            }
+            TextField("Primer bando del duelo", text: $battleFirst)
+            TextField("Segundo bando del duelo", text: $battleSecond)
+            Toggle("Cortes largos (cuatro compases)", isOn: $chorus.longCuts)
+            Toggle("Medir a la sala con el micrófono", isOn: Binding(
+                get: { chorus.measuresCrowd },
+                set: { on in Task { await chorus.setMeasuresCrowd(on) } }
+            ))
+            .disabled(chorus.isOpeningMicrophone)
+            Toggle("Letra en pantalla durante toda la canción", isOn: $stage.showsLyrics)
+            if let record = chorus.record {
+                LabeledContent("Récord de la noche", value: "\(record.score) · \(record.title)")
+            }
+            if let problem = chorus.problem {
+                Text(problem).foregroundStyle(Neon.red)
+            }
+        } header: {
+            Text("El coro es tuyo")
+        } footer: {
+            Text("Avisa en la pantalla, baja la música un par de compases para que se oiga cantar a la gente "
+                + "y la devuelve de golpe. También está en el botón Coro de la barra. El micrófono mide cuánto "
+                + "cantan: actívalo antes de empezar la fiesta, porque el sonido se corta un instante al "
+                + "abrirlo, y comprueba que la música sigue saliendo por donde debe. Para ver la letra, guarda "
+                + "junto a la canción un archivo .lrc con su mismo nombre.")
+        }
     }
 
     private func momentButton(_ title: String, _ image: String, _ moment: StageController.Moment) -> some View {
