@@ -40,7 +40,7 @@ struct LibraryView: View {
             }
             .listStyle(.plain)
             .overlay { emptyMessage }
-            .searchable(text: $query, prompt: "Título, artista, BPM o tonalidad")
+            .searchable(text: $query, prompt: String(localized: "Título, artista, BPM o tonalidad"))
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
@@ -77,9 +77,9 @@ struct LibraryView: View {
 
     private var title: String {
         switch source {
-        case .all: "Biblioteca"
-        case .playlist(let id): model.library.playlist(id)?.name ?? "Playlist"
-        case .compatible(let index): "Compatibles con \(mixer.decks[index].name)"
+        case .all: String(localized: "Biblioteca")
+        case .playlist(let id): model.library.playlist(id)?.name ?? String(localized: "Playlist")
+        case .compatible(let index): String(localized: "Compatibles con \(mixer.decks[index].name)")
         }
     }
 
@@ -135,16 +135,16 @@ struct LibraryView: View {
     }
 
     private var emptyText: String {
-        if !query.isEmpty { return "Ninguna pista coincide con la búsqueda." }
+        if !query.isEmpty { return String(localized: "Ninguna pista coincide con la búsqueda.") }
         switch source {
         case .all:
-            return "La biblioteca está vacía. Importa archivos de audio con el botón +, o cópialos a la carpeta de la app desde Archivos."
+            return String(localized: "La biblioteca está vacía. Importa archivos de audio con el botón +, o cópialos a la carpeta de la app desde Archivos.")
         case .playlist:
-            return "Esta playlist está vacía. Mantén pulsada una pista de la biblioteca para añadirla."
+            return String(localized: "Esta playlist está vacía. Mantén pulsada una pista de la biblioteca para añadirla.")
         case .compatible(let index):
             return mixer.decks[index].bpm == nil
-                ? "Carga una pista analizada en el deck \(mixer.decks[index].name) para ver sugerencias."
-                : "No hay pistas analizadas con tempo y tonalidad compatibles."
+                ? String(localized: "Carga una pista analizada en el deck \(mixer.decks[index].name) para ver sugerencias.")
+                : String(localized: "No hay pistas analizadas con tempo y tonalidad compatibles.")
         }
     }
 
@@ -152,7 +152,7 @@ struct LibraryView: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(track.title).font(.body.weight(.medium)).lineLimit(1)
-                Text(track.artist ?? "Artista desconocido")
+                Text(track.artist ?? String(localized: "Artista desconocido"))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)

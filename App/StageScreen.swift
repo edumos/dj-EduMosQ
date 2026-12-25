@@ -334,7 +334,7 @@ struct StageScreen: View {
                 .opacity(quiz.correct == nil || isRight ? 1 : 0.45)
             }
             if quiz.correct == nil {
-                Text(quiz.answers == 1 ? "1 respuesta" : "\(quiz.answers) respuestas")
+                Text(quiz.answers == 1 ? String(localized: "1 respuesta") : String(localized: "\(quiz.answers) respuestas"))
                     .font(.system(size: unit * 2, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.7))
             } else {
@@ -397,17 +397,17 @@ struct StageScreen: View {
         }
         switch frame.chorus {
         case .warning(let turn, let beatsLeft)?:
-            headline = side(turn).map { "PREPÁRATE, \($0.uppercased())" } ?? "¡PREPÁRENSE PARA CANTAR!"
+            headline = side(turn).map { String(localized: "PREPÁRATE, \($0.uppercased())") } ?? String(localized: "¡PREPÁRENSE PARA CANTAR!")
             if beatsLeft <= 4 { count = max(Int(beatsLeft.rounded(.up)), 1) }
         case .singing(let turn, _)?:
-            headline = side(turn).map { "¡CANTA, \($0.uppercased())!" } ?? "¡AHORA TODOS!"
+            headline = side(turn).map { String(localized: "¡CANTA, \($0.uppercased())!") } ?? String(localized: "¡AHORA TODOS!")
             isSinging = true
         case .playing(let turn)?:
-            headline = side(turn).map { "AHORA LE TOCA A \($0.uppercased())" } ?? ""
+            headline = side(turn).map { String(localized: "AHORA LE TOCA A \($0.uppercased())") } ?? ""
         case .finished?, nil:
             if let result {
                 headline = result.title
-                if result.isRecord, result.scores.count == 2 { detail = "¡Y récord de la noche!" }
+                if result.isRecord, result.scores.count == 2 { detail = String(localized: "¡Y récord de la noche!") }
             }
         }
         let level = show?.level ?? 0
@@ -490,11 +490,11 @@ struct StageScreen: View {
             let elapsed = max(date.timeIntervalSince(stage.momentStart), 0)
             switch moment {
             case .cake:
-                special.text = settings.template == .birthday ? "¡Feliz cumpleaños!" : settings.title
+                special.text = settings.template == .birthday ? String(localized: "¡Feliz cumpleaños!") : settings.title
                 special.detail = settings.names.isEmpty ? nil : settings.names
                 special.celebration = elapsed + 0.01
             case .toast:
-                special.text = "¡Salud!"
+                special.text = String(localized: "¡Salud!")
                 special.detail = settings.names.isEmpty ? nil : settings.names
                 special.celebration = elapsed + 0.01
             case .countdown:
@@ -503,12 +503,12 @@ struct StageScreen: View {
                     special.text = "\(Int(left.rounded(.up)))"
                     special.isNumber = true
                 } else {
-                    special.text = "¡Ya!"
+                    special.text = String(localized: "¡Ya!")
                     special.detail = settings.names.isEmpty ? nil : settings.names
                     special.celebration = -left + 0.01
                 }
             case .midnight:
-                special.text = "¡Feliz \(stage.newYear)!"
+                special.text = String(localized: "¡Feliz \(stage.newYear)!")
                 special.detail = settings.names.isEmpty ? nil : settings.names
                 special.celebration = elapsed + 0.01
             }
@@ -798,7 +798,7 @@ private struct PhotoWall: View {
                     .clipped()
                     .overlay(Color.black.opacity(0.25))
             } else {
-                Text(urls.isEmpty ? "Elige las fotos en la app" : "")
+                Text(urls.isEmpty ? String(localized: "Elige las fotos en la app") : "")
                     .font(.title)
                     .foregroundStyle(.white.opacity(0.6))
             }
@@ -864,13 +864,13 @@ final class CameraFeed {
 
     func start(front: Bool) async {
         guard await AVCaptureDevice.requestAccess(for: .video) else {
-            problem = "Sin permiso para la cámara.\nActívalo en Ajustes → Cabina."
+            problem = String(localized: "Sin permiso para la cámara.\nActívalo en Ajustes → Cabina.")
             return
         }
         guard let camera = AVCaptureDevice.default(
             .builtInWideAngleCamera, for: .video, position: front ? .front : .back
         ), let input = try? AVCaptureDeviceInput(device: camera) else {
-            problem = "Este dispositivo no tiene esa cámara."
+            problem = String(localized: "Este dispositivo no tiene esa cámara.")
             return
         }
         session.beginConfiguration()
@@ -879,7 +879,7 @@ final class CameraFeed {
         if session.canSetSessionPreset(.hd1280x720) { session.sessionPreset = .hd1280x720 }
         guard session.canAddInput(input) else {
             session.commitConfiguration()
-            problem = "No se pudo abrir la cámara."
+            problem = String(localized: "No se pudo abrir la cámara.")
             return
         }
         session.addInput(input)

@@ -43,7 +43,7 @@ final class LibraryModel {
         do {
             try store.save(library)
         } catch {
-            lastError = "No se pudo guardar la biblioteca: \(error.localizedDescription)"
+            lastError = String(localized: "No se pudo guardar la biblioteca: \(error.localizedDescription)")
         }
     }
 
@@ -59,7 +59,7 @@ final class LibraryModel {
                 failures += 1
             }
         }
-        lastError = failures > 0 ? "No se pudieron importar \(failures) archivo(s)." : nil
+        lastError = failures > 0 ? String(localized: "No se pudieron importar \(failures) archivo(s).") : nil
         guard !added.isEmpty else { return }
         mutate { library in added.forEach { library.add($0) } }
         startAnalysis()
@@ -158,7 +158,7 @@ final class LibraryModel {
     @discardableResult
     func load(_ track: Track, into deck: Deck) async -> Bool {
         guard store.fileExists(for: track) else {
-            lastError = "No se encuentra el archivo de «\(track.title)»."
+            lastError = String(localized: "No se encuentra el archivo de «\(track.title)».")
             return false
         }
         var known: TrackFacts?

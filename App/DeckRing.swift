@@ -99,9 +99,9 @@ struct DeckRing: View {
     }
 
     private var accessibilityValue: String {
-        guard deck.hasTrack else { return "sin pista" }
+        guard deck.hasTrack else { return String(localized: "sin pista") }
         let tempo = deck.bpm.map { String(format: "%.0f pulsos por minuto, ", $0) } ?? ""
-        return tempo + "quedan \(Int(max(deck.duration - deck.position, 0))) segundos"
+        return tempo + String(localized: "quedan \(Int(max(deck.duration - deck.position, 0))) segundos")
     }
 
     private func readout(side: CGFloat) -> some View {
@@ -113,7 +113,7 @@ struct DeckRing: View {
                 .neonGlow(tint, radius: 8)
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
-            Text(deck.hasTrack ? "-" + Self.clock(max(deck.duration - deck.position, 0)) : "SIN PISTA")
+            Text(deck.hasTrack ? "-" + Self.clock(max(deck.duration - deck.position, 0)) : String(localized: "SIN PISTA"))
                 .font(.system(size: max(side * 0.05, 11), weight: .medium, design: .monospaced))
                 .foregroundStyle(tint)
         }
@@ -180,10 +180,10 @@ struct DeckRing: View {
 
     private var corners: some View {
         ZStack {
-            corner("TONO", deck.analysis?.key?.camelot ?? "--", .topLeading, large: true)
-            corner("TEMPO", String(format: "%+.1f %%", deck.tempoPercent), .topTrailing)
-            corner("SECCIÓN", sectionName, .bottomLeading)
-            corner("ENERGÍA", structure.map { "\(Int(($0.energy * 100).rounded()))" } ?? "--", .bottomTrailing)
+            corner(String(localized: "TONO"), deck.analysis?.key?.camelot ?? "--", .topLeading, large: true)
+            corner(String(localized: "TEMPO"), String(format: "%+.1f %%", deck.tempoPercent), .topTrailing)
+            corner(String(localized: "SECCIÓN"), sectionName, .bottomLeading)
+            corner(String(localized: "ENERGÍA"), structure.map { "\(Int(($0.energy * 100).rounded()))" } ?? "--", .bottomTrailing)
         }
         .allowsHitTesting(false)
     }
@@ -207,11 +207,11 @@ struct DeckRing: View {
         let beat = (deck.position - structure.firstBeat) / structure.beatInterval
         let current = structure.sections.last { Double($0.startBeat) <= beat } ?? structure.sections.first
         switch current?.kind {
-        case .intro: return "INTRO"
-        case .build: return "SUBIDA"
-        case .peak: return "PLENA"
-        case .breakdown: return "BAJÓN"
-        case .outro: return "OUTRO"
+        case .intro: return String(localized: "INTRO")
+        case .build: return String(localized: "SUBIDA")
+        case .peak: return String(localized: "PLENA")
+        case .breakdown: return String(localized: "BAJÓN")
+        case .outro: return String(localized: "OUTRO")
         case nil: return "--"
         }
     }

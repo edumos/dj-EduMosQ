@@ -66,10 +66,10 @@ struct CoachView: View {
 
     private static func title(_ challenge: CoachChallenge) -> String {
         switch challenge {
-        case .matchTempo: "1. Igualar el tempo"
-        case .holdBeats: "2. Mantener el compás"
-        case .phraseEntry: "3. Entrar en la frase"
-        case .fullMix: "4. Mezcla completa"
+        case .matchTempo: String(localized: "1. Igualar el tempo")
+        case .holdBeats: String(localized: "2. Mantener el compás")
+        case .phraseEntry: String(localized: "3. Entrar en la frase")
+        case .fullMix: String(localized: "4. Mezcla completa")
         }
     }
 
@@ -81,22 +81,22 @@ struct CoachView: View {
     private static func instructions(_ challenge: CoachChallenge) -> String {
         switch challenge {
         case .matchTempo:
-            "Carga dos pistas de BPM distinto y mueve el fader de tempo de una hasta que las dos vayan igual. Mantenlo dos segundos."
+            String(localized: "Carga dos pistas de BPM distinto y mueve el fader de tempo de una hasta que las dos vayan igual. Mantenlo dos segundos.")
         case .holdBeats:
-            "Con las dos pistas sonando, consigue que los golpes coincidan y aguanta 16 beats seguidos. Empuja o frena una pista arrastrando su waveform."
+            String(localized: "Con las dos pistas sonando, consigue que los golpes coincidan y aguanta 16 beats seguidos. Empuja o frena una pista arrastrando su waveform.")
         case .phraseEntry:
-            "Pon a sonar un deck y lanza el otro justo cuando empiece una frase (cada 16 beats). Tienes un beat de margen."
+            String(localized: "Pon a sonar un deck y lanza el otro justo cuando empiece una frase (cada 16 beats). Tienes un beat de margen.")
         case .fullMix:
-            "Empieza con un solo deck sonando. Mete el otro, mantén los dos a compás al menos 16 beats y saca el primero. La nota es el tiempo que fueron a compás."
+            String(localized: "Empieza con un solo deck sonando. Mete el otro, mantén los dos a compás al menos 16 beats y saca el primero. La nota es el tiempo que fueron a compás.")
         }
     }
 
     private static func text(_ hint: CoachStatus.Hint) -> String {
         switch hint {
-        case .loadBothTracks: "Carga una pista con BPM en cada deck."
-        case .playOneDeck: "Pon a sonar un deck."
-        case .playBothDecks: "Pon a sonar los dos decks."
-        case .onlyOneDeckAudible: "Deja que se oiga un solo deck para empezar."
+        case .loadBothTracks: String(localized: "Carga una pista con BPM en cada deck.")
+        case .playOneDeck: String(localized: "Pon a sonar un deck.")
+        case .playBothDecks: String(localized: "Pon a sonar los dos decks.")
+        case .onlyOneDeckAudible: String(localized: "Deja que se oiga un solo deck para empezar.")
         }
     }
 
@@ -105,7 +105,7 @@ struct CoachView: View {
         case .offPhrase(let beats):
             String(format: "Entraste a %.1f beats de la frase.", beats)
         case .tooShort(let beats):
-            "Mezcla demasiado corta: \(beats) beats juntos."
+            String(localized: "Mezcla demasiado corta: \(beats) beats juntos.")
         }
     }
 }
@@ -153,7 +153,7 @@ struct BeatOffsetMeter: View {
 
     private var label: String {
         guard let offset = status.beatOffsetMilliseconds, let tempo = status.tempoDifferencePercent else {
-            return "sin datos"
+            return String(localized: "sin datos")
         }
         return String(format: "%+.0f ms · tempo %+.2f %%", offset, tempo)
     }

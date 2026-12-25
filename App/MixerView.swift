@@ -18,7 +18,7 @@ struct MixerView: View {
 
             VStack(spacing: 4) {
                 Fader(
-                    label: "Crossfader",
+                    label: String(localized: "Crossfader"),
                     value: Binding(get: { mixer.crossfader }, set: { mixer.setCrossfader($0) }),
                     range: -1...1,
                     defaultValue: 0,
@@ -40,29 +40,29 @@ struct MixerView: View {
     private var master: some View {
         VStack(spacing: 10) {
             Knob(
-                label: "MÁSTER",
+                label: String(localized: "MÁSTER"),
                 value: Binding(get: { mixer.masterGain }, set: { mixer.setMasterGain($0) }),
                 range: 0...1,
                 defaultValue: 1,
                 tint: Neon.ice
             )
             Knob(
-                label: "CUE MIX",
+                label: String(localized: "CUE MIX"),
                 value: Binding(get: { mixer.cueMix }, set: { mixer.setCueMix($0) }),
                 range: 0...1,
                 defaultValue: 0,
                 tint: Neon.ice
             )
             Knob(
-                label: "PHONES",
+                label: String(localized: "PHONES"),
                 value: Binding(get: { mixer.phonesVolume }, set: { mixer.setPhonesVolume($0) }),
                 range: 0...1,
                 defaultValue: 0.8,
                 tint: Neon.ice
             )
             HStack(spacing: 3) {
-                LevelMeter(label: "Máster izquierdo", peak: mixer.peakLeft)
-                LevelMeter(label: "Máster derecho", peak: mixer.peakRight)
+                LevelMeter(label: String(localized: "Máster izquierdo"), peak: mixer.peakLeft)
+                LevelMeter(label: String(localized: "Máster derecho"), peak: mixer.peakRight)
             }
             .frame(width: 22)
             .frame(maxHeight: .infinity)
@@ -77,7 +77,7 @@ private struct ChannelStrip: View {
 
     private var gain: some View {
         Knob(
-            label: "GAIN",
+            label: String(localized: "GAIN"),
             value: Binding(get: { deck.trimKnob }, set: { deck.setTrimKnob($0) }),
             tint: tint
         )
@@ -85,7 +85,7 @@ private struct ChannelStrip: View {
 
     private var filter: some View {
         Knob(
-            label: "FILTER",
+            label: String(localized: "FILTER"),
             value: Binding(get: { deck.filterKnob }, set: { deck.setFilterKnob($0) }),
             tint: tint
         )
@@ -108,29 +108,29 @@ private struct ChannelStrip: View {
                     filter
                 }
                 HStack(spacing: 6) {
-                    eqKnob("HI", .high)
-                    eqKnob("MID", .mid)
+                    eqKnob(String(localized: "HI"), .high)
+                    eqKnob(String(localized: "MID"), .mid)
                 }
                 HStack(spacing: 6) {
-                    eqKnob("LOW", .low)
+                    eqKnob(String(localized: "LOW"), .low)
                     cue.frame(width: 46)
                 }
             } else {
                 gain
-                eqKnob("HI", .high)
-                eqKnob("MID", .mid)
-                eqKnob("LOW", .low)
+                eqKnob(String(localized: "HI"), .high)
+                eqKnob(String(localized: "MID"), .mid)
+                eqKnob(String(localized: "LOW"), .low)
                 filter
                 cue
             }
             HStack(spacing: 6) {
                 HStack(spacing: 3) {
-                    LevelMeter(label: "Nivel izquierdo, deck \(deck.name)", peak: deck.peakLeft)
-                    LevelMeter(label: "Nivel derecho, deck \(deck.name)", peak: deck.peakRight)
+                    LevelMeter(label: String(localized: "Nivel izquierdo, deck \(deck.name)"), peak: deck.peakLeft)
+                    LevelMeter(label: String(localized: "Nivel derecho, deck \(deck.name)"), peak: deck.peakRight)
                 }
                 .frame(width: 16)
                 Fader(
-                    label: "Volumen, deck \(deck.name)",
+                    label: String(localized: "Volumen, deck \(deck.name)"),
                     value: Binding(get: { deck.faderPosition }, set: { deck.setFaderPosition($0) }),
                     tint: tint
                 )

@@ -8,7 +8,7 @@ struct BootSequence: View {
     @State private var lines = 0
     @State private var finished = false
 
-    private static let reports = ["MOTOR DE AUDIO", "BIBLIOTECA", "CONTROLADORES", "COPILOTO"]
+    private static let reports = [String(localized: "MOTOR DE AUDIO"), String(localized: "BIBLIOTECA"), String(localized: "CONTROLADORES"), String(localized: "COPILOTO")]
 
     var body: some View {
         if !finished {

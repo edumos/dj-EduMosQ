@@ -15,13 +15,13 @@ struct GraphicEQView: View {
 
     /// Gains from 31 Hz to 16 kHz.
     private static let presets: [Preset] = [
-        Preset(name: "Plano", decibels: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
-        Preset(name: "Más graves", decibels: [5, 5, 4, 2, 0, 0, 0, 0, 0, 0]),
-        Preset(name: "Más agudos", decibels: [0, 0, 0, 0, 0, 0, 2, 3, 4, 5]),
-        Preset(name: "Club", decibels: [4, 4, 2, 0, -2, -2, 0, 2, 3, 3]),
-        Preset(name: "Voces", decibels: [-3, -2, -1, 0, 2, 4, 4, 2, 0, -1]),
-        Preset(name: "Altavoz pequeño", decibels: [-9, -3, 3, 3, 0, 0, 1, 2, 2, 1]),
-        Preset(name: "Noche (menos graves)", decibels: [-9, -7, -5, -2, 0, 0, 0, 0, 0, 0]),
+        Preset(name: String(localized: "Plano"), decibels: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
+        Preset(name: String(localized: "Más graves"), decibels: [5, 5, 4, 2, 0, 0, 0, 0, 0, 0]),
+        Preset(name: String(localized: "Más agudos"), decibels: [0, 0, 0, 0, 0, 0, 2, 3, 4, 5]),
+        Preset(name: String(localized: "Club"), decibels: [4, 4, 2, 0, -2, -2, 0, 2, 3, 3]),
+        Preset(name: String(localized: "Voces"), decibels: [-3, -2, -1, 0, 2, 4, 4, 2, 0, -1]),
+        Preset(name: String(localized: "Altavoz pequeño"), decibels: [-9, -3, 3, 3, 0, 0, 1, 2, 2, 1]),
+        Preset(name: String(localized: "Noche (menos graves)"), decibels: [-9, -7, -5, -2, 0, 0, 0, 0, 0, 0]),
     ]
 
     var body: some View {
@@ -107,7 +107,7 @@ struct GraphicEQView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Fader(
-                label: "Banda de \(Self.spokenFrequency(band))",
+                label: String(localized: "Banda de \(Self.spokenFrequency(band))"),
                 value: Binding(
                     get: { mixer.graphicEQ[band] },
                     set: { mixer.setGraphicEQBand(band, decibels: Self.snapped($0)) }
@@ -144,7 +144,7 @@ struct GraphicEQView: View {
 
     private static func spokenFrequency(_ band: Int) -> String {
         let frequency = MixerEngine.graphicEQFrequencies[band]
-        if frequency >= 1000 { return "\(Int((frequency / 1000).rounded())) kilohercios" }
-        return "\(Int(frequency.rounded())) hercios"
+        if frequency >= 1000 { return String(localized: "\(Int((frequency / 1000).rounded())) kilohercios") }
+        return String(localized: "\(Int(frequency.rounded())) hercios")
     }
 }

@@ -25,13 +25,13 @@ struct TransitionButton: View {
     }
 
     private var title: String {
-        guard let advice = assistant.advice else { return "Mezcla" }
-        if assistant.isArmed { return "Entra sola en \(Self.beats(advice))" }
+        guard let advice = assistant.advice else { return String(localized: "Mezcla") }
+        if assistant.isArmed { return String(localized: "Entra sola en \(Self.beats(advice))") }
         switch advice.timing {
-        case .now: return "¡Entra ahora!"
-        case .late: return "Sin frases"
-        case .unknown: return "Mezcla"
-        case .wait, .soon: return "Frase en \(Self.beats(advice))"
+        case .now: return String(localized: "¡Entra ahora!")
+        case .late: return String(localized: "Sin frases")
+        case .unknown: return String(localized: "Mezcla")
+        case .wait, .soon: return String(localized: "Frase en \(Self.beats(advice))")
         }
     }
 
@@ -106,14 +106,14 @@ struct TransitionDetail: View {
         let names = "\(Self.keyName(advice.outgoingKey)) → \(Self.keyName(advice.incomingKey))"
         switch advice.harmony {
         case .compatible:
-            return row("checkmark.circle.fill", .green, names, "Tonalidades compatibles: puedes mezclar melodías.")
+            return row("checkmark.circle.fill", .green, names, String(localized: "Tonalidades compatibles: puedes mezclar melodías."))
         case .clash:
             return row(
                 "exclamationmark.triangle.fill", .orange, names,
-                "Las tonalidades chocan: mezcla rápido o solo sobre la percusión."
+                String(localized: "Las tonalidades chocan: mezcla rápido o solo sobre la percusión.")
             )
         case .unknown:
-            return row("questionmark.circle", .secondary, names, "Falta la tonalidad de alguna pista.")
+            return row("questionmark.circle", .secondary, names, String(localized: "Falta la tonalidad de alguna pista."))
         }
     }
 
@@ -121,13 +121,15 @@ struct TransitionDetail: View {
     private func tempoRow(_ advice: TransitionAdvice) -> some View {
         if let difference = advice.tempoDifferencePercent {
             if advice.tempoMatched {
-                row("checkmark.circle.fill", .green, "Tempo igualado", "Las dos pistas van a la misma velocidad.")
+                row("checkmark.circle.fill", .green, String(localized: "Tempo igualado"), String(localized: "Las dos pistas van a la misma velocidad."))
             } else {
                 HStack(alignment: .top) {
                     row(
                         "metronome.fill", .orange,
                         String(format: "Tempo: %+.1f %%", difference),
-                        "La pista que entra va más \(difference > 0 ? "rápida" : "lenta")."
+                        difference > 0
+                            ? String(localized: "La pista que entra va más rápida.")
+                            : String(localized: "La pista que entra va más lenta.")
                     )
                     Spacer(minLength: 8)
                     Button("Igualar") { assistant.matchTempo() }
@@ -135,7 +137,7 @@ struct TransitionDetail: View {
                 }
             }
         } else {
-            row("questionmark.circle", .secondary, "Tempo desconocido", "Falta el BPM de alguna pista.")
+            row("questionmark.circle", .secondary, String(localized: "Tempo desconocido"), String(localized: "Falta el BPM de alguna pista."))
         }
     }
 
@@ -143,19 +145,19 @@ struct TransitionDetail: View {
     private func phraseRow(_ advice: TransitionAdvice) -> some View {
         switch advice.timing {
         case .unknown:
-            row("questionmark.circle", .secondary, "Sin rejilla de beats", "No se pueden contar las frases de la pista que suena.")
+            row("questionmark.circle", .secondary, String(localized: "Sin rejilla de beats"), String(localized: "No se pueden contar las frases de la pista que suena."))
         case .late:
             row(
-                "exclamationmark.triangle.fill", .red, "Ya no queda una frase entera",
-                "La pista está terminando: entra cuanto antes."
+                "exclamationmark.triangle.fill", .red, String(localized: "Ya no queda una frase entera"),
+                String(localized: "La pista está terminando: entra cuanto antes.")
             )
         case .now:
-            row("play.circle.fill", .green, "¡Entra ahora!", "Acaba de empezar una frase.")
+            row("play.circle.fill", .green, String(localized: "¡Entra ahora!"), String(localized: "Acaba de empezar una frase."))
         case .wait, .soon:
             VStack(alignment: .leading, spacing: 6) {
                 row(
                     "music.note", advice.timing == .soon ? .yellow : .secondary,
-                    "Próxima frase en \(TransitionButton.beats(advice)) beats",
+                    String(localized: "Próxima frase en \(TransitionButton.beats(advice)) beats"),
                     Self.remaining(advice)
                 )
                 ProgressView(value: Self.phraseProgress(advice))
@@ -170,7 +172,7 @@ struct TransitionDetail: View {
             Button {
                 assistant.setArmed(!assistant.isArmed)
             } label: {
-                Text(assistant.isArmed ? "Cancelar la entrada automática" : "Entrar sola en la próxima frase")
+                Text(assistant.isArmed ? String(localized: "Cancelar la entrada automática") : String(localized: "Entrar sola en la próxima frase"))
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
@@ -191,9 +193,9 @@ struct TransitionDetail: View {
     private static func remaining(_ advice: TransitionAdvice) -> String {
         guard let phrases = advice.phrasesLeft else { return "" }
         switch phrases {
-        case 0: return "Es la última frase de la pista."
-        case 1: return "Después queda 1 frase para mezclar."
-        default: return "Después quedan \(phrases) frases para mezclar."
+        case 0: return String(localized: "Es la última frase de la pista.")
+        case 1: return String(localized: "Después queda 1 frase para mezclar.")
+        default: return String(localized: "Después quedan \(phrases) frases para mezclar.")
         }
     }
 }

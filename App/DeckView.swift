@@ -50,13 +50,13 @@ struct DeckView: View {
                 .neonGlow(tint, radius: 8)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(deck.title ?? "Sin pista")
+                Text(deck.title ?? String(localized: "Sin pista"))
                     .font(.system(.headline, design: .rounded))
                     .lineLimit(1)
                 if let error = deck.loadError {
                     Text(error).font(.subheadline).foregroundStyle(Neon.red).lineLimit(2)
                 } else {
-                    Text(deck.artist ?? (deck.hasTrack ? "Artista desconocido" : "Elige una pista de la biblioteca"))
+                    Text(deck.artist ?? (deck.hasTrack ? String(localized: "Artista desconocido") : String(localized: "Elige una pista de la biblioteca")))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -94,7 +94,7 @@ struct DeckView: View {
         VStack(spacing: 8) {
             // Pitch-fader convention: pulling down speeds up.
             Fader(
-                label: "Tempo, deck \(deck.name)",
+                label: String(localized: "Tempo, deck \(deck.name)"),
                 value: Binding(get: { deck.tempoSlider }, set: { deck.setTempoSlider($0) }),
                 range: -1...1,
                 defaultValue: 0,
@@ -178,7 +178,7 @@ struct DeckTransport: View {
             HStack(spacing: 10) {
                 Image(systemName: deck.isPlaying ? "pause.fill" : "play.fill")
                     .font(.system(size: 22))
-                Text(deck.isPlaying ? "EN EL AIRE" : "PLAY")
+                Text(deck.isPlaying ? String(localized: "EN EL AIRE") : String(localized: "PLAY"))
                     .font(.system(size: 15, weight: .bold))
                     .tracking(2)
                     .lineLimit(1)
@@ -191,7 +191,7 @@ struct DeckTransport: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(deck.isPlaying ? "Pausa, deck \(deck.name)" : "Reproducir, deck \(deck.name)")
+        .accessibilityLabel(deck.isPlaying ? String(localized: "Pausa, deck \(deck.name)") : String(localized: "Reproducir, deck \(deck.name)"))
     }
 
     private var sync: some View {

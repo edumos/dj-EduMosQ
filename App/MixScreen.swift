@@ -113,13 +113,13 @@ struct MixScreen: View {
                 mixer.toggleRecording()
             } label: {
                 Label(
-                    mixer.recorder.isRecording ? Self.clock(mixer.recorder.elapsed) : "REC",
+                    mixer.recorder.isRecording ? Self.clock(mixer.recorder.elapsed) : String(localized: "REC"),
                     systemImage: mixer.recorder.isRecording ? "stop.circle.fill" : "record.circle"
                 )
                 .monospacedDigit()
             }
             .tint(Neon.red)
-            .accessibilityLabel(mixer.recorder.isRecording ? "Detener la grabación" : "Grabar la mezcla")
+            .accessibilityLabel(mixer.recorder.isRecording ? String(localized: "Detener la grabación") : String(localized: "Grabar la mezcla"))
 
             automixMenu
             Button {
@@ -169,7 +169,7 @@ struct MixScreen: View {
                 }
             }
             .accessibilityLabel("Pantalla del evento")
-            .accessibilityValue(guests.pendingCount > 0 ? "\(guests.pendingCount) de invitados sin atender" : "")
+            .accessibilityValue(guests.pendingCount > 0 ? String(localized: "\(guests.pendingCount) de invitados sin atender") : "")
 
             Button {
                 showsEngineStatus = true
@@ -220,7 +220,7 @@ struct MixScreen: View {
                     if let beats = taste.blendBeats {
                         Text("Mezclas de \(beats) tiempos")
                     }
-                    Text(taste.swapsBass ? "Cambias los graves" : "No tocas los graves")
+                    Text(taste.swapsBass ? String(localized: "Cambias los graves") : String(localized: "No tocas los graves"))
                     if taste.filtersOut {
                         Text("Sacas la pista con filtro")
                     }
@@ -230,7 +230,7 @@ struct MixScreen: View {
             } header: {
                 Text("Tu estilo")
             }
-            Section(automix.mixesLikeDJ ? "Cuando no se puede mezclar al compás" : "Fundido sencillo") {
+            Section(automix.mixesLikeDJ ? String(localized: "Cuando no se puede mezclar al compás") : String(localized: "Fundido sencillo")) {
                 Picker("Duración de la mezcla", selection: $automix.transitionSeconds) {
                     ForEach([4.0, 8.0, 16.0, 32.0], id: \.self) { Text("\(Int($0)) s").tag($0) }
                 }
@@ -274,7 +274,7 @@ struct MixScreen: View {
         }
         .buttonStyle(.plain)
         .tint(chorus.isActive ? Neon.magenta : nil)
-        .accessibilityLabel(chorus.isActive ? "Cancelar el coro" : "Coro: bajar la música para que cante el público")
+        .accessibilityLabel(chorus.isActive ? String(localized: "Cancelar el coro") : String(localized: "Coro: bajar la música para que cante el público"))
     }
 
     /// What the controller's browse knob has selected, shown while it turns.
@@ -285,7 +285,7 @@ struct MixScreen: View {
                 Image(systemName: "music.note.list")
                 VStack(alignment: .leading, spacing: 1) {
                     Text(track.title).font(.headline).lineLimit(1)
-                    Text(track.artist ?? "Artista desconocido").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    Text(track.artist ?? String(localized: "Artista desconocido")).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
                 if let bpm = track.analysis?.bpm {
                     Text(String(format: "%.0f", bpm)).font(.system(.callout, design: .monospaced))
@@ -373,7 +373,7 @@ private struct StageMix: View {
             HStack(spacing: 12) {
                 Text("A").font(.system(size: 14, weight: .heavy)).foregroundStyle(DeckTint.a)
                 Fader(
-                    label: "Crossfader",
+                    label: String(localized: "Crossfader"),
                     value: Binding(get: { mixer.crossfader }, set: { mixer.setCrossfader($0) }),
                     range: -1...1,
                     defaultValue: 0,
@@ -389,7 +389,7 @@ private struct StageMix: View {
 
     private func stage(_ deck: Deck, other: Deck, tint: Color) -> some View {
         VStack(spacing: 10) {
-            Text(deck.title ?? "Sin pista")
+            Text(deck.title ?? String(localized: "Sin pista"))
                 .font(.system(.title3, design: .rounded).weight(.semibold))
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: deck.index == 0 ? .leading : .trailing)
@@ -444,7 +444,7 @@ private struct CompactMix: View {
             HStack(spacing: 12) {
                 playButton(mixer.decks[0], tint: DeckTint.a)
                 Fader(
-                    label: "Crossfader",
+                    label: String(localized: "Crossfader"),
                     value: Binding(get: { mixer.crossfader }, set: { mixer.setCrossfader($0) }),
                     range: -1...1,
                     defaultValue: 0,
@@ -469,6 +469,6 @@ private struct CompactMix: View {
         .buttonStyle(.neon)
         .tint(tint)
         .disabled(!deck.hasTrack)
-        .accessibilityLabel(deck.isPlaying ? "Pausa, deck \(deck.name)" : "Reproducir, deck \(deck.name)")
+        .accessibilityLabel(deck.isPlaying ? String(localized: "Pausa, deck \(deck.name)") : String(localized: "Reproducir, deck \(deck.name)"))
     }
 }

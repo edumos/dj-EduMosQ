@@ -81,8 +81,8 @@ struct PerformancePanel: View {
     }
 
     private func cueLabel(_ pad: Int, _ time: TimeInterval?) -> String {
-        let state = time.map { "en \(Self.clock($0))" } ?? "vacío"
-        return "Hot cue \(pad + 1), deck \(deck.name), \(state)"
+        let state = time.map { String(localized: "en \(Self.clock($0))") } ?? String(localized: "vacío")
+        return String(localized: "Hot cue \(pad + 1), deck \(deck.name), \(state)")
     }
 
     // MARK: - Loop and beat jump
@@ -100,7 +100,7 @@ struct PerformancePanel: View {
                 Button { deck.halveLoop() } label: { Text("½") }
                     .accessibilityLabel("Loop a la mitad, deck \(deck.name)")
                 PadButton(
-                    accessibilityLabel: "Loop de \(Self.beats(deck.loopBeats)) tiempos, deck \(deck.name)",
+                    accessibilityLabel: String(localized: "Loop de \(Self.beats(deck.loopBeats)) tiempos, deck \(deck.name)"),
                     color: WaveformRenderer.loopColor,
                     isLit: deck.isLooping,
                     onPress: { deck.toggleLoop() }
@@ -175,7 +175,7 @@ struct PerformancePanel: View {
             .tint(tint)
 
             Knob(
-                label: "CANTIDAD",
+                label: String(localized: "CANTIDAD"),
                 value: Binding(get: { deck.effectAmount }, set: { deck.setEffectAmount($0) }),
                 range: 0...1,
                 defaultValue: 0.5,
@@ -183,12 +183,12 @@ struct PerformancePanel: View {
             )
 
             PadButton(
-                accessibilityLabel: "Efecto \(deck.effect.label), deck \(deck.name)",
+                accessibilityLabel: String(localized: "Efecto \(deck.effect.label), deck \(deck.name)"),
                 color: tint,
                 isLit: deck.effectEnabled,
                 onPress: { deck.setEffectEnabled(!deck.effectEnabled) }
             ) {
-                Text(deck.effectEnabled ? "ON" : "OFF").font(.system(size: 17, weight: .bold))
+                Text(deck.effectEnabled ? String(localized: "ON") : String(localized: "OFF")).font(.system(size: 17, weight: .bold))
             }
             .frame(maxHeight: 70)
         }
@@ -201,14 +201,14 @@ struct PerformancePanel: View {
         if deck.hasStems {
             HStack(spacing: 14) {
                 Knob(
-                    label: "BATERÍA",
+                    label: String(localized: "BATERÍA"),
                     value: Binding(get: { deck.drumsLevel }, set: { deck.setDrumsLevel($0) }),
                     range: 0...1,
                     defaultValue: 1,
                     tint: tint
                 )
                 Knob(
-                    label: "MELODÍA",
+                    label: String(localized: "MELODÍA"),
                     value: Binding(get: { deck.melodyLevel }, set: { deck.setMelodyLevel($0) }),
                     range: 0...1,
                     defaultValue: 1,
@@ -238,8 +238,8 @@ struct PerformancePanel: View {
                     set: { mixer.setPreparesStems($0) }
                 ))
                 Text(mixer.preparesStems
-                    ? "Vuelve a cargar la pista para separarla. La carga tarda unos segundos más."
-                    : "Separación básica, sin distinguir voces. Usa más memoria y alarga la carga.")
+                    ? String(localized: "Vuelve a cargar la pista para separarla. La carga tarda unos segundos más.")
+                    : String(localized: "Separación básica, sin distinguir voces. Usa más memoria y alarga la carga."))
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)

@@ -21,7 +21,7 @@ struct ControllerSettingsView: View {
             }
 
             Section {
-                Text(controllers.lastInput ?? "Pulsa o mueve un control.")
+                Text(controllers.lastInput ?? String(localized: "Pulsa o mueve un control."))
                     .font(.system(.callout, design: .monospaced))
                     .foregroundStyle(controllers.lastInput == nil ? .secondary : .primary)
             } header: {
@@ -65,7 +65,7 @@ struct ControllerSettingsView: View {
             if isLearning { controllers.cancelLearning() } else { controllers.beginLearning(binding) }
         } label: {
             LabeledContent(Self.label(binding.function)) {
-                Text(isLearning ? "Mueve el control…" : control?.label ?? "Sin asignar")
+                Text(isLearning ? String(localized: "Mueve el control…") : control?.label ?? String(localized: "Sin asignar"))
                     .foregroundStyle(isLearning ? Color.orange : Color.secondary)
             }
         }
@@ -90,44 +90,44 @@ struct ControllerSettingsView: View {
 
     private static func label(_ function: ControlFunction) -> String {
         switch function {
-        case .play: "Reproducir / pausa"
-        case .cue: "Cue"
-        case .sync: "Sync"
-        case .headphoneCue: "Pre-escucha en auriculares"
-        case .load: "Cargar la pista seleccionada"
-        case .slip: "Slip"
-        case .quantize: "Cuantizar"
-        case .keyLock: "Key lock"
-        case .loopIn: "Loop in"
-        case .loopOut: "Loop out"
-        case .loopToggle: "Loop automático"
-        case .loopHalve: "Loop a la mitad"
-        case .loopDouble: "Loop al doble"
-        case .beatJumpBack: "Salto atrás"
-        case .beatJumpForward: "Salto adelante"
-        case .effectToggle: "Efecto sí / no"
-        case .jogTouch: "Plato: tocar"
-        case .hotCue: "Hot cue"
-        case .clearHotCue: "Borrar hot cue"
-        case .loopRoll: "Loop roll"
-        case .volume: "Volumen"
-        case .trim: "Ganancia"
-        case .eqLow: "EQ graves"
-        case .eqMid: "EQ medios"
-        case .eqHigh: "EQ agudos"
-        case .filter: "Filtro"
-        case .tempo: "Tempo"
-        case .effectAmount: "Cantidad de efecto"
-        case .jogScratch: "Plato: girar (scratch)"
-        case .jogBend: "Plato: borde (empujar)"
-        case .crossfader: "Crossfader"
-        case .masterVolume: "Volumen máster"
-        case .phonesVolume: "Volumen de auriculares"
-        case .cueMix: "Mezcla cue / máster"
-        case .browse: "Explorar la biblioteca"
-        case .samplerPad: "Pad del sampler"
-        case .samplerStop: "Parar pad del sampler"
-        case .record: "Grabar"
+        case .play: String(localized: "Reproducir / pausa")
+        case .cue: String(localized: "Cue")
+        case .sync: String(localized: "Sync")
+        case .headphoneCue: String(localized: "Pre-escucha en auriculares")
+        case .load: String(localized: "Cargar la pista seleccionada")
+        case .slip: String(localized: "Slip")
+        case .quantize: String(localized: "Cuantizar")
+        case .keyLock: String(localized: "Key lock")
+        case .loopIn: String(localized: "Loop in")
+        case .loopOut: String(localized: "Loop out")
+        case .loopToggle: String(localized: "Loop automático")
+        case .loopHalve: String(localized: "Loop a la mitad")
+        case .loopDouble: String(localized: "Loop al doble")
+        case .beatJumpBack: String(localized: "Salto atrás")
+        case .beatJumpForward: String(localized: "Salto adelante")
+        case .effectToggle: String(localized: "Efecto sí / no")
+        case .jogTouch: String(localized: "Plato: tocar")
+        case .hotCue: String(localized: "Hot cue")
+        case .clearHotCue: String(localized: "Borrar hot cue")
+        case .loopRoll: String(localized: "Loop roll")
+        case .volume: String(localized: "Volumen")
+        case .trim: String(localized: "Ganancia")
+        case .eqLow: String(localized: "EQ graves")
+        case .eqMid: String(localized: "EQ medios")
+        case .eqHigh: String(localized: "EQ agudos")
+        case .filter: String(localized: "Filtro")
+        case .tempo: String(localized: "Tempo")
+        case .effectAmount: String(localized: "Cantidad de efecto")
+        case .jogScratch: String(localized: "Plato: girar (scratch)")
+        case .jogBend: String(localized: "Plato: borde (empujar)")
+        case .crossfader: String(localized: "Crossfader")
+        case .masterVolume: String(localized: "Volumen máster")
+        case .phonesVolume: String(localized: "Volumen de auriculares")
+        case .cueMix: String(localized: "Mezcla cue / máster")
+        case .browse: String(localized: "Explorar la biblioteca")
+        case .samplerPad: String(localized: "Pad del sampler")
+        case .samplerStop: String(localized: "Parar pad del sampler")
+        case .record: String(localized: "Grabar")
         }
     }
 }

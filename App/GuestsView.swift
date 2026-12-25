@@ -51,7 +51,7 @@ struct GuestsView: View {
                         Text(option.artist)
                     }
                 }
-                Button(poll.isBattle ? "Cerrar y anunciar quién gana" : "Cerrar la votación") { guests.closePoll() }
+                Button(poll.isBattle ? String(localized: "Cerrar y anunciar quién gana") : String(localized: "Cerrar la votación")) { guests.closePoll() }
             } else {
                 Button("Abrir una votación", systemImage: "chart.bar.fill") { guests.openPoll() }
                 if let winner = guests.lastWinner {
@@ -134,7 +134,7 @@ struct GuestsView: View {
                             .frame(width: 96, height: 72)
                             .clipped()
                     }
-                    Text(photo.name.isEmpty ? "Sin nombre" : photo.name)
+                    Text(photo.name.isEmpty ? String(localized: "Sin nombre") : photo.name)
                         .foregroundStyle(photo.name.isEmpty ? .secondary : .primary)
                     Spacer(minLength: 0)
                     Button("Mostrar") { guests.approve(photo) }

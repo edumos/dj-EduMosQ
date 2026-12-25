@@ -95,7 +95,7 @@ final class SessionController {
             lastError = nil
             refreshTaste()
         } catch {
-            lastError = "No se pudo guardar la sesión: \(error.localizedDescription)"
+            lastError = String(localized: "No se pudo guardar la sesión: \(error.localizedDescription)")
         }
     }
 
@@ -107,7 +107,7 @@ final class SessionController {
 
     /// Titles of the session's tracks, for display.
     func trackTitles(of session: MixSession) -> [String] {
-        session.trackIDs.map { library?.library.track($0)?.title ?? "Pista eliminada" }
+        session.trackIDs.map { library?.library.track($0)?.title ?? String(localized: "Pista eliminada") }
     }
 
     // MARK: - Timer
@@ -189,7 +189,7 @@ final class SessionController {
     func replay(_ session: MixSession, recordingAudio: Bool) {
         guard let mixer, let library, replaying == nil else { return }
         guard session.start.decks.count == mixer.decks.count else {
-            lastError = "La sesión no coincide con los decks de esta versión."
+            lastError = String(localized: "La sesión no coincide con los decks de esta versión.")
             return
         }
         if mixer.recorder.isRecording { mixer.toggleRecording() }
@@ -209,7 +209,7 @@ final class SessionController {
                 if deck.isPlaying { deck.togglePlay() }
                 if let id = state.trackID {
                     guard let track = library.library.track(id), await library.load(track, into: deck) else {
-                        self?.failReplay("Falta una de las pistas de la sesión en la biblioteca.", generation)
+                        self?.failReplay(String(localized: "Falta una de las pistas de la sesión en la biblioteca."), generation)
                         return
                     }
                 } else {

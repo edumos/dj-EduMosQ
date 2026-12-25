@@ -18,7 +18,7 @@ struct SamplerView: View {
                 }
                 Spacer(minLength: 0)
                 Fader(
-                    label: "Volumen del sampler",
+                    label: String(localized: "Volumen del sampler"),
                     value: Binding(get: { sampler.volume }, set: { sampler.setVolume($0) }),
                     range: 0...1,
                     defaultValue: 0.8,
@@ -55,7 +55,7 @@ struct SamplerView: View {
     private func padView(_ pad: Sampler.Pad) -> some View {
         let color = WaveformRenderer.hotCueColor(pad.id)
         return PadButton(
-            accessibilityLabel: "Sampler \(pad.id + 1), \(pad.name ?? "vacío")",
+            accessibilityLabel: String(localized: "Sampler \(pad.id + 1), \(pad.name ?? "vacío")"),
             color: color,
             isLit: pad.isPlaying,
             onPress: { sampler.trigger(pad.id) }
@@ -63,7 +63,7 @@ struct SamplerView: View {
             if pad.isLoading {
                 ProgressView()
             } else {
-                Text(pad.name ?? "Vacío")
+                Text(pad.name ?? String(localized: "Vacío"))
                     .font(.system(size: 14, weight: .semibold))
                     .lineLimit(2)
                     .multilineTextAlignment(.center)

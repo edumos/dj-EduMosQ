@@ -27,18 +27,18 @@ struct StageControlView: View {
                         showsFullScreen = true
                     }
                 } header: {
-                    Text(stage.isExternalConnected ? "Pantalla conectada" : "Vista previa")
+                    Text(stage.isExternalConnected ? String(localized: "Pantalla conectada") : String(localized: "Vista previa"))
                 } footer: {
                     Text(stage.isExternalConnected
-                        ? "Esto es lo que ve el público. Comprueba en Ajustes que el sonido sigue saliendo por donde debe."
-                        : "Conecta una tele o un proyector por HDMI, o usa Duplicar pantalla (AirPlay) desde el Centro de control: en lugar de copiar el iPad, mostrará esto.")
+                        ? String(localized: "Esto es lo que ve el público. Comprueba en Ajustes que el sonido sigue saliendo por donde debe.")
+                        : String(localized: "Conecta una tele o un proyector por HDMI, o usa Duplicar pantalla (AirPlay) desde el Centro de control: en lugar de copiar el iPad, mostrará esto."))
                 }
 
                 Section {
                     HStack(spacing: 10) {
-                        momentButton("Pastel", "birthday.cake.fill", .cake)
-                        momentButton("Brindis", "wineglass.fill", .toast)
-                        momentButton("Cuenta atrás", "timer", .countdown)
+                        momentButton(String(localized: "Pastel"), "birthday.cake.fill", .cake)
+                        momentButton(String(localized: "Brindis"), "wineglass.fill", .toast)
+                        momentButton(String(localized: "Cuenta atrás"), "timer", .countdown)
                     }
                     .buttonStyle(.neon)
                     .tint(Neon.amber)
@@ -98,7 +98,7 @@ struct StageControlView: View {
                             matching: .images
                         ) {
                             Label(
-                                stage.photoURLs.isEmpty ? "Elegir fotos" : "Cambiar fotos (\(stage.photoURLs.count))",
+                                stage.photoURLs.isEmpty ? String(localized: "Elegir fotos") : String(localized: "Cambiar fotos (\(stage.photoURLs.count))"),
                                 systemImage: "photo.on.rectangle.angled"
                             )
                         }
@@ -117,7 +117,7 @@ struct StageControlView: View {
 
                 Section {
                     LabeledContent("Retraso de la tele") {
-                        Text(stage.screenDelay == 0 ? "Sin retraso" : String(format: "%.2f s", stage.screenDelay))
+                        Text(stage.screenDelay == 0 ? String(localized: "Sin retraso") : String(format: "%.2f s", stage.screenDelay))
                             .monospacedDigit()
                     }
                     Slider(value: $stage.screenDelay, in: 0...StageController.maximumScreenDelay, step: 0.05)

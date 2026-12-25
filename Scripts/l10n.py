@@ -82,7 +82,7 @@ def literals(source):
                 match = re.search(r"([A-Za-z_][A-Za-z0-9_]*)\(\s*[A-Za-z_]+:\s*$", before)
                 if match and re.search(r"\b(localized|defaultValue):\s*$", before):
                     call = "localized"
-            yield line, "".join(text), call
+            yield line, "".join(text), call, start, j + 1
             i = j + 1
             continue
         i += 1
@@ -91,7 +91,7 @@ def literals(source):
 def is_words(text):
     """Whether a text is something a person reads, rather than a key, a
     symbol name or a format."""
-    plain = re.sub(r"\\\(.*?\)", "", text)
+    plain = re.sub(r"%lld|%@|%%", "", key_of(text))
     if not re.search(r"[A-Za-zÁÉÍÓÚÑáéíóúñ]{2,}", plain):
         return False
     if re.fullmatch(r"[a-z0-9]+([.\-_][a-z0-9]+)+(\.fill)?", plain):  # SF Symbols, keys
@@ -101,7 +101,7 @@ def is_words(text):
     return True
 
 
-INTEGER = re.compile(r"^(Int\(|min\(|max\().*|.*(\.count|\+ 1|pendingCount|lengthBeats|newYear|\.transitions)$|^(score|beats|phrases|failures|failed|count|left|place \+ 1)$")
+INTEGER = re.compile(r"^(Int\(|min\(|max\().*|.*(\.count|\+ 1|pendingCount|lengthBeats|newYear|outputChannelCount|quiz\.answers|\.transitions)$|^(score|beats|phrases|failures|failed|count|left|place \+ 1)$")
 
 
 def key_of(text):
@@ -138,7 +138,7 @@ def key_of(text):
 def scan():
     found = {}
     for path in sorted((ROOT / "App").glob("**/*.swift")):
-        for line, text, call in literals(path.read_text()):
+        for line, text, call, _, _ in literals(path.read_text()):
             if not is_words(text):
                 continue
             kind = "auto" if call in LOOKED_UP else "marked" if call in MARKED else "plain"

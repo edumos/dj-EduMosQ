@@ -21,13 +21,13 @@ struct CopilotMessage: Equatable {
     static func current(advice: TransitionAdvice?, plan: MixPlan?, automixRunning: Bool, armed: Bool) -> CopilotMessage {
         if automixRunning {
             guard let plan else {
-                return CopilotMessage(text: "Automix en marcha. Preparo la siguiente pista.", tone: .info)
+                return CopilotMessage(text: String(localized: "Automix en marcha. Preparo la siguiente pista."), tone: .info)
             }
-            return CopilotMessage(text: "Próxima mezcla: \(describe(plan)).", tone: .info)
+            return CopilotMessage(text: String(localized: "Próxima mezcla: \(describe(plan))."), tone: .info)
         }
         guard let advice else {
             return CopilotMessage(
-                text: "Pon a sonar un deck y carga otra pista: te aviso cuándo mezclar.", tone: .idle
+                text: String(localized: "Pon a sonar un deck y carga otra pista: te aviso cuándo mezclar."), tone: .idle
             )
         }
 
@@ -36,26 +36,26 @@ struct CopilotMessage: Equatable {
         let beats = advice.beatsToNextPhrase.map { Int($0.rounded(.up)) }
         switch advice.timing {
         case .now:
-            parts.append("¡Entra ahora!")
+            parts.append(String(localized: "¡Entra ahora!"))
             tone = .go
         case .soon, .wait:
             if let beats {
-                parts.append(armed ? "Entra sola en \(beats) tiempos." : "Frase en \(beats) tiempos.")
+                parts.append(armed ? String(localized: "Entra sola en \(beats) tiempos.") : String(localized: "Frase en \(beats) tiempos."))
             }
             if advice.timing == .soon { tone = .go }
         case .late:
-            parts.append("Ya no queda una frase entera: haz una mezcla corta.")
+            parts.append(String(localized: "Ya no queda una frase entera: haz una mezcla corta."))
             tone = .warning
         case .unknown:
-            parts.append("Esta pista no tiene rejilla de compás: mezcla de oído.")
+            parts.append(String(localized: "Esta pista no tiene rejilla de compás: mezcla de oído."))
         }
 
         if let from = advice.outgoingKey, let to = advice.incomingKey {
             switch advice.harmony {
             case .compatible:
-                parts.append("Tonalidades compatibles (\(from.camelot) → \(to.camelot)).")
+                parts.append(String(localized: "Tonalidades compatibles (\(from.camelot) → \(to.camelot))."))
             case .clash:
-                parts.append("Las tonalidades chocan (\(from.camelot) → \(to.camelot)).")
+                parts.append(String(localized: "Las tonalidades chocan (\(from.camelot) → \(to.camelot))."))
                 if tone == .info { tone = .warning }
             case .unknown:
                 break
@@ -69,9 +69,9 @@ struct CopilotMessage: Equatable {
 
     static func describe(_ plan: MixPlan) -> String {
         switch plan.style {
-        case .stemSwap: "cambio de melodías, \(plan.lengthBeats) tiempos"
-        case .bassSwap: "cambio de graves, \(plan.lengthBeats) tiempos"
-        case .filterFade: "fundido con filtro, \(Int(plan.lengthSeconds.rounded())) s"
+        case .stemSwap: String(localized: "cambio de melodías, \(plan.lengthBeats) tiempos")
+        case .bassSwap: String(localized: "cambio de graves, \(plan.lengthBeats) tiempos")
+        case .filterFade: String(localized: "fundido con filtro, \(Int(plan.lengthSeconds.rounded())) s")
         }
     }
 }
@@ -144,7 +144,7 @@ struct CopilotBar: View {
                 .buttonStyle(.neon)
                 .accessibilityLabel("Pasar ya a la siguiente pista")
         } else if assistant.advice != nil {
-            Toggle(assistant.isArmed ? "ENTRARÁ SOLA" : "ENTRAR EN LA FRASE", isOn: Binding(
+            Toggle(assistant.isArmed ? String(localized: "ENTRARÁ SOLA") : String(localized: "ENTRAR EN LA FRASE"), isOn: Binding(
                 get: { assistant.isArmed },
                 set: { assistant.setArmed($0) }
             ))

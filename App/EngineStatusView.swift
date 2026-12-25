@@ -45,7 +45,7 @@ struct EngineStatusView: View {
                 }
                 clipURL = output
             } catch {
-                clipError = "No se pudo crear el vídeo: \(error.localizedDescription)"
+                clipError = String(localized: "No se pudo crear el vídeo: \(error.localizedDescription)")
             }
             clipProgress = nil
         }
@@ -55,14 +55,14 @@ struct EngineStatusView: View {
         NavigationStack {
             HUDForm {
                 Section {
-                    LabeledContent("Estado", value: mixer.isRunning ? "En marcha" : "Detenido")
+                    LabeledContent("Estado", value: mixer.isRunning ? String(localized: "En marcha") : String(localized: "Detenido"))
                     LabeledContent("Frecuencia de muestreo", value: "\(Int(mixer.sampleRate)) Hz")
                     LabeledContent("Búfer", value: milliseconds(mixer.bufferDuration))
                     LabeledContent("Latencia de salida", value: milliseconds(mixer.outputLatency))
                     if let error = mixer.lastError {
                         Text(error).foregroundStyle(.red)
                     }
-                    Button(mixer.isRunning ? "Detener" : "Iniciar") {
+                    Button(mixer.isRunning ? String(localized: "Detener") : String(localized: "Iniciar")) {
                         if mixer.isRunning { mixer.stop() } else { mixer.start() }
                     }
                 } header: {
@@ -71,7 +71,7 @@ struct EngineStatusView: View {
 
                 Section {
                     LabeledContent("El sonido sale por", value: mixer.outputName ?? "—")
-                    LabeledContent("Salidas en uso", value: "\(mixer.outputChannelCount) canales")
+                    LabeledContent("Salidas en uso", value: String(localized: "\(mixer.outputChannelCount) canales"))
                     LabeledContent("Elegir la salida") {
                         RoutePicker().frame(width: 44, height: 32)
                     }
@@ -108,8 +108,8 @@ struct EngineStatusView: View {
                     HUDHeader("Auriculares")
                 } footer: {
                     Text(mixer.hasHeadphoneOutput
-                        ? "Máster por las salidas 1-2 y auriculares por las 3-4."
-                        : "Sin una interfaz de cuatro salidas, el split cue envía la pre-escucha al canal izquierdo y el máster al derecho, en mono.")
+                        ? String(localized: "Máster por las salidas 1-2 y auriculares por las 3-4.")
+                        : String(localized: "Sin una interfaz de cuatro salidas, el split cue envía la pre-escucha al canal izquierdo y el máster al derecho, en mono."))
                 }
 
                 Section {
@@ -169,9 +169,9 @@ struct EngineStatusView: View {
                         value: Binding(get: { mixer.masterGain }, set: { mixer.setMasterGain($0) }),
                         in: 0...1
                     )
-                    LevelMeter(label: "Máster izquierdo", peak: mixer.peakLeft, axis: .horizontal)
+                    LevelMeter(label: String(localized: "Máster izquierdo"), peak: mixer.peakLeft, axis: .horizontal)
                         .frame(height: 8)
-                    LevelMeter(label: "Máster derecho", peak: mixer.peakRight, axis: .horizontal)
+                    LevelMeter(label: String(localized: "Máster derecho"), peak: mixer.peakRight, axis: .horizontal)
                         .frame(height: 8)
                 } header: {
                     HUDHeader("Máster")

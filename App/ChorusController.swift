@@ -68,7 +68,7 @@ final class ChorusController {
     /// sides sing one after the other and the louder one wins.
     func start(duel: Bool) {
         guard !isActive, let stage, let deck = stage.leadDeck() else {
-            if !isActive { problem = "Pon a sonar una pista antes de lanzar el coro." }
+            if !isActive { problem = String(localized: "Pon a sonar una pista antes de lanzar el coro.") }
             return
         }
         var show = StageController.ChorusShow(
@@ -139,7 +139,7 @@ final class ChorusController {
         isOpeningMicrophone = true
         defer { isOpeningMicrophone = false }
         guard await AVAudioApplication.requestRecordPermission() else {
-            problem = "Sin permiso para usar el micrófono. Actívalo en Ajustes → Cabina."
+            problem = String(localized: "Sin permiso para usar el micrófono. Actívalo en Ajustes → Cabina.")
             return
         }
         mixer.setMeasuring(true)
@@ -151,7 +151,7 @@ final class ChorusController {
             problem = nil
         } catch {
             mixer.setMeasuring(false)
-            problem = "No se pudo abrir el micrófono para medir a la sala."
+            problem = String(localized: "No se pudo abrir el micrófono para medir a la sala.")
         }
     }
 
@@ -215,17 +215,17 @@ final class ChorusController {
     }
 
     private func finish(_ show: StageController.ChorusShow, title: String, now: Date) {
-        var result = StageController.ChorusResult(title: "¡ASÍ SE CANTA!", start: now)
+        var result = StageController.ChorusResult(title: String(localized: "¡ASÍ SE CANTA!"), start: now)
         if show.measures, !show.scores.isEmpty {
             let best = show.scores.max() ?? 0
             let isRecord = best > 0 && best > (record?.score ?? 0)
             if isRecord { record = Record(score: best, title: title) }
             if show.sides.count == 2, show.scores.count == 2 {
                 let difference = show.scores[0] - show.scores[1]
-                result.title = abs(difference) <= 1 ? "¡EMPATE!" : "¡GANA \(show.sides[difference > 0 ? 0 : 1].uppercased())!"
+                result.title = abs(difference) <= 1 ? String(localized: "¡EMPATE!") : String(localized: "¡GANA \(show.sides[difference > 0 ? 0 : 1].uppercased())!")
                 result.scores = zip(show.sides, show.scores).map { StageController.ChorusScore(name: $0, points: $1) }
             } else {
-                result.title = isRecord ? "¡RÉCORD DE LA NOCHE!" : "¡QUÉ CORO!"
+                result.title = isRecord ? String(localized: "¡RÉCORD DE LA NOCHE!") : String(localized: "¡QUÉ CORO!")
                 result.scores = [StageController.ChorusScore(name: "", points: best)]
             }
             result.isRecord = isRecord

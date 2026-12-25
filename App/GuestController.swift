@@ -18,9 +18,9 @@ struct GuestOverlay {
     var messageStart = Date.distantPast
     /// The vote in progress: titles and votes.
     var poll: [(title: String, votes: Int)] = []
-    var pollTitle = "VOTA LA SIGUIENTE"
+    var pollTitle = String(localized: "VOTA LA SIGUIENTE")
     /// What the code is for, written under it.
-    var caption = "PIDE TU CANCIÓN"
+    var caption = String(localized: "PIDE TU CANCIÓN")
     /// A guest's photo the DJ just approved, and who sent it.
     var photo: UIImage?
     var photoName = ""
@@ -103,7 +103,7 @@ final class GuestController {
     func start() {
         guard listener == nil else { return }
         guard let host = Self.localAddress() else {
-            problem = "El iPad no está en ninguna wifi. Conéctalo a la misma red que los invitados."
+            problem = String(localized: "El iPad no está en ninguna wifi. Conéctalo a la misma red que los invitados.")
             return
         }
         var started: NWListener?
@@ -117,7 +117,7 @@ final class GuestController {
             break
         }
         guard let started else {
-            problem = "No se pudo abrir la página para los invitados."
+            problem = String(localized: "No se pudo abrir la página para los invitados.")
             return
         }
 
@@ -128,7 +128,7 @@ final class GuestController {
             if case .failed = state {
                 Task { @MainActor in
                     self?.stop()
-                    self?.problem = "La página para los invitados dejó de funcionar. Vuelve a activarla."
+                    self?.problem = String(localized: "La página para los invitados dejó de funcionar. Vuelve a activarla.")
                 }
             }
         }
@@ -236,7 +236,7 @@ final class GuestController {
             shownPhoto = nil
         }
         var overlay = GuestOverlay(code: showsMemoryCode ? memoryCode : code, address: address)
-        if showsMemoryCode { overlay.caption = "LLÉVATE EL RECUERDO" }
+        if showsMemoryCode { overlay.caption = String(localized: "LLÉVATE EL RECUERDO") }
         overlay.message = shownMessage
         overlay.messageStart = shownSince
         overlay.photo = shownPhoto
@@ -244,7 +244,7 @@ final class GuestController {
         overlay.photoStart = shownPhotoSince
         if let poll = board.poll {
             overlay.poll = zip(poll.options, poll.votes).map { (title: $0.title, votes: $1) }
-            if poll.isBattle { overlay.pollTitle = "¿QUIÉN GANA?" }
+            if poll.isBattle { overlay.pollTitle = String(localized: "¿QUIÉN GANA?") }
         }
         if let quiz = board.quiz, let phase = board.quizPhase(now: now) {
             var shown = GuestOverlay.Quiz(
@@ -352,7 +352,7 @@ final class GuestController {
         refreshCatalogue()
         let frame = stage.frame(at: Date())
         guard frame.isPlaying, let title = frame.title else {
-            gameProblem = "Pon a sonar una pista antes de empezar la ronda."
+            gameProblem = String(localized: "Pon a sonar una pista antes de empezar la ronda.")
             return
         }
         // Three other titles from the library to choose among.
@@ -363,7 +363,7 @@ final class GuestController {
             decoys.append(candidate)
         }
         guard decoys.count == 3 else {
-            gameProblem = "Hacen falta al menos cuatro pistas distintas en la biblioteca."
+            gameProblem = String(localized: "Hacen falta al menos cuatro pistas distintas en la biblioteca.")
             return
         }
         var options = decoys
@@ -387,7 +387,7 @@ final class GuestController {
     func openBattle(_ first: String, _ second: String) {
         let sides = [first, second].map { $0.trimmingCharacters(in: .whitespaces) }
         guard sides.allSatisfy({ !$0.isEmpty }), sides[0] != sides[1] else {
-            gameProblem = "Escribe dos nombres distintos para la batalla."
+            gameProblem = String(localized: "Escribe dos nombres distintos para la batalla.")
             return
         }
         gameProblem = nil
@@ -440,7 +440,7 @@ final class GuestController {
             // A battle ends with the result on the big screen.
             let most = poll.votes.max() ?? 0
             let leaders = poll.options.indices.filter { poll.votes[$0] == most }
-            let text = leaders.count == 1 ? "¡Gana \(poll.options[leaders[0]].title)!" : "¡Empate!"
+            let text = leaders.count == 1 ? String(localized: "¡Gana \(poll.options[leaders[0]].title)!") : String(localized: "¡Empate!")
             shownMessage = GuestBoard.Message(id: 0, name: "", text: text)
             shownSince = Date()
             board.closePoll()

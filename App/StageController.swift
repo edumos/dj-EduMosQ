@@ -41,22 +41,22 @@ final class StageController {
 
         var label: String {
             switch self {
-            case .party: "Fiesta"
-            case .birthday: "Cumpleaños"
-            case .newYear: "Fin de año"
-            case .graduation: "Graduación"
-            case .wedding: "Boda"
+            case .party: String(localized: "Fiesta")
+            case .birthday: String(localized: "Cumpleaños")
+            case .newYear: String(localized: "Fin de año")
+            case .graduation: String(localized: "Graduación")
+            case .wedding: String(localized: "Boda")
             }
         }
 
         /// What goes on screen until the user writes something else.
         var defaultTitle: String {
             switch self {
-            case .party: "¡Que empiece la fiesta!"
-            case .birthday: "¡Feliz cumpleaños!"
-            case .newYear: "¡Feliz año nuevo!"
-            case .graduation: "¡Felicidades, graduados!"
-            case .wedding: "¡Vivan los novios!"
+            case .party: String(localized: "¡Que empiece la fiesta!")
+            case .birthday: String(localized: "¡Feliz cumpleaños!")
+            case .newYear: String(localized: "¡Feliz año nuevo!")
+            case .graduation: String(localized: "¡Felicidades, graduados!")
+            case .wedding: String(localized: "¡Vivan los novios!")
             }
         }
     }
@@ -68,9 +68,9 @@ final class StageController {
 
         var label: String {
             switch self {
-            case .visuals: "Visuales"
-            case .photos: "Fotos"
-            case .camera: "Cámara"
+            case .visuals: String(localized: "Visuales")
+            case .photos: String(localized: "Fotos")
+            case .camera: String(localized: "Cámara")
             }
         }
     }
@@ -319,7 +319,7 @@ final class StageController {
             return failures
         }.value
         photoURLs = Self.savedPhotos()
-        photoError = failed > 0 ? "No se pudieron usar \(failed) foto(s)." : nil
+        photoError = failed > 0 ? String(localized: "No se pudieron usar \(failed) foto(s).") : nil
     }
 
     /// Adds one picture to the end of the photo wall, e.g. one a guest sent.
@@ -327,7 +327,7 @@ final class StageController {
     /// here, so only the pixels are kept. Returns the picture as saved.
     func addPhoto(_ data: Data) async -> UIImage? {
         guard photoURLs.count < Self.maximumPhotosWithGuests else {
-            photoError = "El muro de fotos está lleno."
+            photoError = String(localized: "El muro de fotos está lleno.")
             return nil
         }
         let folder = Self.photoFolder
@@ -342,7 +342,7 @@ final class StageController {
             return scaled
         }.value
         photoURLs = Self.savedPhotos()
-        if saved == nil { photoError = "Esa foto no se pudo usar." }
+        if saved == nil { photoError = String(localized: "Esa foto no se pudo usar.") }
         return saved
     }
 
