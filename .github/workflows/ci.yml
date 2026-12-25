@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
 
+# A newer push makes the runs of older ones pointless.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-and-test:
     # Two runner types with separate queues: GitHub's Apple-silicon pool is

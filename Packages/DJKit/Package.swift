@@ -23,6 +23,7 @@ let package = Package(
         .target(name: "Controllers"),
         .testTarget(name: "ControllersTests", dependencies: ["Controllers"]),
         .testTarget(name: "DJCoreTests", dependencies: ["DJCore"]),
+        .testTarget(name: "AudioEngineTests", dependencies: ["AudioEngine"]),
         .testTarget(name: "AnalysisTests", dependencies: ["Analysis"]),
         .testTarget(name: "MusicLibraryTests", dependencies: ["MusicLibrary", "Analysis"]),
     ],

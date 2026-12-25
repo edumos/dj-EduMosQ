@@ -5,6 +5,49 @@ import SwiftUI
 /// the output chain on a real device.
 struct EngineStatusView: View {
     @Environment(MixerEngine.self) private var mixer
+    @State private var clipURL: URL?
+    @State private var clipProgress: Double?
+    @State private var clipError: String?
+
+    /// Makes a vertical video of the recording's most energetic minute.
+    @ViewBuilder
+    private func clipRows(for recording: URL) -> some View {
+        if let clipProgress {
+            ProgressView("Creando el vídeo…", value: clipProgress)
+        } else {
+            Button("Crear vídeo para redes (1 minuto)", systemImage: "film") {
+                makeClip(from: recording)
+            }
+            .disabled(mixer.recorder.isRecording)
+        }
+        if let clipURL {
+            ShareLink("Compartir el vídeo", item: clipURL)
+        }
+        if let clipError {
+            Text(clipError).foregroundStyle(.red)
+        }
+    }
+
+    private func makeClip(from recording: URL) {
+        let output = FileManager.default.temporaryDirectory.appendingPathComponent("Cabina-clip.mp4")
+        let options = ClipExporter.Options(title: recording.deletingPathExtension().lastPathComponent)
+        clipURL = nil
+        clipError = nil
+        clipProgress = 0
+        Task {
+            do {
+                try await ClipExporter.export(audio: recording, to: output, options: options) { value in
+                    Task { @MainActor in
+                        if clipProgress != nil { clipProgress = value }
+                    }
+                }
+                clipURL = output
+            } catch {
+                clipError = "No se pudo crear el vídeo: \(error.localizedDescription)"
+            }
+            clipProgress = nil
+        }
+    }
 
     var body: some View {
         NavigationStack {
@@ -53,6 +96,7 @@ struct EngineStatusView: View {
                     if let url = mixer.recorder.lastFileURL {
                         LabeledContent("Última", value: url.lastPathComponent)
                         ShareLink("Compartir la última grabación", item: url)
+                        clipRows(for: url)
                     }
                     if let error = mixer.recorder.lastError {
                         Text(error).foregroundStyle(.red)
