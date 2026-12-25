@@ -17,7 +17,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-latest, macos-15-intel]
+        # xcode-27 checks the code against the SDK that App Store uploads
+        # must use from April 2027.
+        runner: [macos-latest, macos-15-intel, xcode-27]
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v5
