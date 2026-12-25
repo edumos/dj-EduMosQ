@@ -21,7 +21,9 @@ permissions:
 
 jobs:
   upload:
-    runs-on: macos-latest
+    # The Intel runners get picked up reliably; the Apple silicon ones are
+    # often short of capacity. This image carries a current Xcode as well.
+    runs-on: macos-15-intel
     timeout-minutes: 100
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
