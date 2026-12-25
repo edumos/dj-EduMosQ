@@ -1,0 +1,157 @@
+import Analysis
+import XCTest
+
+final class TransitionPlannerTests: XCTestCase {
+    /// A track at 120 BPM drawn at ten columns a beat: 32 beats of intro (plus
+    /// `lead` extra beats before the phrase grid starts), 64 at full energy,
+    /// a 32-beat breakdown, 64 at full energy and a 32-beat outro.
+    private func waveform(lead: Int = 0) -> WaveformData {
+        let parts: [(beats: Int, low: UInt8, mid: UInt8, high: UInt8)] = [
+            (32 + lead, 40, 120, 120), (64, 200, 200, 200), (32, 10, 150, 100),
+            (64, 200, 200, 200), (32, 60, 80, 80),
+        ]
+        var low: [UInt8] = [], mid: [UInt8] = [], high: [UInt8] = []
+        for part in parts {
+            low += [UInt8](repeating: part.low, count: part.beats * 10)
+            mid += [UInt8](repeating: part.mid, count: part.beats * 10)
+            high += [UInt8](repeating: part.high, count: part.beats * 10)
+        }
+        return WaveformData(columnsPerSecond: 20, low: low, mid: mid, high: high)
+    }
+
+    private let grid = AnalysisResult(bpm: 120, firstBeatOffset: 0, key: nil)
+
+    private func structure(lead: Int = 0) -> TrackStructure? {
+        let waveform = waveform(lead: lead)
+        return TrackStructure.analyse(
+            waveform: waveform, analysis: grid, duration: Double(waveform.columnCount) / 20
+        )
+    }
+
+    private func side(
+        bpm: Double? = 120, key: MusicalKey? = nil, stems: Bool = false, cue: TimeInterval? = nil
+    ) -> MixSide {
+        MixSide(duration: 112, bpm: bpm, key: key, structure: structure(), hasStems: stems, cuePoint: cue)
+    }
+
+    func testFindsTheSections() throws {
+        let found = try XCTUnwrap(structure())
+        XCTAssertEqual(found.totalBeats, 224)
+        XCTAssertEqual(found.phraseOffset, 0)
+        XCTAssertEqual(found.sections, [
+            .init(kind: .intro, startBeat: 0, beats: 32),
+            .init(kind: .peak, startBeat: 32, beats: 64),
+            .init(kind: .breakdown, startBeat: 96, beats: 32),
+            .init(kind: .peak, startBeat: 128, beats: 64),
+            .init(kind: .outro, startBeat: 192, beats: 32),
+        ])
+        XCTAssertEqual(found.introBeats, 32)
+        XCTAssertEqual(found.outroStartBeat, 192)
+        XCTAssertEqual(found.outroBeats, 32)
+        XCTAssertEqual(found.mixInTime, 0, accuracy: 1e-9)
+        XCTAssertEqual(found.time(ofBeat: 192), 96, accuracy: 1e-9)
+        XCTAssertEqual(found.lastPhraseStart(leaving: 32), 192)
+        XCTAssertGreaterThan(found.energy, 0.3)
+        XCTAssertLessThan(found.energy, 0.8)
+    }
+
+    func testFindsPhrasesThatDoNotStartOnTheFirstBeat() throws {
+        let found = try XCTUnwrap(structure(lead: 4))
+        XCTAssertEqual(found.phraseOffset, 4)
+        XCTAssertEqual(found.introBeats, 32)
+        XCTAssertEqual(found.outroStartBeat, 196)
+        XCTAssertEqual(found.mixInTime, 2, accuracy: 1e-9)
+    }
+
+    func testNeedsABeatGridAndSomeLength() {
+        let waveform = waveform()
+        let noTempo = AnalysisResult(bpm: nil, firstBeatOffset: 0, key: nil)
+        XCTAssertNil(TrackStructure.analyse(waveform: waveform, analysis: noTempo, duration: 112))
+        XCTAssertNil(TrackStructure.analyse(waveform: waveform, analysis: grid, duration: 20))
+        XCTAssertEqual(TrackStructure.energy(of: waveform), try XCTUnwrap(structure()).energy, accuracy: 0.01)
+    }
+
+    func testBlendsOverTheOutroAndTheIntro() {
+        let plan = TransitionPlanner.plan(outgoing: side(), incoming: side())
+        XCTAssertEqual(plan.style, .bassSwap)
+        XCTAssertTrue(plan.matchesTempo)
+        XCTAssertEqual(plan.lengthBeats, 32)
+        XCTAssertEqual(plan.startTime, 96, accuracy: 1e-9) // where the outro starts
+        XCTAssertEqual(plan.lengthSeconds, 16, accuracy: 1e-9)
+        XCTAssertEqual(plan.incomingStart, 0, accuracy: 1e-9)
+
+        // A start point chosen by the user wins.
+        let cued = TransitionPlanner.plan(outgoing: side(), incoming: side(cue: 5))
+        XCTAssertEqual(cued.incomingStart, 5, accuracy: 1e-9)
+    }
+
+    func testClashingKeysGetAShortBlendUnlessStemsKeepMelodiesApart() {
+        let c = MusicalKey(tonic: 0, isMinor: false)
+        let fSharp = MusicalKey(tonic: 6, isMinor: false)
+        let plan = TransitionPlanner.plan(outgoing: side(key: c), incoming: side(key: fSharp))
+        XCTAssertEqual(plan.style, .bassSwap)
+        XCTAssertEqual(plan.lengthBeats, 16)
+        XCTAssertEqual(plan.startTime, 96, accuracy: 1e-9)
+        // The new track starts half way through its intro, to end it with the mix.
+        XCTAssertEqual(plan.incomingStart, 8, accuracy: 1e-9)
+
+        let stems = TransitionPlanner.plan(
+            outgoing: side(key: c, stems: true), incoming: side(key: fSharp, stems: true)
+        )
+        XCTAssertEqual(stems.style, .stemSwap)
+        XCTAssertEqual(stems.lengthBeats, 32)
+    }
+
+    func testFadesWhenTemposAreTooFarApart() {
+        let plan = TransitionPlanner.plan(outgoing: side(), incoming: side(bpm: 140), fadeSeconds: 8)
+        XCTAssertEqual(plan.style, .filterFade)
+        XCTAssertFalse(plan.matchesTempo)
+        XCTAssertEqual(plan.lengthSeconds, 8, accuracy: 1e-9)
+        XCTAssertEqual(plan.startTime, 104, accuracy: 1e-9) // on a phrase
+        XCTAssertEqual(plan.lengthBeats, 0)
+
+        // Half or double time counts as the same tempo.
+        XCTAssertEqual(TransitionPlanner.plan(outgoing: side(), incoming: side(bpm: 60)).style, .bassSwap)
+        // No beat grid at all.
+        let unknown = MixSide(duration: 100, bpm: nil, key: nil, structure: nil)
+        let fade = TransitionPlanner.plan(outgoing: unknown, incoming: side(), fadeSeconds: 8)
+        XCTAssertEqual(fade.style, .filterFade)
+        XCTAssertEqual(fade.startTime, 92, accuracy: 1e-9)
+    }
+
+    func testControlsThroughABassSwap() {
+        let start = TransitionPlanner.controls(style: .bassSwap, progress: 0)
+        XCTAssertEqual(start.crossfade, 0, accuracy: 1e-9)
+        XCTAssertEqual(start.incomingLow, -1)
+        XCTAssertEqual(start.outgoingLow, 0)
+
+        let before = TransitionPlanner.controls(style: .bassSwap, progress: 0.49)
+        XCTAssertEqual(before.crossfade, 0.5, accuracy: 1e-9)
+        XCTAssertEqual(before.incomingLow, -1)
+
+        let after = TransitionPlanner.controls(style: .bassSwap, progress: 0.6)
+        XCTAssertEqual(after.incomingLow, 0)
+        XCTAssertEqual(after.outgoingLow, -1)
+        XCTAssertEqual(after.incomingMelody, 1) // stems untouched
+
+        let end = TransitionPlanner.controls(style: .bassSwap, progress: 1)
+        XCTAssertEqual(end.crossfade, 1, accuracy: 1e-9)
+        XCTAssertEqual(end.outgoingHigh, -0.5, accuracy: 1e-6)
+    }
+
+    func testOtherStyles() {
+        let stemsStart = TransitionPlanner.controls(style: .stemSwap, progress: 0.2)
+        XCTAssertEqual(stemsStart.incomingMelody, 0)
+        XCTAssertEqual(stemsStart.outgoingMelody, 1)
+        let stemsEnd = TransitionPlanner.controls(style: .stemSwap, progress: 0.8)
+        XCTAssertEqual(stemsEnd.incomingMelody, 1)
+        XCTAssertEqual(stemsEnd.outgoingMelody, 0)
+
+        let fade = TransitionPlanner.controls(style: .filterFade, progress: 0.5)
+        XCTAssertEqual(fade.crossfade, 0.5, accuracy: 1e-9)
+        XCTAssertEqual(fade.outgoingFilter, 0.375, accuracy: 1e-6)
+        XCTAssertEqual(fade.outgoingLow, 0)
+        // Out of range is clamped.
+        XCTAssertEqual(TransitionPlanner.controls(style: .filterFade, progress: 3).crossfade, 1, accuracy: 1e-9)
+    }
+}

@@ -60,6 +60,12 @@ Cada punto es algo que las pruebas automáticas no cubren. Anota lo que falle.
       grabadas y comprueba que suena igual; prueba "Tomar el control".
 - [ ] Aprender: los cuatro ejercicios se pueden completar y el medidor de
       desfase coincide con lo que oyes.
+- [ ] Automix en modo DJ (Biblioteca → una playlist → Automix): el orden
+      agrupa tempos y tonalidades y sube de energía; cada mezcla entra a
+      compás al empezar una frase, cambia los graves a mitad y no se oyen dos
+      bombos desfasados. Con stems activados, tampoco dos melodías a la vez.
+      Comprueba también pistas de tempos muy distintos (fundido con filtro) y
+      "Pasar a la siguiente".
 - [ ] Vídeo para redes: se crea desde Ajustes → Grabación y se reproduce en
       Fotos con imagen y sonido.
 

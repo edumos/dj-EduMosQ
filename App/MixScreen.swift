@@ -147,11 +147,24 @@ struct MixScreen: View {
             } else {
                 Text("Para empezar, abre la biblioteca y elige Automix en la lista que quieras.")
             }
-            Picker("Duración de la mezcla", selection: $automix.transitionSeconds) {
-                ForEach([4.0, 8.0, 16.0, 32.0], id: \.self) { Text("\(Int($0)) s").tag($0) }
+            if automix.isRunning, let plan = automix.plan {
+                Text("Próxima mezcla: \(Self.describe(plan))")
             }
-            Toggle("Igualar tempo y compás", isOn: $automix.matchesTempo)
-            Toggle("Orden aleatorio", isOn: $automix.shuffles)
+            Section("Modo DJ") {
+                Toggle("Mezclar como un DJ", isOn: $automix.mixesLikeDJ)
+                Toggle("Ordenar por tempo, tonalidad y energía", isOn: $automix.plansOrder)
+            }
+            Section(automix.mixesLikeDJ ? "Cuando no se puede mezclar al compás" : "Fundido sencillo") {
+                Picker("Duración de la mezcla", selection: $automix.transitionSeconds) {
+                    ForEach([4.0, 8.0, 16.0, 32.0], id: \.self) { Text("\(Int($0)) s").tag($0) }
+                }
+                if !automix.mixesLikeDJ {
+                    Toggle("Igualar tempo y compás", isOn: $automix.matchesTempo)
+                }
+                if !automix.plansOrder {
+                    Toggle("Orden aleatorio", isOn: $automix.shuffles)
+                }
+            }
         } label: {
             Label("Automix", systemImage: automix.isRunning ? "wand.and.stars" : "wand.and.stars.inverse")
                 .neonChip(isOn: automix.isRunning)
@@ -190,6 +203,14 @@ struct MixScreen: View {
     private static func clock(_ seconds: TimeInterval) -> String {
         let whole = Int(seconds)
         return String(format: "%02d:%02d", whole / 60, whole % 60)
+    }
+
+    private static func describe(_ plan: MixPlan) -> String {
+        switch plan.style {
+        case .stemSwap: "cambio de melodías, \(plan.lengthBeats) tiempos"
+        case .bassSwap: "cambio de graves, \(plan.lengthBeats) tiempos"
+        case .filterFade: "fundido con filtro, \(Int(plan.lengthSeconds.rounded())) s"
+        }
     }
 }
 

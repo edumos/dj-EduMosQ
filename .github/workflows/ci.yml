@@ -25,6 +25,9 @@ jobs:
         # must use from April 2027.
         runner: [macos-latest, macos-15-intel, xcode-27]
     runs-on: ${{ matrix.runner }}
+    # The Xcode 27 machines are new and often unavailable: their result is
+    # information, not a verdict on the change.
+    continue-on-error: ${{ matrix.runner == 'xcode-27' }}
     steps:
       - uses: actions/checkout@v5
 

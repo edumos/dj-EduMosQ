@@ -44,7 +44,24 @@ public struct Automix: Equatable, Sendable {
         case mixing(from: Int, to: Int)
     }
 
+    /// When to leave the playing track and for how long to mix, worked out by
+    /// the app for this pair of tracks.
+    public struct PlannedMix: Equatable, Sendable {
+        /// Seconds before the end of the playing track at which the mix starts.
+        public var startRemaining: TimeInterval
+        /// Length of the mix, in seconds.
+        public var length: TimeInterval
+
+        public init(startRemaining: TimeInterval, length: TimeInterval) {
+            self.startRemaining = startRemaining
+            self.length = length
+        }
+    }
+
     public var settings = AutomixSettings()
+    /// Replaces `settings.transitionSeconds` for the next mix. Cleared when
+    /// that mix starts.
+    public var plannedMix: PlannedMix?
     public private(set) var phase = Phase.off
     public private(set) var queue: [UUID] = []
     /// Index in `queue` of the next track that has not been sent to a deck.
@@ -70,6 +87,9 @@ public struct Automix: Equatable, Sendable {
 
     public var isRunning: Bool { phase != .off }
 
+    /// Whether the next track is loaded and waiting for its moment.
+    public var isIncomingReady: Bool { incoming?.status == .ready }
+
     /// The track that will play next: loaded and waiting, or still in the queue.
     public var upNext: UUID? {
         if case .mixing = phase { return nextIndex < queue.count ? queue[nextIndex] : nil }
@@ -86,6 +106,7 @@ public struct Automix: Equatable, Sendable {
         nextIndex = 0
         incoming = nil
         skipRequested = false
+        plannedMix = nil
 
         if let playing = decks.firstIndex(where: \.isPlaying) {
             phase = .playing(deck: playing)
@@ -99,6 +120,7 @@ public struct Automix: Equatable, Sendable {
         phase = .off
         incoming = nil
         skipRequested = false
+        plannedMix = nil
     }
 
     /// Moves on to the next track now, with a short crossfade.
@@ -157,10 +179,15 @@ public struct Automix: Equatable, Sendable {
             }
             guard incoming.status == .ready else { return [] }
 
-            let ending = current.remaining <= settings.transitionSeconds
+            // A skip does not wait for the planned moment.
+            let planned = skipRequested ? nil : plannedMix
+            let ending = current.remaining <= (planned?.startRemaining ?? settings.transitionSeconds)
             guard ending || skipRequested || !current.isPlaying else { return [] }
-            let wanted = skipRequested ? min(settings.transitionSeconds, 4) : settings.transitionSeconds
+            let wanted = skipRequested
+                ? min(settings.transitionSeconds, 4)
+                : (planned?.length ?? settings.transitionSeconds)
             skipRequested = false
+            plannedMix = nil
             self.incoming = nil
             mixStartRemaining = max(current.remaining, 0)
             mixLength = max(min(wanted, mixStartRemaining), 0.01)

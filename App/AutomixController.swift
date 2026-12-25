@@ -1,16 +1,37 @@
+import Analysis
 import AudioEngine
 import Foundation
 import MusicLibrary
 import Observation
 
-/// Runs automix: feeds the decks' state to the `Automix` logic ten times a
-/// second and carries out what it asks for.
+/// Runs automix: feeds the decks' state to the `Automix` logic twenty times a
+/// second and carries out what it asks for. In DJ mode it also plans each
+/// transition from the shape of the two tracks and works the mixer through it.
 @MainActor
 @Observable
 final class AutomixController {
     private(set) var automix = Automix()
     /// Play the queue in random order. Applies the next time automix starts.
     var shuffles = false
+    /// Mix like a DJ: on the phrase, with the length and technique that suit
+    /// each pair of tracks. Off: a plain crossfade of a fixed length.
+    var mixesLikeDJ = savedFlag(djKey) {
+        didSet { UserDefaults.standard.set(mixesLikeDJ, forKey: djKey) }
+    }
+    /// Reorder the queue by tempo, key and energy when automix starts.
+    var plansOrder = savedFlag(orderKey) {
+        didSet { UserDefaults.standard.set(plansOrder, forKey: orderKey) }
+    }
+    /// The transition planned for the tracks now on the decks.
+    private(set) var plan: MixPlan?
+
+    /// The mix being carried out, and between which decks.
+    @ObservationIgnored private var activeMix: (plan: MixPlan, from: Int, to: Int)?
+    /// The pair of tracks `plan` was made for.
+    @ObservationIgnored private var plannedPair: [UUID?] = []
+    /// After a mix, the new track eases back to its own tempo.
+    @ObservationIgnored private var returnsTempo = false
+    private static let interval = 0.05
 
     @ObservationIgnored private weak var mixer: MixerEngine?
     @ObservationIgnored private weak var library: LibraryModel?
@@ -42,11 +63,16 @@ final class AutomixController {
         guard let mixer else { return }
         // What is already on the decks does not need to play again right away.
         let onDecks = Set(library?.deckTrackIDs.values.map { $0 } ?? [])
-        var queue = tracks.map(\.id).filter { !onDecks.contains($0) || !mixer.decks.contains(where: \.isPlaying) }
-        if shuffles { queue.shuffle() }
+        let isPlaying = mixer.decks.contains(where: \.isPlaying)
+        var queue = tracks.map(\.id).filter { !onDecks.contains($0) || !isPlaying }
+        if plansOrder {
+            queue = plannedOrder(of: tracks.filter { queue.contains($0.id) }, mixer: mixer)
+        } else if shuffles {
+            queue.shuffle()
+        }
         perform(automix.start(queue: queue, decks: deckStates(mixer)))
         guard automix.isRunning, timer == nil else { return }
-        timer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
+        timer = Timer.scheduledTimer(withTimeInterval: Self.interval, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
         }
     }
@@ -55,6 +81,27 @@ final class AutomixController {
         automix.stop()
         timer?.invalidate()
         timer = nil
+        // Leave the mixer as a person would expect to find it.
+        if let mix = activeMix, let mixer { restoreControls(after: mix, mixer: mixer) }
+        activeMix = nil
+        plan = nil
+        plannedPair = []
+        returnsTempo = false
+    }
+
+    /// The queue in the order a DJ would play it, following on from whatever
+    /// is playing now.
+    private func plannedOrder(of tracks: [Track], mixer: MixerEngine) -> [UUID] {
+        func candidate(_ track: Track) -> SetCandidate {
+            SetCandidate(
+                id: track.id, bpm: track.analysis?.bpm, key: track.analysis?.key,
+                energy: library?.energy(of: track)
+            )
+        }
+        let playing = mixer.decks.first(where: \.isPlaying)
+            .flatMap { library?.deckTrackIDs[$0.index] }
+            .flatMap { library?.library.track($0) }
+        return SetPlanner.order(tracks.map(candidate), after: playing.map(candidate))
     }
 
     func skip() {
@@ -63,8 +110,126 @@ final class AutomixController {
 
     private func tick() {
         guard let mixer else { return }
+        updatePlan(mixer)
         perform(automix.tick(decks: deckStates(mixer)))
+        returnTempo(mixer)
         if !automix.isRunning { stop() }
+    }
+
+    // MARK: - DJ mode
+
+    /// Plans the next transition once both tracks are on the decks, and keeps
+    /// automix told when it should start.
+    private func updatePlan(_ mixer: MixerEngine) {
+        guard mixesLikeDJ, case .playing(let index) = automix.phase, automix.isIncomingReady else {
+            if activeMix == nil {
+                automix.plannedMix = nil
+                if plan != nil { plan = nil }
+                plannedPair = []
+            }
+            return
+        }
+        let outgoing = mixer.decks[index]
+        let incoming = mixer.decks[1 - index]
+        guard outgoing.hasTrack, incoming.hasTrack else { return }
+
+        let pair = [library?.deckTrackIDs[index], library?.deckTrackIDs[1 - index]]
+        if plan == nil || plannedPair != pair {
+            plan = TransitionPlanner.plan(
+                outgoing: Self.side(outgoing, usesCue: false), incoming: Self.side(incoming, usesCue: true),
+                fadeSeconds: min(automix.settings.transitionSeconds, 12)
+            )
+            plannedPair = pair
+        }
+        guard let plan else { return }
+        // In seconds as they pass now, at the outgoing deck's speed.
+        let speed = max(Double(outgoing.tempoRatio), 0.1)
+        automix.plannedMix = Automix.PlannedMix(
+            startRemaining: max(outgoing.duration - plan.startTime, 0) / speed,
+            length: plan.lengthSeconds / speed
+        )
+    }
+
+    private static func side(_ deck: Deck, usesCue: Bool) -> MixSide {
+        var structure: TrackStructure?
+        if let waveform = deck.waveform, let analysis = deck.analysis {
+            structure = TrackStructure.analyse(waveform: waveform, analysis: analysis, duration: deck.duration)
+        }
+        return MixSide(
+            duration: deck.duration, bpm: deck.analysis?.bpm, key: deck.analysis?.key,
+            structure: structure, hasStems: deck.hasStems, cuePoint: usesCue ? deck.cuePoint : nil
+        )
+    }
+
+    /// Starts the incoming deck the way the plan says. Returns false if there
+    /// is no planned mix to start.
+    private func startPlannedMix(on index: Int, mixer: MixerEngine) -> Bool {
+        guard mixesLikeDJ, var plan, case .mixing(let from, let to) = automix.phase, to == index else {
+            return false
+        }
+        let outgoing = mixer.decks[from]
+        let incoming = mixer.decks[to]
+        // Started early (a skip) or with the old track already over: there is
+        // no phrase to blend on, so fade.
+        if !outgoing.isPlaying || outgoing.livePosition() < plan.startTime - 1 {
+            plan.style = .filterFade
+            plan.matchesTempo = plan.matchesTempo && outgoing.isPlaying
+        }
+
+        incoming.seek(to: min(plan.incomingStart, max(incoming.duration - 1, 0)))
+        if plan.matchesTempo, incoming.canSync(to: outgoing) {
+            // Key lock keeps the track in its key at the new tempo.
+            incoming.setKeyLock(true)
+            incoming.sync(to: outgoing)
+        }
+        let mix = (plan: plan, from: from, to: to)
+        activeMix = mix
+        self.plan = plan
+        apply(TransitionPlanner.controls(style: plan.style, progress: 0), to: mix, mixer: mixer)
+        if !incoming.isPlaying { incoming.togglePlay() }
+        return true
+    }
+
+    private func apply(_ controls: MixControls, to mix: (plan: MixPlan, from: Int, to: Int), mixer: MixerEngine) {
+        let outgoing = mixer.decks[mix.from]
+        let incoming = mixer.decks[mix.to]
+        let fromSide: Float = mix.from == 0 ? -1 : 1
+        mixer.setCrossfader(fromSide - 2 * fromSide * Float(controls.crossfade))
+
+        if outgoing.eq(.low) != controls.outgoingLow { outgoing.setEQ(.low, controls.outgoingLow) }
+        if outgoing.eq(.high) != controls.outgoingHigh { outgoing.setEQ(.high, controls.outgoingHigh) }
+        if incoming.eq(.low) != controls.incomingLow { incoming.setEQ(.low, controls.incomingLow) }
+        if outgoing.filterKnob != controls.outgoingFilter { outgoing.setFilterKnob(controls.outgoingFilter) }
+        if mix.plan.style == .stemSwap {
+            if outgoing.melodyLevel != controls.outgoingMelody { outgoing.setMelodyLevel(controls.outgoingMelody) }
+            if incoming.melodyLevel != controls.incomingMelody { incoming.setMelodyLevel(controls.incomingMelody) }
+        }
+    }
+
+    /// Puts back everything a mix moved, on both decks.
+    private func restoreControls(after mix: (plan: MixPlan, from: Int, to: Int), mixer: MixerEngine) {
+        for index in [mix.from, mix.to] {
+            let deck = mixer.decks[index]
+            deck.setEQ(.low, 0)
+            deck.setEQ(.high, 0)
+            deck.setFilterKnob(0)
+            deck.setMelodyLevel(1)
+        }
+    }
+
+    /// Eases the playing track back to its own tempo after a mix, so the set
+    /// does not stay at the speed of its first track.
+    private func returnTempo(_ mixer: MixerEngine) {
+        guard returnsTempo, case .playing(let index) = automix.phase else { return }
+        let deck = mixer.decks[index]
+        guard deck.isPlaying, deck.tempoSlider != 0 else {
+            returnsTempo = false
+            return
+        }
+        // 0.15 % of tempo a second: too slow to notice.
+        let step = Float(0.0015 * Self.interval) / deck.tempoRange.rawValue
+        let slider = deck.tempoSlider
+        deck.setTempoSlider(abs(slider) <= step ? 0 : slider - (slider > 0 ? step : -step))
     }
 
     private func deckStates(_ mixer: MixerEngine) -> [AutomixDeckState] {
@@ -90,6 +255,7 @@ final class AutomixController {
                 }
 
             case .play(let index, let matching):
+                if startPlannedMix(on: index, mixer: mixer) { continue }
                 let deck = mixer.decks[index]
                 // Start from the track's cue point if it has one.
                 if deck.cuePoint > 0, deck.position == 0 { deck.seek(to: deck.cuePoint) }
@@ -99,10 +265,37 @@ final class AutomixController {
             case .pause(let index):
                 let deck = mixer.decks[index]
                 if deck.isPlaying { deck.togglePlay() }
+                if let mix = activeMix, mix.from == index {
+                    // The mix is over.
+                    restoreControls(after: mix, mixer: mixer)
+                    activeMix = nil
+                    plan = nil
+                    plannedPair = []
+                    returnsTempo = mix.plan.matchesTempo
+                }
 
             case .crossfader(let position):
-                mixer.setCrossfader(position)
+                if let mix = activeMix {
+                    // Automix reports how far the mix is as a crossfader
+                    // position; the plan decides what the mixer does with it.
+                    let fromSide: Float = mix.from == 0 ? -1 : 1
+                    let progress = Double((position - fromSide) / (-2 * fromSide))
+                    apply(
+                        TransitionPlanner.controls(style: mix.plan.style, progress: progress),
+                        to: mix, mixer: mixer
+                    )
+                } else {
+                    mixer.setCrossfader(position)
+                }
             }
         }
     }
+}
+
+private let djKey = "automixLikeDJ"
+private let orderKey = "automixPlansOrder"
+
+/// A saved on/off setting; on until the user turns it off.
+private func savedFlag(_ key: String) -> Bool {
+    UserDefaults.standard.object(forKey: key) as? Bool ?? true
 }

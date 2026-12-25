@@ -186,6 +186,12 @@ final class LibraryModel {
         }
     }
 
+    /// Overall intensity of an analysed track, 0…1, from its saved waveform.
+    func energy(of track: Track) -> Double? {
+        guard track.isAnalysed, let waveform = store.loadWaveform(for: track.id) else { return nil }
+        return TrackStructure.energy(of: waveform)
+    }
+
     // MARK: - Background analysis
 
     /// Analyses tracks one at a time until none are left. Each one is decoded

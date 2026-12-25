@@ -115,4 +115,31 @@ final class AutomixTests: XCTestCase {
         XCTAssertFalse(automix.isRunning)
         XCTAssertEqual(automix.tick(decks: decks(idle, idle)), [])
     }
+
+    func testAPlannedMixReplacesTheFixedLength() {
+        var automix = Automix()
+        automix.settings.transitionSeconds = 10
+        _ = automix.start(queue: Array(tracks.prefix(2)), decks: decks(idle, idle))
+        automix.loadFinished(track: tracks[0], deck: 0, success: true)
+        _ = automix.tick(decks: decks(idle, idle))
+        XCTAssertFalse(automix.isIncomingReady)
+        XCTAssertEqual(automix.tick(decks: decks((true, 200), idle)), [.load(tracks[1], deck: 1)])
+        automix.loadFinished(track: tracks[1], deck: 1, success: true)
+        XCTAssertTrue(automix.isIncomingReady)
+
+        // Leave 40 s before the end, over 16 s.
+        automix.plannedMix = Automix.PlannedMix(startRemaining: 40, length: 16)
+        XCTAssertEqual(automix.tick(decks: decks((true, 41), idle)), [])
+        XCTAssertEqual(automix.tick(decks: decks((true, 40), idle)), [.play(deck: 1, matching: 0)])
+        XCTAssertEqual(automix.phase, .mixing(from: 0, to: 1))
+        XCTAssertNil(automix.plannedMix)
+
+        XCTAssertEqual(automix.tick(decks: decks((true, 32), (true, 100))), [.crossfader(0)]) // half way
+        // Done with 24 s of the old track still to go.
+        XCTAssertEqual(
+            automix.tick(decks: decks((true, 24), (true, 92))),
+            [.crossfader(1), .pause(deck: 0)]
+        )
+        XCTAssertEqual(automix.phase, .playing(deck: 1))
+    }
 }
