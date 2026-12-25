@@ -90,6 +90,8 @@ public struct MixSession: Codable, Equatable, Sendable, Identifiable {
     public var events: [SessionEvent]
     /// The audio recorded alongside, if any, in the recordings folder.
     public var audioFileName: String?
+    /// Automix made some of the moves. `nil` in sessions saved before this was noted.
+    public var usedAutomix: Bool?
 
     public init(id: UUID = UUID(), date: Date, start: MixSnapshot) {
         self.id = id

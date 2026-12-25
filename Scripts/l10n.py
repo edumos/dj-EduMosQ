@@ -101,7 +101,7 @@ def is_words(text):
     return True
 
 
-INTEGER = re.compile(r"^(Int\(|min\(|max\().*|.*(\.count|\+ 1|pendingCount|lengthBeats|newYear)$|^(score|beats|phrases|failures|failed|count|left|place \+ 1)$")
+INTEGER = re.compile(r"^(Int\(|min\(|max\().*|.*(\.count|\+ 1|pendingCount|lengthBeats|newYear|\.transitions)$|^(score|beats|phrases|failures|failed|count|left|place \+ 1)$")
 
 
 def key_of(text):

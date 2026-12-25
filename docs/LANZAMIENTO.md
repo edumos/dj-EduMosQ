@@ -106,6 +106,11 @@ Cada punto es algo que las pruebas automáticas no cubren. Anota lo que falle.
 - [ ] Sonido con AirPlay: al duplicar la pantalla en la tele, la música sigue
       saliendo por la controladora o el altavoz y no por la tele; probar
       también empezando con la tele ya conectada y con el ajuste desactivado.
+- [ ] Mezcla como yo: grabar con REC tres o más mezclas hechas a mano; en el
+      menú Automix aparece lo aprendido (duración, graves, filtro) y, con la
+      opción activada, las mezclas automáticas duran lo mismo que las tuyas.
+- [ ] Inglés: con el iPad en inglés, los textos traducidos salen en inglés y el
+      resto sigue en español (la traducción está a medias).
 - [ ] Retraso de la tele: por AirPlay, ajustarlo hasta que los destellos y la
       cuenta atrás caigan con la música; el iPad no cambia.
 - [ ] Fotos de invitados: mandar una foto desde iPhone y desde Android; llega a

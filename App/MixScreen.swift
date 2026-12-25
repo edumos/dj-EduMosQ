@@ -16,6 +16,7 @@ struct MixScreen: View {
     @Environment(StageController.self) private var stage
     @Environment(GuestController.self) private var guests
     @Environment(ChorusController.self) private var chorus
+    @Environment(SessionController.self) private var sessions
     @State private var showsEngineStatus = false
     @State private var showsSampler = false
     @State private var showsEqualizer = false
@@ -210,6 +211,24 @@ struct MixScreen: View {
             Section("Modo DJ") {
                 Toggle("Mezclar como un DJ", isOn: $automix.mixesLikeDJ)
                 Toggle("Ordenar por tempo, tonalidad y energía", isOn: $automix.plansOrder)
+            }
+            Section {
+                Toggle("Mezclar como yo", isOn: $automix.mixesLikeMe)
+                    .disabled(sessions.taste == nil || !automix.mixesLikeDJ)
+                if let taste = sessions.taste {
+                    Text("Aprendido de \(taste.transitions) mezclas tuyas grabadas")
+                    if let beats = taste.blendBeats {
+                        Text("Mezclas de \(beats) tiempos")
+                    }
+                    Text(taste.swapsBass ? "Cambias los graves" : "No tocas los graves")
+                    if taste.filtersOut {
+                        Text("Sacas la pista con filtro")
+                    }
+                } else {
+                    Text("Graba con REC al menos tres mezclas hechas a mano para que aprenda tu estilo.")
+                }
+            } header: {
+                Text("Tu estilo")
             }
             Section(automix.mixesLikeDJ ? "Cuando no se puede mezclar al compás" : "Fundido sencillo") {
                 Picker("Duración de la mezcla", selection: $automix.transitionSeconds) {

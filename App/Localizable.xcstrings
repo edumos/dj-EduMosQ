@@ -201,6 +201,16 @@
         }
       }
     },
+    "Aprendido de %lld mezclas tuyas grabadas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Learned from %lld of your recorded mixes"
+          }
+        }
+      }
+    },
     "Arco de energía del set": {
       "localizations": {
         "en": {
@@ -1121,6 +1131,16 @@
         }
       }
     },
+    "Graba con REC al menos tres mezclas hechas a mano para que aprenda tu estilo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record at least three mixes done by hand with REC so it can learn your style."
+          }
+        }
+      }
+    },
     "Grabación": {
       "localizations": {
         "en": {
@@ -1437,6 +1457,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mix like a DJ"
+          }
+        }
+      }
+    },
+    "Mezclar como yo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mix like me"
+          }
+        }
+      }
+    },
+    "Mezclas de %lld tiempos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld-beat blends"
           }
         }
       }
@@ -2141,6 +2181,16 @@
         }
       }
     },
+    "Sacas la pista con filtro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You filter the track out"
+          }
+        }
+      }
+    },
     "Salidas en uso": {
       "localizations": {
         "en": {
@@ -2417,6 +2467,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Test tone"
+          }
+        }
+      }
+    },
+    "Tu estilo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your style"
           }
         }
       }

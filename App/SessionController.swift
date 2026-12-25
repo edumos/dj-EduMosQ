@@ -1,3 +1,4 @@
+import Analysis
 import AudioEngine
 import Foundation
 import MusicLibrary
@@ -15,6 +16,12 @@ final class SessionController {
     static let folderName = "Sesiones"
 
     private(set) var sessions: [MixSession] = []
+    /// How the DJ mixes, learned from the sessions they recorded by hand.
+    /// `nil` until there are enough transitions to go by.
+    private(set) var taste: MixTaste?
+    /// Tells whether Automix is doing the mixing, so that sessions it made
+    /// are not taken for the DJ's own style.
+    @ObservationIgnored var isAutomixRunning: (() -> Bool)?
     private(set) var lastError: String?
 
     /// The session being played back, if any.
@@ -67,6 +74,13 @@ final class SessionController {
             .filter { $0.pathExtension == "json" }
             .compactMap { try? decoder.decode(MixSession.self, from: Data(contentsOf: $0)) }
             .sorted { $0.date > $1.date }
+        refreshTaste()
+    }
+
+    /// Studies the sessions again, e.g. after recording another one.
+    func refreshTaste() {
+        let library = library?.library
+        taste = StyleLearner.taste(from: sessions) { id in library?.track(id)?.analysis?.bpm }
     }
 
     private func fileURL(for session: MixSession) -> URL {
@@ -79,6 +93,7 @@ final class SessionController {
             try JSONEncoder().encode(session).write(to: fileURL(for: session), options: .atomic)
             sessions.insert(session, at: 0)
             lastError = nil
+            refreshTaste()
         } catch {
             lastError = "No se pudo guardar la sesión: \(error.localizedDescription)"
         }
@@ -87,6 +102,7 @@ final class SessionController {
     func delete(_ session: MixSession) {
         try? FileManager.default.removeItem(at: fileURL(for: session))
         sessions.removeAll { $0.id == session.id }
+        refreshTaste()
     }
 
     /// Titles of the session's tracks, for display.
@@ -120,6 +136,10 @@ final class SessionController {
             finished.audioFileName = mixer.recorder.lastFileURL?.lastPathComponent
             save(finished)
         } else if isRecording, let before = previous {
+            // A replay or Automix moving the controls is not the DJ mixing.
+            if recording?.usedAutomix != true, replaying != nil || isAutomixRunning?() == true {
+                recording?.usedAutomix = true
+            }
             let current = snapshot(mixer)
             let events = MixSession.changes(
                 from: before, to: current, time: now - recordingStart, elapsed: now - previousTime

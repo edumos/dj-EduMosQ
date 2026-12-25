@@ -18,6 +18,16 @@ final class AutomixController {
     var mixesLikeDJ = savedFlag(djKey) {
         didSet { UserDefaults.standard.set(mixesLikeDJ, forKey: djKey) }
     }
+    /// Mix the way the DJ does in their own recorded sessions.
+    var mixesLikeMe = UserDefaults.standard.bool(forKey: meKey) {
+        didSet { UserDefaults.standard.set(mixesLikeMe, forKey: meKey) }
+    }
+    /// Where the DJ's own style comes from.
+    @ObservationIgnored weak var sessions: SessionController?
+
+    /// The style to follow, when asked to and when it is known.
+    private var taste: MixTaste? { mixesLikeMe ? sessions?.taste : nil }
+
     /// Reorder the queue by tempo, key and energy when automix starts.
     var plansOrder = savedFlag(orderKey) {
         didSet { UserDefaults.standard.set(plansOrder, forKey: orderKey) }
@@ -149,7 +159,7 @@ final class AutomixController {
         if plan == nil || plannedPair != pair {
             plan = TransitionPlanner.plan(
                 outgoing: Self.side(outgoing, usesCue: false), incoming: Self.side(incoming, usesCue: true),
-                fadeSeconds: min(automix.settings.transitionSeconds, 12)
+                fadeSeconds: min(automix.settings.transitionSeconds, 12), taste: taste
             )
             plannedPair = pair
         }
@@ -197,7 +207,7 @@ final class AutomixController {
         let mix = (plan: plan, from: from, to: to)
         activeMix = mix
         self.plan = plan
-        apply(TransitionPlanner.controls(style: plan.style, progress: 0), to: mix, mixer: mixer)
+        apply(TransitionPlanner.controls(style: plan.style, progress: 0, taste: taste), to: mix, mixer: mixer)
         if !incoming.isPlaying { incoming.togglePlay() }
         switch plan.style {
         case .stemSwap: mixer.announce("Mezclando. Cambio de melodías.")
@@ -298,7 +308,7 @@ final class AutomixController {
                     let fromSide: Float = mix.from == 0 ? -1 : 1
                     let progress = Double((position - fromSide) / (-2 * fromSide))
                     apply(
-                        TransitionPlanner.controls(style: mix.plan.style, progress: progress),
+                        TransitionPlanner.controls(style: mix.plan.style, progress: progress, taste: taste),
                         to: mix, mixer: mixer
                     )
                 } else {
@@ -311,6 +321,7 @@ final class AutomixController {
 
 private let djKey = "automixLikeDJ"
 private let orderKey = "automixPlansOrder"
+private let meKey = "automixLikeMe"
 
 /// A saved on/off setting; on until the user turns it off.
 private func savedFlag(_ key: String) -> Bool {

@@ -79,6 +79,32 @@ public struct MixControls: Equatable, Sendable {
     public var incomingMelody: Float = 1
 }
 
+/// How one particular DJ likes to mix, worked out from their recorded
+/// sessions. The planner follows it where the tracks allow.
+public struct MixTaste: Equatable, Sendable {
+    /// Usual length of a beat-matched blend, in beats; `nil` lets the tracks decide.
+    public var blendBeats: Int?
+    /// Takes the bass out of one track while the other has it.
+    public var swapsBass: Bool
+    /// How far through the blend the bass changes hands, 0…1.
+    public var swapPoint: Double
+    /// Filters the old track away as it leaves.
+    public var filtersOut: Bool
+    /// How many transitions this was learned from.
+    public var transitions: Int
+
+    public init(
+        blendBeats: Int? = nil, swapsBass: Bool = true, swapPoint: Double = 0.5, filtersOut: Bool = false,
+        transitions: Int = 0
+    ) {
+        self.blendBeats = blendBeats
+        self.swapsBass = swapsBass
+        self.swapPoint = swapPoint
+        self.filtersOut = filtersOut
+        self.transitions = transitions
+    }
+}
+
 public enum TransitionPlanner {
     /// Largest tempo change, as a fraction, that still sounds natural. Beyond
     /// it the tracks are not beat-matched.
@@ -98,7 +124,9 @@ public enum TransitionPlanner {
 
     /// Plans the mix out of `outgoing` into `incoming`. `fadeSeconds` is the
     /// length of the fade used when the tracks cannot be blended on the beat.
-    public static func plan(outgoing: MixSide, incoming: MixSide, fadeSeconds: Double = 8) -> MixPlan {
+    public static func plan(
+        outgoing: MixSide, incoming: MixSide, fadeSeconds: Double = 8, taste: MixTaste? = nil
+    ) -> MixPlan {
         let chosenStart = incoming.cuePoint.flatMap { $0 > 0 ? $0 : nil }
 
         if let from = outgoing.structure, let to = incoming.structure,
@@ -111,6 +139,11 @@ public enum TransitionPlanner {
             let intro = to.introBeats > 0 ? to.introBeats : 32
             var beats = min(outro, intro, longestBlendBeats)
             beats = max(beats / TrackStructure.blockBeats * TrackStructure.blockBeats, shortestBlendBeats)
+            // The DJ's own usual length, if known, rather than the tracks'.
+            if let usual = taste?.blendBeats {
+                let whole = usual / TrackStructure.blockBeats * TrackStructure.blockBeats
+                beats = min(max(whole, shortestBlendBeats), longestBlendBeats)
+            }
             // Clashing keys: keep the overlap short, unless only one melody
             // sounds at a time anyway.
             if let a = outgoing.key, let b = incoming.key, !a.isCompatible(with: b), !stems {
@@ -152,7 +185,7 @@ public enum TransitionPlanner {
     }
 
     /// The position of every control at `progress` (0…1) through a mix.
-    public static func controls(style: MixPlan.Style, progress: Double) -> MixControls {
+    public static func controls(style: MixPlan.Style, progress: Double, taste: MixTaste? = nil) -> MixControls {
         let p = min(max(progress, 0), 1)
         switch style {
         case .filterFade:
@@ -172,10 +205,18 @@ public enum TransitionPlanner {
             }
             // The swap happens at the half-way phrase, over a moment rather
             // than instantly so it does not click.
-            let swap = Float(min(max((p - 0.5) / 0.03, 0), 1))
+            let swapPoint = min(max(taste?.swapPoint ?? 0.5, 0.25), 0.75)
+            let swap = Float(min(max((p - swapPoint) / 0.03, 0), 1))
             var controls = MixControls(crossfade: crossfade)
-            controls.incomingLow = swap - 1
-            controls.outgoingLow = -swap
+            // A DJ who never touches the bass gets a plain blend, except with
+            // stems, where the swap is what keeps two melodies apart.
+            if taste?.swapsBass ?? true || style == .stemSwap {
+                controls.incomingLow = swap - 1
+                controls.outgoingLow = -swap
+            }
+            if taste?.filtersOut == true {
+                controls.outgoingFilter = Float(0.7 * min(max((p - 0.6) / 0.4, 0), 1))
+            }
             controls.outgoingHigh = Float(-0.5 * max(p - 0.5, 0) / 0.5)
             if style == .stemSwap {
                 controls.incomingMelody = swap
