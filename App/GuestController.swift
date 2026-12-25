@@ -5,6 +5,7 @@ import Guests
 import MusicLibrary
 import Network
 import Observation
+import SwiftUI
 import UIKit
 
 /// What the guests add to the big screen.
@@ -17,6 +18,29 @@ struct GuestOverlay {
     var messageStart = Date.distantPast
     /// The vote in progress: titles and votes.
     var poll: [(title: String, votes: Int)] = []
+    var pollTitle = "VOTA LA SIGUIENTE"
+    /// What the code is for, written under it.
+    var caption = "PIDE TU CANCIÓN"
+    /// A guest's photo the DJ just approved, and who sent it.
+    var photo: UIImage?
+    var photoName = ""
+    var photoStart = Date.distantPast
+    /// A round of "name that tune".
+    var quiz: Quiz?
+    /// While guests are guessing, the screen must not say what is playing.
+    var hidesNowPlaying = false
+
+    struct Quiz {
+        var options: [String]
+        /// When answering closes.
+        var closes: Date
+        /// The right option, once time is up.
+        var correct: Int?
+        var answers = 0
+        var scores: [GuestBoard.Score] = []
+    }
+
+    static let photoSeconds = 10.0
 
     static let messageSeconds = 12.0
 }
@@ -33,6 +57,14 @@ final class GuestController {
     private(set) var board = GuestBoard()
     /// The track that won the last vote.
     private(set) var lastWinner: Track?
+    /// The phones glow with the music.
+    private(set) var lightsOn = false
+    /// Why a game could not start.
+    private(set) var gameProblem: String?
+    /// Tracks played tonight, in order, "Title · Artist".
+    private(set) var played: [String] = []
+    /// The code on the screen leads to the night's summary instead of the party page.
+    private(set) var showsMemoryCode = false
 
     @ObservationIgnored private weak var mixer: MixerEngine?
     @ObservationIgnored private weak var library: LibraryModel?
@@ -45,13 +77,19 @@ final class GuestController {
     @ObservationIgnored private var code: UIImage?
     @ObservationIgnored private var shownMessage: GuestBoard.Message?
     @ObservationIgnored private var shownSince = Date.distantPast
+    @ObservationIgnored private var shownPhoto: UIImage?
+    @ObservationIgnored private var shownPhotoName = ""
+    @ObservationIgnored private var shownPhotoSince = Date.distantPast
+    @ObservationIgnored private var shownMessages: [String] = []
+    @ObservationIgnored private var memoryCode: UIImage?
+    @ObservationIgnored private var link: String?
 
     private static let queue = DispatchQueue(label: "guests")
     private static let maximumConnections = 64
 
     /// Song requests and messages still waiting for the DJ.
     var pendingCount: Int {
-        board.requests.count + board.pendingMessages.count
+        board.requests.count + board.pendingMessages.count + board.pendingPhotos.count
     }
 
     func attach(mixer: MixerEngine, library: LibraryModel, stage: StageController) {
@@ -99,8 +137,10 @@ final class GuestController {
 
         refreshCatalogue()
         let link = "http://\(host):\(usedPort)/"
+        self.link = link
         address = link
         code = Self.code(for: link)
+        memoryCode = Self.code(for: link + "recuerdo")
         problem = nil
         isRunning = true
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
@@ -119,6 +159,8 @@ final class GuestController {
         isRunning = false
         address = nil
         code = nil
+        memoryCode = nil
+        link = nil
         stage?.guests = GuestOverlay()
     }
 
@@ -141,7 +183,15 @@ final class GuestController {
     }
 
     private func answer(_ request: HTTPRequest) -> HTTPResponse {
-        board.handle(request, now: Date())
+        // The photos of the night's summary are files of the app, not the board's.
+        if request.method == "GET", request.path.hasPrefix("/photo/") {
+            guard board.sharesMemory, let stage, let index = Int(request.path.dropFirst("/photo/".count)),
+                  stage.photoURLs.indices.contains(index),
+                  let data = try? Data(contentsOf: stage.photoURLs[index])
+            else { return .text(404, "No existe.") }
+            return HTTPResponse(status: 200, contentType: "image/jpeg", body: data)
+        }
+        return board.handle(request, now: Date())
     }
 
     // MARK: - Keeping the page and the screen up to date
@@ -164,16 +214,74 @@ final class GuestController {
         if board.nowPlaying != playing { board.nowPlaying = playing }
         if board.eventTitle != stage.settings.title { board.eventTitle = stage.settings.title }
 
+        // The night's history: every track that got to lead the mix.
+        if frame.isPlaying, let playing, !played.suffix(3).contains(playing), played.count < 500 {
+            played.append(playing)
+        }
+        var memory = GuestBoard.Memory()
+        memory.played = played
+        memory.messages = shownMessages
+        memory.photoCount = stage.photoURLs.count
+        if board.memory != memory { board.memory = memory }
+
+        let lights = lightsOn ? Self.lights(for: frame, now: now) : nil
+        if board.lights != lights { board.lights = lights }
+        // A finished round goes away by itself.
+        if board.quiz != nil, board.quizPhase(now: now) == nil { board.endQuiz() }
+
         if shownMessage != nil, now.timeIntervalSince(shownSince) > GuestOverlay.messageSeconds {
             shownMessage = nil
         }
-        var overlay = GuestOverlay(code: code, address: address)
+        if shownPhoto != nil, now.timeIntervalSince(shownPhotoSince) > GuestOverlay.photoSeconds {
+            shownPhoto = nil
+        }
+        var overlay = GuestOverlay(code: showsMemoryCode ? memoryCode : code, address: address)
+        if showsMemoryCode { overlay.caption = "LLÉVATE EL RECUERDO" }
         overlay.message = shownMessage
         overlay.messageStart = shownSince
+        overlay.photo = shownPhoto
+        overlay.photoName = shownPhotoName
+        overlay.photoStart = shownPhotoSince
         if let poll = board.poll {
             overlay.poll = zip(poll.options, poll.votes).map { (title: $0.title, votes: $1) }
+            if poll.isBattle { overlay.pollTitle = "¿QUIÉN GANA?" }
+        }
+        if let quiz = board.quiz, let phase = board.quizPhase(now: now) {
+            var shown = GuestOverlay.Quiz(
+                options: quiz.options.map(\.title),
+                closes: quiz.start.addingTimeInterval(GuestBoard.quizSeconds)
+            )
+            shown.answers = quiz.answers.count
+            if phase == .reveal {
+                shown.correct = quiz.correct
+                shown.scores = Array(board.scoreboard.prefix(GuestBoard.scoreboardSize))
+            } else {
+                overlay.hidesNowPlaying = true
+            }
+            overlay.quiz = shown
         }
         stage.guests = overlay
+    }
+
+    /// What the phones need to glow in time with the deck that leads.
+    private static func lights(for frame: StageFrame, now: Date) -> GuestBoard.Lights {
+        var lights = GuestBoard.Lights(colours: [rgb(frame.tint), rgb(frame.otherTint)])
+        guard frame.isPlaying, frame.moment.hasBeat, frame.beatSeconds > 0 else { return lights }
+        lights.beatSeconds = frame.beatSeconds
+        lights.beatAt = now.addingTimeInterval(-frame.moment.beatPhase * frame.beatSeconds)
+        if let ahead = frame.moment.beatsToDrop, ahead * frame.beatSeconds < 60 {
+            lights.dropAt = now.addingTimeInterval(ahead * frame.beatSeconds)
+        } else if let since = frame.moment.beatsSinceDrop, since * frame.beatSeconds < 4 {
+            // Keep saying it for a moment, so every phone gets to burst.
+            lights.dropAt = now.addingTimeInterval(-since * frame.beatSeconds)
+        }
+        return lights
+    }
+
+    private static func rgb(_ colour: Color) -> [Int] {
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        UIColor(colour).getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        return [red, green, blue].map { Int((min(max($0, 0), 1) * 255).rounded()) }
     }
 
     private func track(_ guestTrack: GuestTrack) -> Track? {
@@ -211,6 +319,91 @@ final class GuestController {
         guard let taken = board.takeMessage(message.id) else { return }
         shownMessage = taken
         shownSince = Date()
+        shownMessages.append(taken.name.isEmpty ? taken.text : "\(taken.text) — \(taken.name)")
+        tick()
+    }
+
+    /// Puts a guest's photo on the big screen for a moment, and on the photo wall.
+    func approve(_ photo: GuestBoard.Photo) {
+        guard let taken = board.takePhoto(photo.id), let stage else { return }
+        Task {
+            guard let saved = await stage.addPhoto(taken.data) else { return }
+            shownPhoto = saved
+            shownPhotoName = taken.name
+            shownPhotoSince = Date()
+            tick()
+        }
+    }
+
+    func reject(_ photo: GuestBoard.Photo) {
+        board.takePhoto(photo.id)
+    }
+
+    // MARK: - Lights, games and the night's summary
+
+    func setLights(_ on: Bool) {
+        lightsOn = on
+        tick()
+    }
+
+    /// Starts a round of "name that tune" about the track that is playing.
+    func startQuiz() {
+        guard let stage else { return }
+        refreshCatalogue()
+        let frame = stage.frame(at: Date())
+        guard frame.isPlaying, let title = frame.title else {
+            gameProblem = "Pon a sonar una pista antes de empezar la ronda."
+            return
+        }
+        // Three other titles from the library to choose among.
+        var seen: Set<String> = [title.lowercased()]
+        var decoys: [GuestTrack] = []
+        for candidate in board.catalogue.shuffled() where decoys.count < 3 {
+            guard seen.insert(candidate.title.lowercased()).inserted else { continue }
+            decoys.append(candidate)
+        }
+        guard decoys.count == 3 else {
+            gameProblem = "Hacen falta al menos cuatro pistas distintas en la biblioteca."
+            return
+        }
+        var options = decoys
+        let correct = Int.random(in: 0...3)
+        options.insert(GuestTrack(id: -1, title: title, artist: frame.artist ?? ""), at: correct)
+        gameProblem = nil
+        board.startQuiz(options: options, correct: correct, now: Date())
+        tick()
+    }
+
+    func endQuiz() {
+        board.endQuiz()
+        tick()
+    }
+
+    func resetScores() {
+        board.resetScores()
+    }
+
+    /// Opens a vote between two sides, e.g. the teams of a dance battle.
+    func openBattle(_ first: String, _ second: String) {
+        let sides = [first, second].map { $0.trimmingCharacters(in: .whitespaces) }
+        guard sides.allSatisfy({ !$0.isEmpty }), sides[0] != sides[1] else {
+            gameProblem = "Escribe dos nombres distintos para la batalla."
+            return
+        }
+        gameProblem = nil
+        lastWinner = nil
+        board.openBattle(sides: sides)
+        tick()
+    }
+
+    func setSharesMemory(_ on: Bool) {
+        board.sharesMemory = on
+        if !on { showsMemoryCode = false }
+        tick()
+    }
+
+    func setShowsMemoryCode(_ on: Bool) {
+        showsMemoryCode = on && board.sharesMemory
         tick()
     }
 
@@ -243,7 +436,18 @@ final class GuestController {
     }
 
     func closePoll() {
-        lastWinner = board.closePoll().flatMap { track($0) }
+        if let poll = board.poll, poll.isBattle {
+            // A battle ends with the result on the big screen.
+            let most = poll.votes.max() ?? 0
+            let leaders = poll.options.indices.filter { poll.votes[$0] == most }
+            let text = leaders.count == 1 ? "¡Gana \(poll.options[leaders[0]].title)!" : "¡Empate!"
+            shownMessage = GuestBoard.Message(id: 0, name: "", text: text)
+            shownSince = Date()
+            board.closePoll()
+            lastWinner = nil
+        } else {
+            lastWinner = board.closePoll().flatMap { track($0) }
+        }
         tick()
     }
 
@@ -303,12 +507,12 @@ private final class GuestConnection: @unchecked Sendable {
     func start() {
         connection.start(queue: queue)
         // Nobody gets to hold a connection open.
-        queue.asyncAfter(deadline: .now() + 10) { [weak self] in self?.close() }
+        queue.asyncAfter(deadline: .now() + 20) { [weak self] in self?.close() }
         read()
     }
 
     private func read() {
-        connection.receive(minimumIncompleteLength: 1, maximumLength: 8_192) { [weak self] data, _, isComplete, error in
+        connection.receive(minimumIncompleteLength: 1, maximumLength: 65_536) { [weak self] data, _, isComplete, error in
             guard let self, !self.isClosed else { return }
             if let data { self.received.append(data) }
             switch HTTPParser.parse(self.received) {

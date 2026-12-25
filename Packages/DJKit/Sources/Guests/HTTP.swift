@@ -53,7 +53,8 @@ public struct HTTPResponse: Equatable, Sendable {
         head += "Referrer-Policy: no-referrer\r\n"
         // The page is self-contained: nothing may load from anywhere else.
         head += "Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; "
-            + "style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'\r\n"
+            + "style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' blob:; base-uri 'none'; "
+            + "form-action 'none'\r\n"
         head += "\r\n"
         var data = Data(head.utf8)
         data.append(body)
@@ -75,6 +76,14 @@ public enum HTTPParser {
     /// Largest request accepted, headers and body together.
     public static let maximumBytes = 16_384
     public static let maximumBodyBytes = 4_096
+    /// A photo, already made small by the page before it is sent.
+    public static let maximumPhotoBytes = 600_000
+    public static let photoPath = "/api/photo"
+
+    /// Largest body accepted for a request to `path`.
+    public static func bodyLimit(for path: String) -> Int {
+        path == photoPath ? maximumPhotoBytes : maximumBodyBytes
+    }
 
     public static func parse(_ data: Data) -> Result {
         let separator = Data([13, 10, 13, 10])
@@ -106,7 +115,8 @@ public enum HTTPParser {
                 return .invalid(status: 400)
             }
         }
-        guard length <= maximumBodyBytes else { return .invalid(status: 413) }
+        let barePath = target.firstIndex(of: "?").map { String(target[target.startIndex..<$0]) } ?? target
+        guard length <= bodyLimit(for: barePath) else { return .invalid(status: 413) }
         if method == "GET", length > 0 { return .invalid(status: 400) }
 
         let bodyStart = headEnd.upperBound

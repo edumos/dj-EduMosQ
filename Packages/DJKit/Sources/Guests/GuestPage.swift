@@ -34,15 +34,35 @@ button:disabled{opacity:.45}
 #note.bad{background:#2a0d14;border-color:#ff4d6a;color:#ff8fa1}
 .two{display:flex;gap:8px;margin-top:8px}
 .two input:first-child{flex:0 0 34%}
+.hint{color:var(--dim);font-size:14px;margin:8px 0 0}
+.wide{display:block;width:100%}
+.vote.right{border-color:var(--go);background:rgba(155,255,74,.16)}
+.vote.wrong{border-color:#ff4d6a;opacity:.7}
+#clock{float:right;color:var(--hot);font-variant-numeric:tabular-nums}
+#sea{position:fixed;left:0;top:0;right:0;bottom:0;z-index:10;background:#000;display:none;align-items:flex-end;justify-content:center;padding:24px;color:rgba(255,255,255,.55);font-size:14px}
+a{color:var(--line)}
 </style>
 </head>
 <body>
 <h1 id="title">La fiesta</h1>
 <div id="now"></div>
 
+<section id="quizbox" hidden>
+<h2><span id="clock"></span>¿Qué canción suena?</h2>
+<div id="quiz"></div>
+<div id="quiznote" class="hint"></div>
+<div id="scores"></div>
+</section>
+
 <section id="pollbox" hidden>
-<h2>Vota la siguiente</h2>
+<h2 id="polltitle">Vota la siguiente</h2>
 <div id="poll"></div>
+</section>
+
+<section id="seabox" hidden>
+<h2>Mar de luces</h2>
+<button id="join" type="button" class="wide">Encender mi móvil con la música</button>
+<p class="hint">Sube el brillo y levanta el móvil. La pantalla cambia de color con el ritmo: no lo uses si te molestan las luces que parpadean.</p>
 </section>
 
 <section>
@@ -63,6 +83,19 @@ button:disabled{opacity:.45}
 </div>
 </section>
 
+<section>
+<h2>Manda una foto a la pantalla</h2>
+<input id="file" type="file" accept="image/*" hidden>
+<button id="pick" type="button" class="wide">Elegir o hacer una foto</button>
+<p class="hint">Sale en la pantalla cuando el DJ la apruebe.</p>
+</section>
+
+<section id="memorybox" hidden>
+<h2>Recuerdo de la fiesta</h2>
+<a href="/recuerdo">Ver las canciones, las fotos y los mensajes de la noche</a>
+</section>
+
+<div id="sea">Toca para salir</div>
 <div id="note" role="status"></div>
 <script>
 (function () {
@@ -75,6 +108,13 @@ button:disabled{opacity:.45}
     try { localStorage.setItem('guest', id); } catch (e) {}
   }
   var requested = [];
+  var glow = null, offset = 0, best = null, seaOn = false, round = null, roundAt = 0, timer = null;
+  try { document.getElementById('name').value = localStorage.getItem('name') || ''; } catch (e) {}
+  function myName() {
+    var name = document.getElementById('name').value;
+    try { localStorage.setItem('name', name); } catch (e) {}
+    return name;
+  }
   var $ = function (x) { return document.getElementById(x); };
 
   function note(text, bad) {
@@ -139,6 +179,7 @@ button:disabled{opacity:.45}
   function showPoll(options, voted) {
     $('pollbox').hidden = !options;
     if (!options) { return; }
+    $('polltitle').textContent = showPoll.battle ? '¿Quién gana?' : 'Vota la siguiente';
     var total = options.reduce(function (sum, o) { return sum + o.votes; }, 0);
     var box = $('poll');
     box.textContent = '';
@@ -148,22 +189,175 @@ button:disabled{opacity:.45}
       var bar = element('i');
       bar.style.width = (total ? Math.round(100 * option.votes / total) : 0) + '%';
       button.appendChild(bar);
-      button.appendChild(element('span', '', option.title + ' · ' + option.artist + '  (' + option.votes + ')'));
+      button.appendChild(element('span', '', label(option) + '  (' + option.votes + ')'));
       button.onclick = function () { send('/api/vote', { option: index }, refresh); };
       box.appendChild(button);
     });
   }
 
+  function label(option) {
+    return option.artist ? option.title + ' · ' + option.artist : option.title;
+  }
+
+  // The quiz: four titles, one of them is what is playing.
+  function showQuiz(quiz) {
+    round = quiz;
+    roundAt = Date.now();
+    $('quizbox').hidden = !quiz;
+    if (!quiz) { return; }
+    var open = quiz.left !== undefined && quiz.left !== null;
+    var answered = quiz.picked !== undefined && quiz.picked !== null;
+    var box = $('quiz');
+    box.textContent = '';
+    quiz.options.forEach(function (option, index) {
+      var style = 'vote';
+      if (!open && index === quiz.correct) { style += ' right'; }
+      else if (!open && index === quiz.picked) { style += ' wrong'; }
+      else if (index === quiz.picked) { style += ' mine'; }
+      var button = element('button', style);
+      button.type = 'button';
+      button.disabled = !open || answered;
+      button.appendChild(element('span', '', label(option)));
+      button.onclick = function () {
+        send('/api/answer', { option: index, name: myName() }, refresh);
+      };
+      box.appendChild(button);
+    });
+    var words = '';
+    if (open) { words = answered ? 'Respuesta enviada. ¡Suerte!' : 'Cuanto antes aciertes, más puntos.'; }
+    else if (answered && quiz.picked === quiz.correct) { words = '¡Correcto! +' + (quiz.points || 0) + ' puntos'; }
+    else if (answered) { words = 'No era esa.'; }
+    else { words = 'Se acabó el tiempo.'; }
+    $('quiznote').textContent = words;
+    var scores = $('scores');
+    scores.textContent = '';
+    (quiz.scores || []).forEach(function (score, place) {
+      var row = element('div', 'row');
+      row.appendChild(element('div', 't', (place + 1) + '. ' + score.name));
+      row.appendChild(element('b', '', String(score.points)));
+      scores.appendChild(row);
+    });
+    tickClock();
+  }
+
+  function tickClock() {
+    var open = round && round.left !== undefined && round.left !== null;
+    var left = open ? Math.max(0, Math.ceil(round.left - (Date.now() - roundAt) / 1000)) : null;
+    $('clock').textContent = left === null ? '' : left + ' s';
+  }
+  setInterval(tickClock, 250);
+
+  // Sea of lights: the screen glows in time with the music. The cabin says
+  // when a beat falls on its clock; `offset` is how far this phone's clock is from it.
+  function paint() {
+    if (!seaOn) { return; }
+    var now = Date.now() + offset;
+    var colour = [34, 227, 255], level = 0.45 + 0.2 * Math.sin(now / 1400);
+    if (glow && glow.colours && glow.colours.length) {
+      colour = glow.colours[0];
+      if (glow.beat && glow.every > 0) {
+        var beats = (now - glow.beat) / glow.every;
+        var whole = Math.floor(beats), through = beats - whole;
+        var count = glow.colours.length;
+        colour = glow.colours[((whole % count) + count) % count];
+        // A soft swell on every beat, never a hard flash.
+        level = 0.5 + 0.5 * (1 - through) * (1 - through);
+      }
+    }
+    var red = colour[0] * level, green = colour[1] * level, blue = colour[2] * level;
+    if (glow && glow.drop) {
+      var since = now - glow.drop;
+      if (since >= 0 && since < 1800) {
+        // One burst of white that fades, when the track reaches full energy.
+        var white = 1 - since / 1800;
+        red += (255 - red) * white; green += (255 - green) * white; blue += (255 - blue) * white;
+      }
+    }
+    $('sea').style.background = 'rgb(' + Math.round(red) + ',' + Math.round(green) + ',' + Math.round(blue) + ')';
+    requestAnimationFrame(paint);
+  }
+  $('join').onclick = function () {
+    seaOn = true;
+    $('sea').style.display = 'flex';
+    refresh();
+    requestAnimationFrame(paint);
+  };
+  $('sea').onclick = function () {
+    seaOn = false;
+    $('sea').style.display = 'none';
+  };
+
+  // Photos are made small here, before they travel.
+  function shrink(file, quality, done) {
+    var address = URL.createObjectURL(file);
+    var picture = new Image();
+    picture.onload = function () {
+      var scale = Math.min(1, 1280 / Math.max(picture.width, picture.height));
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(picture.width * scale));
+      canvas.height = Math.max(1, Math.round(picture.height * scale));
+      canvas.getContext('2d').drawImage(picture, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(address);
+      canvas.toBlob(function (blob) {
+        if (blob && blob.size > 560000 && quality > 0.4) { shrink(file, quality - 0.2, done); } else { done(blob); }
+      }, 'image/jpeg', quality);
+    };
+    picture.onerror = function () { URL.revokeObjectURL(address); done(null); };
+    picture.src = address;
+  }
+  $('pick').onclick = function () { $('file').click(); };
+  $('file').onchange = function () {
+    var file = $('file').files && $('file').files[0];
+    $('file').value = '';
+    if (!file) { return; }
+    $('pick').disabled = true;
+    shrink(file, 0.75, function (blob) {
+      if (!blob || blob.size > 590000) {
+        $('pick').disabled = false;
+        note('Esa foto no se puede usar.', true);
+        return;
+      }
+      fetch('/api/photo?c=' + id + '&name=' + encodeURIComponent(myName()),
+        { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob })
+        .then(function (r) { return r.json(); })
+        .then(function (r) {
+          if (r.ok) { note('Foto enviada. Saldrá cuando el DJ la apruebe.'); } else { note(r.error || 'No se pudo.', true); }
+        })
+        .catch(function () { note('Sin conexión con la cabina.', true); })
+        .then(function () { $('pick').disabled = false; });
+    });
+  };
+
   function refresh() {
+    var asked = Date.now();
     fetch('/api/state?c=' + id)
       .then(function (r) { return r.json(); })
       .then(function (state) {
+        var back = Date.now(), trip = back - asked;
+        // The quickest answers give the best idea of the cabin's clock.
+        if (state.clock && (!best || trip <= best.trip || back - best.at > 30000)) {
+          best = { trip: trip, at: back };
+          offset = state.clock - (asked + back) / 2;
+        }
         $('title').textContent = state.title || 'La fiesta';
         $('now').textContent = state.now ? 'Ahora suena: ' + state.now : '';
         requested = state.requested || [];
+        showPoll.battle = !!state.battle;
         showPoll(state.poll || null, state.voted);
+        showQuiz(state.quiz || null);
+        glow = state.lights || null;
+        $('seabox').hidden = !glow;
+        if (!glow && seaOn) { $('sea').onclick(); }
+        $('memorybox').hidden = !state.memory;
       })
       .catch(function () {});
+  }
+
+  function loop() {
+    clearTimeout(timer);
+    refresh();
+    // More often while something is against the clock.
+    timer = setTimeout(loop, seaOn || round ? 2000 : 4000);
   }
 
   var typing;
@@ -172,14 +366,13 @@ button:disabled{opacity:.45}
     typing = setTimeout(search, 300);
   });
   $('send').onclick = function () {
-    send('/api/message', { text: $('text').value, name: $('name').value }, function () {
+    send('/api/message', { text: $('text').value, name: myName() }, function () {
       $('text').value = '';
       note('Enviado. Saldrá en pantalla cuando el DJ lo apruebe.');
     });
   };
-  refresh();
+  loop();
   search();
-  setInterval(refresh, 4000);
 })();
 </script>
 </body>

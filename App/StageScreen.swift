@@ -129,7 +129,7 @@ struct StageScreen: View {
                 }
                 Spacer(minLength: 0)
                 HStack(alignment: .bottom) {
-                    if settings.showsNowPlaying { nowPlaying(frame, unit: unit) }
+                    if settings.showsNowPlaying, !stage.guests.hidesNowPlaying { nowPlaying(frame, unit: unit) }
                     Spacer(minLength: 0)
                     if let clock = special.clock {
                         VStack(alignment: .trailing, spacing: 0) {
@@ -189,7 +189,7 @@ struct StageScreen: View {
                         .frame(width: unit * 15, height: unit * 15)
                         .padding(unit * 0.8)
                         .background(Color.white)
-                    Text("PIDE TU CANCIÓN")
+                    Text(guests.caption)
                         .font(.system(size: unit * 1.7, weight: .heavy))
                         .tracking(unit * 0.3)
                         .foregroundStyle(.white)
@@ -200,7 +200,7 @@ struct StageScreen: View {
             if !guests.poll.isEmpty {
                 let most = max(guests.poll.map { $0.votes }.max() ?? 0, 1)
                 VStack(alignment: .leading, spacing: unit * 1.2) {
-                    Text("VOTA LA SIGUIENTE")
+                    Text(guests.pollTitle)
                         .font(.system(size: unit * 2, weight: .heavy))
                         .tracking(unit * 0.4)
                         .foregroundStyle(frame.tint)
@@ -232,6 +232,29 @@ struct StageScreen: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
             }
 
+            if let quiz = guests.quiz {
+                quizPanel(quiz, frame: frame, unit: unit)
+            }
+
+            if let photo = guests.photo {
+                VStack(spacing: unit) {
+                    Image(uiImage: photo)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(maxWidth: unit * 70, maxHeight: unit * 52)
+                    if !guests.photoName.isEmpty {
+                        Text(guests.photoName)
+                            .font(.system(size: unit * 2.6, weight: .semibold, design: .rounded))
+                            .foregroundStyle(.black)
+                    }
+                }
+                .padding(unit * 1.4)
+                .background(Color.white)
+                .shadow(color: frame.tint.opacity(0.8), radius: unit * 2.5)
+                .rotationEffect(.degrees(-2))
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+            }
+
             if let message = guests.message {
                 VStack(spacing: unit * 0.8) {
                     Text(message.text)
@@ -255,6 +278,65 @@ struct StageScreen: View {
             }
         }
         .padding(unit * 4)
+    }
+
+    /// "Name that tune": the options while guests answer, then the right
+    /// one and the best players.
+    private func quizPanel(_ quiz: GuestOverlay.Quiz, frame: StageFrame, unit: CGFloat) -> some View {
+        let left = max(Int(quiz.closes.timeIntervalSince(frame.date).rounded(.up)), 0)
+        return VStack(alignment: .leading, spacing: unit * 1.1) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("¿QUÉ CANCIÓN SUENA?")
+                    .font(.system(size: unit * 2.6, weight: .heavy))
+                    .tracking(unit * 0.4)
+                    .foregroundStyle(frame.tint)
+                Spacer(minLength: unit)
+                if quiz.correct == nil {
+                    Text("\(left)")
+                        .font(.system(size: unit * 5, weight: .heavy, design: .monospaced))
+                        .foregroundStyle(left <= 5 ? Neon.red : .white)
+                }
+            }
+            ForEach(Array(quiz.options.enumerated()), id: \.offset) { index, title in
+                let isRight = quiz.correct == index
+                HStack(spacing: unit * 1.2) {
+                    Text(["A", "B", "C", "D"][index % 4])
+                        .font(.system(size: unit * 2.8, weight: .heavy, design: .monospaced))
+                        .foregroundStyle(frame.otherTint)
+                    Text(title)
+                        .font(.system(size: unit * 2.8, weight: .bold, design: .rounded))
+                        .lineLimit(1)
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, unit * 1.4)
+                .padding(.vertical, unit * 0.9)
+                .background(isRight ? Neon.lime.opacity(0.35) : Color.white.opacity(0.08))
+                .opacity(quiz.correct == nil || isRight ? 1 : 0.45)
+            }
+            if quiz.correct == nil {
+                Text(quiz.answers == 1 ? "1 respuesta" : "\(quiz.answers) respuestas")
+                    .font(.system(size: unit * 2, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.7))
+            } else {
+                ForEach(Array(quiz.scores.enumerated()), id: \.offset) { place, score in
+                    HStack {
+                        Text("\(place + 1). \(score.name)")
+                            .font(.system(size: unit * 2.4, weight: .bold, design: .rounded))
+                            .lineLimit(1)
+                        Spacer(minLength: unit)
+                        Text("\(score.points)")
+                            .font(.system(size: unit * 2.4, weight: .bold, design: .monospaced))
+                            .foregroundStyle(frame.tint)
+                    }
+                }
+            }
+        }
+        .foregroundStyle(.white)
+        .padding(unit * 2.2)
+        .frame(width: unit * 70)
+        .background(.black.opacity(0.72), in: Chamfer(cut: unit * 1.8))
+        .overlay(Chamfer(cut: unit * 1.8).strokeBorder(frame.tint.opacity(0.8), lineWidth: 2))
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
     }
 
     // MARK: - Special moments

@@ -93,6 +93,15 @@ Cada punto es algo que las pruebas automáticas no cubren. Anota lo que falle.
 - [ ] Invitados: con dos móviles en la misma wifi, escanear el código, pedir una
       canción, votar y mandar un mensaje; nada sale en pantalla sin aprobarlo.
       Probar también con el iPad compartiendo su conexión.
+- [ ] Fotos de invitados: mandar una foto desde iPhone y desde Android; llega a
+      la lista del DJ, al aprobarla sale en pantalla y se queda en el muro.
+- [ ] Mar de luces: con tres móviles, los colores cambian a la vez y con el
+      ritmo; el estallido blanco coincide con el subidón.
+- [ ] Adivina la canción: la pantalla oculta el título 20 s, los móviles
+      responden, sale la correcta y el marcador suma entre rondas.
+- [ ] Batalla de baile: votar dos bandos y cerrar; la pantalla anuncia quién gana.
+- [ ] Recuerdo: activar la página, mostrar su código y abrirla en un móvil;
+      salen las pistas, lo más pedido, los mensajes y las fotos.
 - [ ] Vídeo para redes: se crea desde Ajustes → Grabación y se reproduce en
       Fotos con imagen y sonido.
 

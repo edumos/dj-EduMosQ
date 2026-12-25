@@ -20,6 +20,8 @@ struct StageFrame {
     var title: String?
     var artist: String?
     var nextTitle: String?
+    /// Seconds between beats as they sound now; 0 without a beat grid.
+    var beatSeconds = 0.0
     var date = Date()
 }
 
@@ -126,6 +128,8 @@ final class StageController {
 
     static let countdownSeconds = 10.0
     static let maximumPhotos = 60
+    /// With the ones guests send during the night.
+    static let maximumPhotosWithGuests = 200
     private static let settingsKey = "stageSettings"
 
     @ObservationIgnored private weak var mixer: MixerEngine?
@@ -266,6 +270,30 @@ final class StageController {
         photoError = failed > 0 ? "No se pudieron usar \(failed) foto(s)." : nil
     }
 
+    /// Adds one picture to the end of the photo wall, e.g. one a guest sent.
+    /// The data comes from a stranger's phone: it is decoded and drawn again
+    /// here, so only the pixels are kept. Returns the picture as saved.
+    func addPhoto(_ data: Data) async -> UIImage? {
+        guard photoURLs.count < Self.maximumPhotosWithGuests else {
+            photoError = "El muro de fotos está lleno."
+            return nil
+        }
+        let folder = Self.photoFolder
+        let last = photoURLs.compactMap { Int($0.deletingPathExtension().lastPathComponent) }.max() ?? -1
+        let url = folder.appendingPathComponent(String(format: "%03d.jpg", last + 1))
+        let saved = await Task.detached(priority: .userInitiated) { () -> UIImage? in
+            try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            guard let image = UIImage(data: data), let scaled = StageController.scaled(image, longestSide: 1_600),
+                  let encoded = scaled.jpegData(compressionQuality: 0.82),
+                  (try? encoded.write(to: url, options: .atomic)) != nil
+            else { return nil }
+            return scaled
+        }.value
+        photoURLs = Self.savedPhotos()
+        if saved == nil { photoError = "Esa foto no se pudo usar." }
+        return saved
+    }
+
     func removePhotos() {
         try? FileManager.default.removeItem(at: Self.photoFolder)
         photoURLs = []
@@ -312,7 +340,11 @@ final class StageController {
         frame.nextTitle = other.hasTrack && !other.isPlaying ? other.title : automix?.upNext?.title
 
         let position = lead.livePosition()
-        frame.moment = StageMoment.at(position: position, structure: structure(of: lead))
+        let shape = structure(of: lead)
+        frame.moment = StageMoment.at(position: position, structure: shape)
+        if let shape, lead.tempoRatio > 0 {
+            frame.beatSeconds = shape.beatInterval / Double(lead.tempoRatio)
+        }
 
         if let waveform = lead.waveform, waveform.columnCount > 0 {
             let count = 96
