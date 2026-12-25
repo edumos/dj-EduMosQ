@@ -44,9 +44,7 @@ jobs:
         run: swift test --package-path Packages/DJKit
 
       - name: Generate Xcode project
-        run: |
-          brew install xcodegen
-          xcodegen generate
+        run: Scripts/generate-project.sh
 
       # Compiler errors are repeated as annotations, so they can be read
       # without opening the log.

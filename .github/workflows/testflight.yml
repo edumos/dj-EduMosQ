@@ -87,9 +87,7 @@ jobs:
         run: Scripts/test-core.sh
 
       - name: Generate Xcode project
-        run: |
-          brew install xcodegen
-          xcodegen generate
+        run: Scripts/generate-project.sh
 
       # The build number must grow with every upload; the run number does.
       # Archived unsigned: signing an archive automatically needs a development
