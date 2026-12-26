@@ -536,7 +536,8 @@
           "steps": [
             "Al final, activa «Página de recuerdo».",
             "Activa «Mostrar su código en la pantalla».",
-            "Los invitados escanean el código y ven lo que sonó, lo más pedido, los mensajes y las fotos."
+            "Los invitados escanean el código y ven lo que sonó, lo más pedido, los mensajes y las fotos.",
+            "Si esa noche se midió algún coro, la página también enseña el mejor: su puntuación sobre 100 y la canción."
           ],
           "warning": "Solo funciona mientras sigan en la wifi y la app esté abierta. Diles que guarden las fotos antes de irse."
         }
@@ -584,7 +585,8 @@
           "steps": [
             "Consigue la letra de la canción en un archivo .lrc (letra con tiempos).",
             "Ponle el mismo nombre que la canción y guárdalo en la misma carpeta.",
-            "Durante el coro la letra sale gigante en la tele. Con «Letra en pantalla durante toda la canción» se ve siempre."
+            "Durante el coro la letra sale gigante en la tele. Con «Letra en pantalla durante toda la canción» se ve siempre.",
+            "Durante el coro, la letra aparece también en el móvil de los invitados que tengan abierta la página de la fiesta, arriba del todo, en grande."
           ],
           "example": "«Vivir mi vida.mp3» y «Vivir mi vida.lrc», juntos en la carpeta de Cabina."
         }

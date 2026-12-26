@@ -66,6 +66,8 @@ public enum GuestWords {
         "No se pudo cargar el recuerdo": "The memories could not be loaded",
         "Foto ": "Photo ",
         " puntos": " points",
+        "¡Canta!": "Sing!",
+        "El coro de la noche": "The night's best sing-along",
     ]
 
     /// Texts with a number in them: a pattern and what replaces it.

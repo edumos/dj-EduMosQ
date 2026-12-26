@@ -21,6 +21,8 @@ public struct Lyrics: Equatable, Sendable {
         public var next: String?
         /// How far through the current line the music is, 0…1.
         public var progress: Double
+        /// Seconds of the track until the line ends.
+        public var remaining: TimeInterval
     }
 
     /// In order of time.
@@ -109,6 +111,6 @@ public struct Lyrics: Equatable, Sendable {
         guard time < end, end > line.time else { return nil }
         // The next line with words, skipping pauses.
         let next = lines[(index + 1)...].first { !$0.text.isEmpty }?.text
-        return Moment(current: line.text, next: next, progress: (time - line.time) / (end - line.time))
+        return Moment(current: line.text, next: next, progress: (time - line.time) / (end - line.time), remaining: end - time)
     }
 }

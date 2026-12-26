@@ -1,3 +1,5 @@
+import Foundation
+
 /// The page guests take home at the end: what was played, what they asked
 /// for, the messages and the photos. Self-contained like the party page, and
 /// everything that comes from people is written as text, never as HTML.
@@ -47,6 +49,11 @@ a{color:var(--line)}
 <ol id="requested"></ol>
 </section>
 
+<section id="chorusbox" hidden>
+<h2>El coro de la noche</h2>
+<p id="chorus"></p>
+</section>
+
 <section id="scorebox" hidden>
 <h2>Adivina la canción</h2>
 <ol id="scores"></ol>
@@ -87,6 +94,10 @@ a{color:var(--line)}
       fill('requestedbox', 'requested', memory.requested || [], function (n) { return '×' + n; });
       fill('scorebox', 'scores', memory.scores || [], function (n) { return n + t(' puntos'); });
       fill('messagebox', 'messages', memory.messages || []);
+      $('chorusbox').hidden = !memory.chorus;
+      if (memory.chorus) {
+        $('chorus').textContent = memory.chorus.points + ' / 100' + (memory.chorus.name ? ' · ' + memory.chorus.name : '');
+      }
       var count = Math.min(memory.photos || 0, 200);
       $('photobox').hidden = !count;
       for (var index = 0; index < count; index += 1) {

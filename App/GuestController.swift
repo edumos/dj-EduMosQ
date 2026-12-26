@@ -69,6 +69,8 @@ final class GuestController {
     @ObservationIgnored private weak var mixer: MixerEngine?
     @ObservationIgnored private weak var library: LibraryModel?
     @ObservationIgnored private weak var stage: StageController?
+    /// Where the night's loudest sing-along is kept.
+    @ObservationIgnored weak var chorus: ChorusController?
     @ObservationIgnored private var listener: NWListener?
     @ObservationIgnored private var connections: [ObjectIdentifier: GuestConnection] = [:]
     @ObservationIgnored private var timer: Timer?
@@ -222,7 +224,18 @@ final class GuestController {
         memory.played = played
         memory.messages = shownMessages
         memory.photoCount = stage.photoURLs.count
+
+        memory.chorusPoints = chorus?.record?.score
+        memory.chorusTitle = chorus?.record?.title
         if board.memory != memory { board.memory = memory }
+
+        // While the room sings, the words go to the phones too.
+        var sing: GuestBoard.Sing?
+        if frame.chorus != nil, let lyric = frame.lyric {
+            sing = GuestBoard.Sing(line: lyric.current, next: lyric.next, nextAt: now.addingTimeInterval(lyric.remaining))
+        }
+        let moved = abs((sing?.nextAt ?? now).timeIntervalSince(board.sing?.nextAt ?? now)) > 0.3
+        if board.sing?.line != sing?.line || board.sing?.next != sing?.next || moved { board.sing = sing }
 
         let lights = lightsOn ? Self.lights(for: frame, now: now) : nil
         if board.lights != lights { board.lights = lights }

@@ -1,3 +1,5 @@
+import Foundation
+
 /// The page guests open on their phones. One self-contained file: no
 /// libraries, nothing loaded from the internet. Everything that comes from
 /// other people (titles, the event's name) is written as text, never as HTML.
@@ -40,6 +42,9 @@ button:disabled{opacity:.45}
 .wide{display:block;width:100%}
 .vote.right{border-color:var(--go);background:rgba(155,255,74,.16)}
 .vote.wrong{border-color:#ff4d6a;opacity:.7}
+#singbox{border-color:var(--hot);text-align:center}
+#singline{font-size:26px;font-weight:700;line-height:1.25;color:#fff;min-height:66px}
+#singnext{font-size:17px;margin-top:10px}
 #clock{float:right;color:var(--hot);font-variant-numeric:tabular-nums}
 #sea{position:fixed;left:0;top:0;right:0;bottom:0;z-index:10;background:#000;display:none;align-items:flex-end;justify-content:center;padding:24px;color:rgba(255,255,255,.55);font-size:14px}
 a{color:var(--line)}
@@ -48,6 +53,12 @@ a{color:var(--line)}
 <body>
 <h1 id="title">La fiesta</h1>
 <div id="now"></div>
+
+<section id="singbox" hidden>
+<h2>¡Canta!</h2>
+<div id="singline"></div>
+<div id="singnext" class="hint"></div>
+</section>
 
 <section id="quizbox" hidden>
 <h2><span id="clock"></span>¿Qué canción suena?</h2>
@@ -331,6 +342,27 @@ a{color:var(--line)}
     });
   };
 
+  // The words of the song while the room sings: the line now, the one
+  // after it, and the moment to change, on the cabin's clock.
+  var singing = false, singTimer = null;
+  function showSing(words) {
+    clearTimeout(singTimer);
+    singing = !!words;
+    $('singbox').hidden = !words;
+    if (!words) { return; }
+    $('singline').textContent = words.line;
+    $('singnext').textContent = words.next || '';
+    if (words.next && words.at) {
+      var wait = words.at - (Date.now() + offset);
+      if (wait < 6000) {
+        singTimer = setTimeout(function () {
+          $('singline').textContent = words.next;
+          $('singnext').textContent = '';
+        }, Math.max(wait, 0));
+      }
+    }
+  }
+
   function refresh() {
     var asked = Date.now();
     fetch('/api/state?c=' + id)
@@ -352,6 +384,9 @@ a{color:var(--line)}
         $('seabox').hidden = !glow;
         if (!glow && seaOn) { $('sea').onclick(); }
         $('memorybox').hidden = !state.memory;
+        var wasSinging = singing;
+        showSing(state.sing || null);
+        if (singing && !wasSinging) { window.scrollTo(0, 0); loop.soon(); }
       })
       .catch(function () {});
   }
@@ -360,8 +395,13 @@ a{color:var(--line)}
     clearTimeout(timer);
     refresh();
     // More often while something is against the clock.
-    timer = setTimeout(loop, seaOn || round ? 2000 : 4000);
+    timer = setTimeout(loop, singing ? 1000 : seaOn || round ? 2000 : 4000);
   }
+  // Switch to the quicker pace without asking again right now.
+  loop.soon = function () {
+    clearTimeout(timer);
+    timer = setTimeout(loop, 1000);
+  };
 
   var typing;
   $('q').addEventListener('input', function () {

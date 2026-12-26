@@ -55,6 +55,7 @@ final class SingAlongTests: XCTestCase {
         XCTAssertEqual(first.current, "Primera línea")
         XCTAssertEqual(first.next, "Segunda línea")
         XCTAssertEqual(first.progress, 0.5, accuracy: 0.001)
+        XCTAssertEqual(first.remaining, 2.25, accuracy: 0.001)
         // The pause shows nothing; the next words skip over it.
         XCTAssertEqual(lyrics.moment(at: 15)?.next, "Estribillo")
         XCTAssertNil(lyrics.moment(at: 25))

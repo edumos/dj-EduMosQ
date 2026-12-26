@@ -35,6 +35,7 @@ final class AppModel {
         guests.attach(mixer: mixer, library: library, stage: stage)
         chorus.attach(mixer: mixer, stage: stage, library: library)
         automix.sessions = sessions
+        guests.chorus = chorus
         safety.attach(mixer: mixer, library: library, automix: automix, sessions: sessions)
         sessions.isAutomixRunning = { [weak automix] in automix?.isRunning ?? false }
     }

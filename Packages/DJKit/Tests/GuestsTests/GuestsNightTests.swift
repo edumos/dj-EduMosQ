@@ -199,4 +199,37 @@ final class GuestsNightTests: XCTestCase {
             XCTAssertTrue(String(decoding: reply.serialized(), as: UTF8.self).contains("default-src 'none'"))
         }
     }
+
+    // MARK: - Singing along
+
+    func testTheWordsReachThePhonesWhileTheRoomSings() throws {
+        var board = GuestBoard()
+        XCTAssertNil(try state(&board, guest: ana, at: start)["sing"])
+
+        board.sing = GuestBoard.Sing(line: "Voy a reír", next: "Voy a bailar", nextAt: start.addingTimeInterval(3))
+        let words = try XCTUnwrap(try state(&board, guest: ana, at: start)["sing"] as? [String: Any])
+        XCTAssertEqual(words["line"] as? String, "Voy a reír")
+        XCTAssertEqual(words["next"] as? String, "Voy a bailar")
+        // On the cabin's clock, three seconds after the one in the same answer.
+        let clock = try XCTUnwrap(try state(&board, guest: ana, at: start)["clock"] as? Double)
+        XCTAssertEqual(try XCTUnwrap(words["at"] as? Double) - clock, 3_000, accuracy: 1)
+
+        board.sing = nil
+        XCTAssertNil(try state(&board, guest: ana, at: start)["sing"])
+    }
+
+    func testTheBestSingAlongIsPartOfTheMemory() throws {
+        var board = GuestBoard()
+        board.sharesMemory = true
+        let request = HTTPRequest(method: "GET", path: "/api/memory")
+        var memory = try XCTUnwrap(JSONSerialization.jsonObject(with: board.handle(request, now: start).body) as? [String: Any])
+        XCTAssertNil(memory["chorus"])
+
+        board.memory.chorusPoints = 87
+        board.memory.chorusTitle = "Vivir mi vida"
+        memory = try XCTUnwrap(JSONSerialization.jsonObject(with: board.handle(request, now: start).body) as? [String: Any])
+        let chorus = try XCTUnwrap(memory["chorus"] as? [String: Any])
+        XCTAssertEqual(chorus["points"] as? Int, 87)
+        XCTAssertEqual(chorus["name"] as? String, "Vivir mi vida")
+    }
 }

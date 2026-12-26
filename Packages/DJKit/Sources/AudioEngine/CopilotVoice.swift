@@ -21,7 +21,7 @@ public final class CopilotVoice {
 
     /// The language the app is showing, with the device's region when it is
     /// the same language: announcements are written in it.
-    public static var appLanguage: String {
+    public nonisolated static var appLanguage: String {
         let app = String((Bundle.main.preferredLocalizations.first ?? "es").prefix(2))
         let device = Locale.current.identifier.replacingOccurrences(of: "_", with: "-")
         if device.hasPrefix(app + "-") { return device }

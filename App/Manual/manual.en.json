@@ -536,7 +536,8 @@
           "steps": [
             "At the end, turn on “Memory page”.",
             "Turn on “Show its code on the screen”.",
-            "The guests scan the code and see what was played, the most requested songs, the messages and the photos."
+            "The guests scan the code and see what was played, the most requested songs, the messages and the photos.",
+            "If a sing-along was measured that night, the page also shows the best one: its score out of 100 and the song."
           ],
           "warning": "It only works while they are still on the Wi-Fi and the app is open. Tell them to save the photos before they leave."
         }
@@ -584,7 +585,8 @@
           "steps": [
             "Get the song's lyrics in an .lrc file (lyrics with timings).",
             "Give it the same name as the song and save it in the same folder.",
-            "During the chorus the lyrics appear huge on the TV. With “Lyrics on screen for the whole song” they are always shown."
+            "During the chorus the lyrics appear huge on the TV. With “Lyrics on screen for the whole song” they are always shown.",
+            "During the sing-along, the lyrics also appear on the phones of the guests who have the party page open, right at the top, in large letters."
           ],
           "example": "“Vivir mi vida.mp3” and “Vivir mi vida.lrc”, together in the Cabina folder."
         }

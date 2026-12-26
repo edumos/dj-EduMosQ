@@ -98,8 +98,25 @@ public struct GuestBoard: Sendable {
         public var messages: [String] = []
         /// How many photos can be fetched, as /photo/0, /photo/1…
         public var photoCount = 0
+        /// The loudest sing-along of the night, 0…100, and the track it was on.
+        public var chorusPoints: Int?
+        public var chorusTitle: String?
 
         public init() {}
+    }
+
+    /// The words the room is singing right now, for the phones to show.
+    public struct Sing: Equatable, Sendable {
+        public var line: String
+        public var next: String?
+        /// When `next` takes over.
+        public var nextAt: Date?
+
+        public init(line: String, next: String?, nextAt: Date?) {
+            self.line = line
+            self.next = next
+            self.nextAt = nextAt
+        }
     }
 
     public struct Poll: Equatable, Sendable {
@@ -141,6 +158,8 @@ public struct GuestBoard: Sendable {
     public private(set) var pendingPhotos: [Photo] = []
     /// Set while the phones should glow with the music.
     public var lights: Lights?
+    /// Set while the crowd is singing and the track has its words.
+    public var sing: Sing?
     public private(set) var quiz: Quiz?
     /// When on, anyone on the wifi can open the page with the night's summary.
     public var sharesMemory = false
@@ -442,6 +461,14 @@ public struct GuestBoard: Sendable {
         var lights: Glow?
         var quiz: Round?
         var memory: Bool
+        var sing: Words?
+
+        struct Words: Encodable {
+            var line: String
+            var next: String?
+            /// The cabin's clock, in milliseconds, at which `next` takes over.
+            var at: Double?
+        }
     }
 
     private struct MemoryReply: Encodable {
@@ -451,6 +478,7 @@ public struct GuestBoard: Sendable {
         var messages: [String]
         var scores: [Score]
         var photos: Int
+        var chorus: Score?
     }
 
     private struct SearchReply: Encodable {
@@ -527,7 +555,10 @@ public struct GuestBoard: Sendable {
                 title: eventTitle, now: playing, poll: options, battle: poll?.isBattle ?? false,
                 voted: poll == nil ? nil : votesByGuest[guest],
                 requested: (requestsByGuest[guest] ?? []).sorted(),
-                clock: Self.milliseconds(now), lights: glow, quiz: quizRound, memory: sharesMemory
+                clock: Self.milliseconds(now), lights: glow, quiz: quizRound, memory: sharesMemory,
+                sing: sing.map {
+                    StateReply.Words(line: $0.line, next: $0.next, at: $0.nextAt.map(Self.milliseconds))
+                }
             ))
 
         case ("GET", "/recuerdo"):
@@ -540,7 +571,8 @@ public struct GuestBoard: Sendable {
                 title: eventTitle, played: Array(memory.played.suffix(Self.memoryListSize)),
                 requested: Array(mostRequested.prefix(10)),
                 messages: Array(memory.messages.suffix(Self.memoryListSize)),
-                scores: Array(scoreboard.prefix(10)), photos: memory.photoCount
+                scores: Array(scoreboard.prefix(10)), photos: memory.photoCount,
+                chorus: memory.chorusPoints.map { Score(name: memory.chorusTitle ?? "", points: $0) }
             ))
 
         case ("POST", HTTPParser.photoPath):
