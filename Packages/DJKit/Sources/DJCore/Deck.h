@@ -27,8 +27,15 @@ struct DJTrack {
     std::unique_ptr<float[]> percussiveStorage[2];
 
     float *channel(int index) { return storage[index].get() + kPadBefore; }
+    // Two mono parts taken out of what is not percussive: the bass (0) and
+    // what sits in the middle of the stereo image in the range of a voice
+    // (1). May be missing when memory was short: the stems then are two.
+    std::unique_ptr<float[]> partStorage[2];
+
     bool hasStems() const { return percussiveStorage[0] != nullptr && percussiveStorage[1] != nullptr; }
     const float *percussive(int index) const { return percussiveStorage[index].get() + kPadBefore; }
+    bool hasParts() const { return partStorage[0] != nullptr && partStorage[1] != nullptr; }
+    const float *part(int index) const { return partStorage[index].get() + kPadBefore; }
 };
 
 // Adds to an atomic double (std::atomic<double>::fetch_add needs C++20).
@@ -75,7 +82,7 @@ public:
 
     EffectUnit fx;
 
-    std::atomic<float> stemGain[2] = {{1.0f}, {1.0f}}; // drums, melody
+    std::atomic<float> stemGain[5] = {{1.0f}, {1.0f}, {1.0f}, {1.0f}, {1.0f}}; // see DJ_STEM_*
     std::atomic<bool> cue{false}; // pre-listen in the headphones
     std::atomic<float> trim{1.0f};
     std::atomic<float> fader{1.0f};
@@ -157,10 +164,16 @@ private:
     float outputGainCurrent = 0.0f;
     float cueGainCurrent = 0.0f;
 
-    // Stem mix for the current chunk: output = track * melody + percussive * (drums - melody).
+    // Stem mix for the current chunk. With rest = melody * other:
+    // output = track * rest + percussive * (drums - rest)
+    //        + melody * (bass part * (bass - other) + voice part * (vocals - other)).
     float drumsCurrent = 1.0f;
     float melodyCurrent = 1.0f;
+    float bassCurrent = 1.0f;
+    float vocalsCurrent = 1.0f;
+    float otherCurrent = 1.0f;
     bool stemsActive = false;
+    bool partsActive = false;
 
     Biquad eq[3];
     Biquad filter;

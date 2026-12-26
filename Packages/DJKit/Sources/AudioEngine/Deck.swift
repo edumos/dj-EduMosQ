@@ -93,13 +93,20 @@ public final class Deck {
     public var isLooping: Bool { loopRange != nil }
 
     // Stems
-    /// Split tracks into drums and melody when loading them. Costs several
-    /// seconds and twice the memory per track. Set by `MixerEngine`.
+    /// Split tracks into drums, bass, voice and the rest when loading them.
+    /// Costs several seconds and more than twice the memory per track. Set
+    /// by `MixerEngine`.
     public internal(set) var preparesStems = false
     /// Whether the loaded track was split, so the two levels below work.
     public private(set) var hasStems = false
     public private(set) var drumsLevel: Float = 1
+    /// Everything that is not drums, as one: what mixes made by the app move.
     public private(set) var melodyLevel: Float = 1
+    /// Within the melody: the bass, a rough voice (whatever sits in the
+    /// middle of the stereo image) and what is left.
+    public private(set) var bassLevel: Float = 1
+    public private(set) var vocalsLevel: Float = 1
+    public private(set) var otherLevel: Float = 1
 
     /// Whether the deck is sent to the headphones (pre-listen).
     public private(set) var cueEnabled = false
@@ -163,8 +170,7 @@ public final class Deck {
             }
             dj_deck_load(core.pointer, deckIndex, loaded.handle)
             hasStems = loaded.hasStems
-            setDrumsLevel(1)
-            setMelodyLevel(1)
+            resetStems()
             if let bpm = loaded.analysis.bpm {
                 dj_deck_set_beatgrid(core.pointer, deckIndex, bpm, loaded.analysis.firstBeatOffset)
             }
@@ -516,6 +522,35 @@ public final class Deck {
     public func setMelodyLevel(_ level: Float) {
         melodyLevel = min(max(level, 0), 1)
         dj_deck_set_stem_gain(core.pointer, deckIndex, DJ_STEM_MELODY, melodyLevel)
+    }
+
+    public func setBassLevel(_ level: Float) {
+        bassLevel = min(max(level, 0), 1)
+        dj_deck_set_stem_gain(core.pointer, deckIndex, DJ_STEM_BASS, bassLevel)
+    }
+
+    public func setVocalsLevel(_ level: Float) {
+        vocalsLevel = min(max(level, 0), 1)
+        dj_deck_set_stem_gain(core.pointer, deckIndex, DJ_STEM_VOCALS, vocalsLevel)
+    }
+
+    public func setOtherLevel(_ level: Float) {
+        otherLevel = min(max(level, 0), 1)
+        dj_deck_set_stem_gain(core.pointer, deckIndex, DJ_STEM_OTHER, otherLevel)
+    }
+
+    /// Every part back to full: the track as it is.
+    public func resetStems() {
+        setStems(drums: 1, bass: 1, vocals: 1, other: 1)
+    }
+
+    /// Sets the four parts at once, e.g. for "voice only".
+    public func setStems(drums: Float, bass: Float, vocals: Float, other: Float) {
+        setDrumsLevel(drums)
+        setMelodyLevel(1)
+        setBassLevel(bass)
+        setVocalsLevel(vocals)
+        setOtherLevel(other)
     }
 
     // MARK: - Headphones

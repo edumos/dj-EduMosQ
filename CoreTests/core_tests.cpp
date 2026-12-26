@@ -1135,6 +1135,77 @@ int main() {
         CHECK(!dj_track_separate_stems(nullptr));
     });
 
+    test("stems take the bass and the middle of the stereo image apart", [] {
+        // A bass and a "voice" in the middle, and a "guitar" on the left only.
+        const double bassHz = 70.0, voiceHz = 1000.0, guitarHz = 2000.0;
+        const auto start = [&](bool separate) {
+            const auto frames = static_cast<int64_t>(4.0 * kRate);
+            DJTrack *track = dj_track_create(frames, kRate);
+            float *left = dj_track_channel(track, 0);
+            float *right = dj_track_channel(track, 1);
+            for (int64_t i = 0; i < frames; ++i) {
+                const double t = static_cast<double>(i) / kRate;
+                const double middle = 0.3 * std::sin(2.0 * kPi * bassHz * t) + 0.2 * std::sin(2.0 * kPi * voiceHz * t);
+                left[i] = static_cast<float>(middle + 0.2 * std::sin(2.0 * kPi * guitarHz * t));
+                right[i] = static_cast<float>(middle);
+            }
+            if (separate) CHECK(dj_track_separate_stems(track));
+            DJEngine *e = dj_engine_create(kRate);
+            dj_engine_set_crossfader(e, -1.0f);
+            dj_deck_load(e, 0, track);
+            dj_deck_set_playing(e, 0, true);
+            return e;
+        };
+        // How much of one frequency is in the left channel, 1 s to 3 s.
+        const auto level = [](const Output &out, double hertz) {
+            double re = 0.0, im = 0.0;
+            const auto first = static_cast<size_t>(1.0 * kRate), last = static_cast<size_t>(3.0 * kRate);
+            for (size_t i = first; i < last; ++i) {
+                const double phase = 2.0 * kPi * hertz * static_cast<double>(i) / kRate;
+                re += out.left[i] * std::cos(phase);
+                im += out.left[i] * std::sin(phase);
+            }
+            return 2.0 * std::sqrt(re * re + im * im) / static_cast<double>(last - first);
+        };
+        const auto with = [&](int stem) {
+            DJEngine *e = start(true);
+            if (stem >= 0) dj_deck_set_stem_gain(e, 0, stem, 0.0f);
+            const Output out = render(e, 3.5);
+            dj_engine_destroy(e);
+            return out;
+        };
+
+        DJEngine *e = start(false);
+        const Output original = render(e, 3.5);
+        dj_engine_destroy(e);
+        CHECK(level(original, bassHz) > 0.28);
+        CHECK(level(original, voiceHz) > 0.18);
+        CHECK(level(original, guitarHz) > 0.18);
+        CHECK(largestDifference(with(-1), original) == 0.0); // every level at 1: untouched
+
+        const Output noVoice = with(DJ_STEM_VOCALS);
+        CHECK(allFinite(noVoice));
+        CHECK(level(noVoice, voiceHz) < 0.15 * level(original, voiceHz));
+        CHECK(level(noVoice, guitarHz) > 0.85 * level(original, guitarHz));
+        CHECK(level(noVoice, bassHz) > 0.85 * level(original, bassHz));
+
+        const Output noBass = with(DJ_STEM_BASS);
+        CHECK(level(noBass, bassHz) < 0.15 * level(original, bassHz));
+        CHECK(level(noBass, voiceHz) > 0.85 * level(original, voiceHz));
+        CHECK(level(noBass, guitarHz) > 0.85 * level(original, guitarHz));
+
+        const Output noOther = with(DJ_STEM_OTHER);
+        CHECK(level(noOther, guitarHz) < 0.15 * level(original, guitarHz));
+        CHECK(level(noOther, voiceHz) > 0.85 * level(original, voiceHz));
+        CHECK(level(noOther, bassHz) > 0.85 * level(original, bassHz));
+
+        // Melody is still the level of everything that is not drums.
+        const Output drumsOnly = with(DJ_STEM_MELODY);
+        CHECK(level(drumsOnly, bassHz) < 0.1 * level(original, bassHz));
+        CHECK(level(drumsOnly, voiceHz) < 0.1 * level(original, voiceHz));
+        CHECK(level(drumsOnly, guitarHz) < 0.1 * level(original, guitarHz));
+    });
+
     test("invalid arguments are ignored", [] {
         DJEngine *e = dj_engine_create(kRate);
         CHECK(dj_track_create(-1, 44100.0) == nullptr);

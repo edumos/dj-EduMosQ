@@ -691,6 +691,16 @@
         }
       }
     },
+    "BAJO": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BASS"
+          }
+        }
+      }
+    },
     "BAJÓN": {
       "localizations": {
         "en": {
@@ -3661,16 +3671,6 @@
         }
       }
     },
-    "MELODÍA": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MELODY"
-          }
-        }
-      }
-    },
     "MID": {
       "localizations": {
         "en": {
@@ -4037,6 +4037,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "MASTER"
+          }
+        }
+      }
+    },
+    "MÚSICA": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MUSIC"
           }
         }
       }
@@ -5911,22 +5921,22 @@
         }
       }
     },
-    "Separación básica, sin distinguir voces. Usa más memoria y alarga la carga.": {
+    "Separación sin inteligencia artificial: la voz es aproximada. Usa más memoria y alarga la carga.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Basic separation, without telling voices apart. Uses more memory and makes loading longer."
+            "value": "Separation without artificial intelligence: the voice is approximate. It uses more memory and makes loading longer."
           }
         }
       }
     },
-    "Separar batería y melodía al cargar": {
+    "Separar batería, bajo y voz al cargar": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Split drums and melody when loading"
+            "value": "Split drums, bass and voice when loading"
           }
         }
       }
@@ -6171,6 +6181,16 @@
         }
       }
     },
+    "Sin voz": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No voice"
+          }
+        }
+      }
+    },
     "Sincronizar deck %@ con deck %@": {
       "localizations": {
         "en": {
@@ -6217,6 +6237,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Drums only"
+          }
+        }
+      }
+    },
+    "Solo voz": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice only"
           }
         }
       }
@@ -6657,6 +6687,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "VOTE FOR THE NEXT ONE"
+          }
+        }
+      }
+    },
+    "VOZ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VOICE"
           }
         }
       }

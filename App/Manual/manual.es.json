@@ -133,14 +133,19 @@
           ]
         },
         {
-          "title": "Stems: batería y melodía por separado",
-          "intro": "La app puede separar la batería del resto para mezclar solo una parte.",
+          "title": "Stems: batería, bajo, voz y música por separado",
+          "intro": "La app puede partir la canción en cuatro partes para subir o bajar cada una mientras mezclas.",
           "steps": [
-            "Elige la pestaña STEMS y activa «Separar batería y melodía al cargar».",
+            "Elige la pestaña STEMS y activa «Separar batería, bajo y voz al cargar».",
             "Vuelve a cargar la canción: tardará unos segundos más.",
-            "Con BATERÍA y MELODÍA subes o bajas cada parte."
+            "Con BATERÍA, BAJO, VOZ y MÚSICA subes o bajas cada parte. MÚSICA es lo que queda: guitarras, teclados y lo que suena a los lados.",
+            "Los botones hacen lo más habitual de un toque: «Sin voz», «Solo voz», «Solo batería», «Sin batería» y «Todo» para volver a la canción entera."
           ],
-          "warning": "Es una separación básica: no distingue las voces. Usa más memoria y alarga la carga."
+          "example": "Para una transición limpia, pon «Sin voz» en la canción que entra hasta que termine de cantar la que sale, y luego toca «Todo».",
+          "tips": [
+            "Baja el BAJO de la canción que entra mientras suenan las dos: dos bajos a la vez emborronan la mezcla."
+          ],
+          "warning": "La separación se hace sin inteligencia artificial. La batería y el bajo salen bien; la voz es aproximada: la app toma por voz lo que suena en el centro, así que algún instrumento se cuela y en grabaciones mono no se puede separar. Usa más memoria y alarga la carga."
         },
         {
           "title": "SLIP y QUANT",

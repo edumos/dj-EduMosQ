@@ -208,38 +208,47 @@ struct PerformancePanel: View {
                     tint: tint
                 )
                 Knob(
-                    label: String(localized: "MELODÍA"),
-                    value: Binding(get: { deck.melodyLevel }, set: { deck.setMelodyLevel($0) }),
+                    label: String(localized: "BAJO"),
+                    value: Binding(get: { deck.bassLevel }, set: { deck.setBassLevel($0) }),
+                    range: 0...1,
+                    defaultValue: 1,
+                    tint: tint
+                )
+                Knob(
+                    label: String(localized: "VOZ"),
+                    value: Binding(get: { deck.vocalsLevel }, set: { deck.setVocalsLevel($0) }),
+                    range: 0...1,
+                    defaultValue: 1,
+                    tint: tint
+                )
+                Knob(
+                    label: String(localized: "MÚSICA"),
+                    value: Binding(get: { deck.otherLevel }, set: { deck.setOtherLevel($0) }),
                     range: 0...1,
                     defaultValue: 1,
                     tint: tint
                 )
                 VStack(spacing: 6) {
-                    Button("Solo batería") {
-                        deck.setDrumsLevel(1)
-                        deck.setMelodyLevel(0)
-                    }
-                    Button("Sin batería") {
-                        deck.setDrumsLevel(0)
-                        deck.setMelodyLevel(1)
-                    }
+                    Button("Sin voz") { deck.setStems(drums: 1, bass: 1, vocals: 0, other: 1) }
+                    Button("Solo voz") { deck.setStems(drums: 0, bass: 0, vocals: 1, other: 0) }
                 }
-                Button("Todo") {
-                    deck.setDrumsLevel(1)
-                    deck.setMelodyLevel(1)
+                VStack(spacing: 6) {
+                    Button("Solo batería") { deck.setStems(drums: 1, bass: 0, vocals: 0, other: 0) }
+                    Button("Sin batería") { deck.setStems(drums: 0, bass: 1, vocals: 1, other: 1) }
                 }
+                Button("Todo") { deck.resetStems() }
             }
             .buttonStyle(.neon)
             .tint(tint)
         } else {
             VStack(spacing: 6) {
-                Toggle("Separar batería y melodía al cargar", isOn: Binding(
+                Toggle("Separar batería, bajo y voz al cargar", isOn: Binding(
                     get: { mixer.preparesStems },
                     set: { mixer.setPreparesStems($0) }
                 ))
                 Text(mixer.preparesStems
                     ? String(localized: "Vuelve a cargar la pista para separarla. La carga tarda unos segundos más.")
-                    : String(localized: "Separación básica, sin distinguir voces. Usa más memoria y alarga la carga."))
+                    : String(localized: "Separación sin inteligencia artificial: la voz es aproximada. Usa más memoria y alarga la carga."))
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)

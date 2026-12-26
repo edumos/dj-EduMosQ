@@ -133,14 +133,19 @@
           ]
         },
         {
-          "title": "Stems: drums and melody separately",
-          "intro": "The app can separate the drums from the rest so you can mix just one part.",
+          "title": "Stems: drums, bass, voice and music separately",
+          "intro": "The app can split the song into four parts so you can turn each one up or down while you mix.",
           "steps": [
-            "Choose the STEMS tab and turn on “Split drums and melody when loading”.",
+            "Choose the STEMS tab and turn on “Split drums, bass and voice when loading”.",
             "Load the song again: it will take a few seconds longer.",
-            "With DRUMS and MELODY you turn each part up or down."
+            "With DRUMS, BASS, VOICE and MUSIC you turn each part up or down. MUSIC is what is left: guitars, keyboards and whatever sounds on the sides.",
+            "The buttons do the usual things in one tap: “No voice”, “Voice only”, “Drums only”, “No drums” and “All” to get the whole song back."
           ],
-          "warning": "It is a basic separation: it does not tell vocals apart. It uses more memory and makes loading longer."
+          "example": "For a clean transition, set “No voice” on the incoming song until the outgoing one stops singing, then tap “All”.",
+          "tips": [
+            "Turn down the BASS of the incoming song while both are playing: two basses at once muddy the mix."
+          ],
+          "warning": "The separation is done without artificial intelligence. Drums and bass come out well; the voice is approximate: the app takes whatever sounds in the middle as the voice, so some instruments slip in, and mono recordings cannot be separated. It uses more memory and makes loading longer."
         },
         {
           "title": "SLIP and QUANT",

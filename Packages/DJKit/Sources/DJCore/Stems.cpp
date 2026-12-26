@@ -2,6 +2,11 @@
 // (after Fitzgerald, 2010): sustained notes are ridges along time, drum hits
 // are ridges along frequency. A median along one direction keeps one kind and
 // rejects the other; the ratio of the two gives a soft mask.
+//
+// What is not percussive is then split further, without any learned model:
+// the bass by frequency, and a rough "voice" as whatever is the same in both
+// channels (the middle of the stereo image) in the range a voice sings in.
+// Instruments mixed to the middle in that range come along with the voice.
 #include "DJCore.h"
 
 #include "Deck.h"
@@ -22,6 +27,12 @@ constexpr int kTimeHalf = kTimeSpan / 2;
 constexpr int kBinHalf = 8;
 // Hann analysis and synthesis windows at 75 % overlap add up to this.
 constexpr float kOverlapGain = 1.5f;
+
+// 0 below `from`, 1 above `to`, smooth in between.
+float rise(double x, double from, double to) {
+    const double t = std::clamp((x - from) / (to - from), 0.0, 1.0);
+    return static_cast<float>(t * t * (3.0 - 2.0 * t));
+}
 
 float medianOf(float *values, int count) {
     std::nth_element(values, values + count / 2, values + count);
@@ -46,6 +57,23 @@ bool dj_track_separate_stems(DJTrack *track) {
         if (!channel) return false;
     }
     float *out[2] = {output[0].get() + DJTrack::kPadBefore, output[1].get() + DJTrack::kPadBefore};
+
+    // The bass and the voice: left out, not failed, when memory is short.
+    std::unique_ptr<float[]> parts[2];
+    parts[0].reset(new (std::nothrow) float[padded]());
+    parts[1].reset(new (std::nothrow) float[padded]());
+    const bool splitsParts = parts[0] != nullptr && parts[1] != nullptr;
+    float *part[2] = {
+        splitsParts ? parts[0].get() + DJTrack::kPadBefore : nullptr,
+        splitsParts ? parts[1].get() + DJTrack::kPadBefore : nullptr,
+    };
+    // How much of each bin belongs to the bass and to the range of a voice.
+    std::vector<float> bassWeight(kBins), voiceWeight(kBins);
+    for (int b = 0; b < kBins; ++b) {
+        const double hertz = b * track->sampleRate / kSize;
+        bassWeight[b] = 1.0f - rise(hertz, 150.0, 260.0);
+        voiceWeight[b] = (1.0f - bassWeight[b]) * (1.0f - 0.7f * rise(hertz, 4500.0, 9000.0));
+    }
     const float *in[2] = {track->channel(0), track->channel(1)};
 
     FFT fft(kSize);
@@ -135,9 +163,42 @@ bool dj_track_separate_stems(DJTrack *track) {
                 if (at >= 0 && at < frames) out[c][at] += re[i] * window[i] / kOverlapGain;
             }
         }
+        if (!splitsParts) continue;
+
+        for (int p = 0; p < 2; ++p) {
+            std::vector<float> &re = fft.real();
+            std::vector<float> &im = fft.imag();
+            for (int b = 0; b < kBins; ++b) {
+                const float lr = centre.re[0][b], li = centre.im[0][b];
+                const float rr = centre.re[1][b], ri = centre.im[1][b];
+                float weight = (1.0f - mask[b]) * (p == 0 ? bassWeight[b] : voiceWeight[b]);
+                if (p == 1) {
+                    // 1 where both channels carry the same thing, 0 where
+                    // it is on one side only or out of phase.
+                    const float power = 0.5f * (lr * lr + li * li + rr * rr + ri * ri);
+                    const float same = std::max(lr * rr + li * ri, 0.0f) / (power + 1.0e-12f);
+                    weight *= same * same;
+                }
+                re[b] = 0.5f * (lr + rr) * weight;
+                im[b] = 0.5f * (li + ri) * weight;
+            }
+            for (int b = kBins; b < kSize; ++b) { // a real signal: the mirror half
+                re[b] = re[kSize - b];
+                im[b] = -im[kSize - b];
+            }
+            fft.inverse();
+            for (int i = 0; i < kSize; ++i) {
+                const int64_t at = centre.start + i;
+                if (at >= 0 && at < frames) part[p][at] += re[i] * window[i] / kOverlapGain;
+            }
+        }
     }
 
     track->percussiveStorage[0] = std::move(output[0]);
     track->percussiveStorage[1] = std::move(output[1]);
+    if (splitsParts) {
+        track->partStorage[0] = std::move(parts[0]);
+        track->partStorage[1] = std::move(parts[1]);
+    }
     return true;
 }

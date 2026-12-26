@@ -200,9 +200,16 @@ void Deck::readTrack(double at, float &left, float &right) const {
     if (!stemsActive) return;
     float percussiveLeft, percussiveRight;
     sinc->read(current->percussive(0), current->percussive(1), at, percussiveLeft, percussiveRight);
-    const float extra = drumsCurrent - melodyCurrent;
-    left = left * melodyCurrent + percussiveLeft * extra;
-    right = right * melodyCurrent + percussiveRight * extra;
+    const float rest = melodyCurrent * otherCurrent;
+    const float extra = drumsCurrent - rest;
+    left = left * rest + percussiveLeft * extra;
+    right = right * rest + percussiveRight * extra;
+    if (!partsActive) return;
+    float bass, voice;
+    sinc->read(current->part(0), current->part(1), at, bass, voice);
+    const float middle = melodyCurrent * (bass * (bassCurrent - otherCurrent) + voice * (vocalsCurrent - otherCurrent));
+    left += middle;
+    right += middle;
 }
 
 void Deck::readOrSilence(double at, float &left, float &right) const {
@@ -328,7 +335,13 @@ void Deck::renderChunk(float *busLeft, float *busRight, float *cueLeft, float *c
 
     approach(drumsCurrent, stemGain[DJ_STEM_DRUMS].load(std::memory_order_relaxed), 0.001f);
     approach(melodyCurrent, stemGain[DJ_STEM_MELODY].load(std::memory_order_relaxed), 0.001f);
-    stemsActive = current->hasStems() && (drumsCurrent != 1.0f || melodyCurrent != 1.0f);
+    approach(bassCurrent, stemGain[DJ_STEM_BASS].load(std::memory_order_relaxed), 0.001f);
+    approach(vocalsCurrent, stemGain[DJ_STEM_VOCALS].load(std::memory_order_relaxed), 0.001f);
+    approach(otherCurrent, stemGain[DJ_STEM_OTHER].load(std::memory_order_relaxed), 0.001f);
+    partsActive = current->hasStems() && current->hasParts()
+        && (bassCurrent != otherCurrent || vocalsCurrent != otherCurrent);
+    stemsActive = current->hasStems()
+        && (drumsCurrent != 1.0f || melodyCurrent != 1.0f || otherCurrent != 1.0f || partsActive);
 
     const double frames = static_cast<double>(current->frames);
     const double trackRate = current->sampleRate;

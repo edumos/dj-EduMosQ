@@ -656,6 +656,6 @@ void dj_deck_set_cue(DJEngine *engine, int32_t deck, bool enabled) {
 
 void dj_deck_set_stem_gain(DJEngine *engine, int32_t deck, int32_t stem, float linear_gain) {
     Deck *d = deckAt(engine, deck);
-    if (d == nullptr || stem < 0 || stem > 1) return;
+    if (d == nullptr || stem < 0 || stem > DJ_STEM_OTHER) return;
     d->stemGain[stem].store(std::clamp(linear_gain, 0.0f, 1.0f), std::memory_order_relaxed);
 }

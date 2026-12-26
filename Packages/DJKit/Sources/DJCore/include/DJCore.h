@@ -124,10 +124,13 @@ void dj_track_truncate(DJTrack *track, int64_t frame_count);
 void dj_track_destroy(DJTrack *track);
 
 // Stems. Splits the track into a percussive part (drums, attacks) and the
-// rest (melody, bass, vocals) so a deck can fade them separately. This is
-// signal processing, not a trained model: it cannot tell a voice from a
-// guitar. Slow (seconds per track) and doubles the track's memory; call from
-// a background thread before dj_deck_load(). Returns false if there is not
+// rest, and takes two more parts out of the rest: the bass, by frequency,
+// and a rough voice, which is whatever sits in the middle of the stereo
+// image in the range a voice sings in. This is signal processing, not a
+// trained model: an instrument mixed to the middle comes along with the
+// voice, and a mono track has no sides to tell apart. Slow (seconds per
+// track) and takes the track's memory to two and a half times; call from a
+// background thread before dj_deck_load(). Returns false if there is not
 // enough memory, leaving the track usable without stems.
 bool dj_track_separate_stems(DJTrack *track);
 bool dj_track_has_stems(const DJTrack *track);
@@ -220,9 +223,15 @@ void dj_deck_set_fx_amount(DJEngine *engine, int32_t deck, float amount);
 void dj_deck_set_fx_beats(DJEngine *engine, int32_t deck, float beats);
 
 // Stem levels for tracks prepared with dj_track_separate_stems(); ignored for
-// others. Linear, clamped to [0, 1]. With both at 1 the track plays untouched.
+// others. Linear, clamped to [0, 1]. With all at 1 the track plays untouched.
+// MELODY is the level of everything that is not drums; BASS, VOCALS and
+// OTHER (what is left: guitars, keyboards, anything on the sides) are levels
+// within it.
 #define DJ_STEM_DRUMS 0
 #define DJ_STEM_MELODY 1
+#define DJ_STEM_BASS 2
+#define DJ_STEM_VOCALS 3
+#define DJ_STEM_OTHER 4
 void dj_deck_set_stem_gain(DJEngine *engine, int32_t deck, int32_t stem, float linear_gain);
 
 // Pre-listen: sends the deck to the headphone mix regardless of its fader
