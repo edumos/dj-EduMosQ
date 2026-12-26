@@ -65,6 +65,13 @@ final class LibraryModel {
         startAnalysis()
     }
 
+    /// Replaces the whole library with one from a backup. Songs whose files
+    /// are not in the app's folder stay listed, and work once the files are back.
+    func restore(_ saved: Library) {
+        mutate { $0 = saved }
+        rescan()
+    }
+
     /// Picks up audio files put in the app's folder from outside (Files, Finder).
     func rescan() {
         let names = store.unlistedFiles(in: library)

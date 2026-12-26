@@ -77,6 +77,7 @@ final class SafetyController {
         self.automix = automix
         self.sessions = sessions
         UIDevice.current.isBatteryMonitoringEnabled = true
+        checkPower()
         timer = Timer.scheduledTimer(withTimeInterval: Self.interval, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
         }
@@ -345,7 +346,7 @@ final class SafetyController {
         if next != alerts { alerts = next }
     }
 
-    private static func freeBytes() -> Int64? {
+    static func freeBytes() -> Int64? {
         let home = URL(fileURLWithPath: NSHomeDirectory())
         return try? home.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
             .volumeAvailableCapacityForImportantUsage

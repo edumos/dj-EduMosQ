@@ -306,6 +306,22 @@
             "Activa «Mezclar como yo»."
           ],
           "warning": "Las sesiones en las que mezcló el Automix no cuentan: la app no aprende de sí misma."
+        },
+        {
+          "title": "Plan de la noche",
+          "intro": "Divide la fiesta en bloques (recepción, cena, baile, cierre) y deja que la app proponga la música de cada uno.",
+          "steps": [
+            "Toca Automix en la barra de abajo y luego «Plan de la noche…».",
+            "En cada bloque pon su nombre, su duración y su energía, de Tranquila a Máxima. Añade o quita bloques si hace falta.",
+            "Toca «Proponer las canciones». Bajo cada bloque verás cuántas canciones y cuánto duran; despliega para ver la lista.",
+            "Toca «Guardar cada bloque como playlist» para tenerlos en la biblioteca y retocarlos a mano.",
+            "Toca «Empezar la noche con Automix», o «Empezar Automix desde aquí» en el bloque por el que quieras empezar."
+          ],
+          "example": "Boda: Recepción 45 min tranquila, Cena 1 h suave, Baile 2 h máxima y Cierre 20 min media. La app deja las baladas para la cena y lo más bailable para el baile.",
+          "tips": [
+            "Solo usa canciones ya analizadas. Si un bloque se queda corto, añade música o acórtalo.",
+            "Si cambias un bloque, vuelve a tocar «Proponer las canciones»."
+          ]
         }
       ]
     },
@@ -697,6 +713,22 @@
           "tips": [
             "Antes de una fiesta, activa un modo de concentración (No molestar) en el iPad: sin llamadas ni alarmas no hay cortes."
           ]
+        },
+        {
+          "title": "Chequeo antes de la fiesta",
+          "intro": "Una pantalla que repasa en dos minutos todo de lo que depende la noche y te dice qué arreglar.",
+          "steps": [
+            "Monta todo como en la fiesta: controladora, altavoces, tele y wifi.",
+            "Toca el engranaje y, en «A prueba de fiesta», «Chequeo antes de la fiesta».",
+            "Mira el resumen de arriba: verde es listo, amarillo es revisar y rojo hay que arreglarlo antes de empezar.",
+            "Enciende «Tono de prueba» y comprueba que suena por los altavoces de la fiesta. Apágalo después.",
+            "Pulsa cualquier botón de la controladora: su línea pasa a verde y dice qué recibió.",
+            "Lo que sale con un círculo gris es opcional: la app funciona sin ello."
+          ],
+          "example": "Sale en amarillo «Batería al 60 %, sin cargar». Enchufas el cargador al puerto PD del hub y la línea pasa a verde.",
+          "tips": [
+            "Hazlo con tiempo, no cinco minutos antes: así puedes ir a por un cable si falta."
+          ]
         }
       ]
     },
@@ -730,6 +762,22 @@
             "Toca Actuación en la barra de abajo.",
             "La pantalla se queda con lo imprescindible, más grande, para tocar con comodidad en directo."
           ]
+        },
+        {
+          "title": "Copia de seguridad",
+          "intro": "Guarda en un archivo la biblioteca con sus playlists y cues, las sesiones grabadas y los ajustes, para no perder nada si cambias de iPad o reinstalas la app.",
+          "steps": [
+            "Toca el engranaje y luego «Copia de seguridad».",
+            "Toca «Crear copia de seguridad» y después «Guardar o enviar la copia».",
+            "Elige «Guardar en Archivos» (por ejemplo en iCloud Drive) o envíatela por correo o AirDrop.",
+            "Para recuperarla: «Recuperar una copia…», elige el archivo y confirma.",
+            "Cierra la app del todo y vuelve a abrirla para que los ajustes se apliquen."
+          ],
+          "example": "iPad nuevo: instalas la app, copias tu música a su carpeta en Archivos, recuperas la copia y vuelves a tener tus playlists y tus cues.",
+          "tips": [
+            "Haz una copia después de preparar una fiesta importante."
+          ],
+          "warning": "La música no va dentro de la copia, y recuperar una copia sustituye la biblioteca y los ajustes que haya en ese momento."
         }
       ]
     }
@@ -806,6 +854,14 @@
     {
       "q": "¿Dónde está la ayuda de cada pantalla?",
       "a": "En el botón ? arriba a la derecha de Biblioteca, Pantalla, Invitados, Sesiones, Controlador y Ajustes. El ? de la barra de abajo abre el manual completo."
+    },
+    {
+      "q": "¿Cómo paso todo a un iPad nuevo?",
+      "a": "En el iPad viejo: engranaje → Copia de seguridad → Crear copia, y guárdala en iCloud Drive. Copia también tu música. En el nuevo: pon la música en la carpeta de la app en Archivos y recupera la copia."
+    },
+    {
+      "q": "¿Cómo sé que todo está listo antes de empezar?",
+      "a": "Engranaje → A prueba de fiesta → Chequeo antes de la fiesta. Repasa sonido, auriculares, controladora, música, tele, invitados, batería y espacio, y te dice cómo arreglar lo que esté en rojo."
     }
   ]
 }

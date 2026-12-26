@@ -76,13 +76,16 @@ final class AutomixController {
     }
 
     /// Starts playing `tracks` one after another.
-    func start(with tracks: [Track]) {
+    /// `keepsOrder`: the list is already in the order it should play in.
+    func start(with tracks: [Track], keepsOrder: Bool = false) {
         guard let mixer else { return }
         // What is already on the decks does not need to play again right away.
         let onDecks = Set(library?.deckTrackIDs.values.map { $0 } ?? [])
         let isPlaying = mixer.decks.contains(where: \.isPlaying)
         var queue = tracks.map(\.id).filter { !onDecks.contains($0) || !isPlaying }
-        if plansOrder {
+        if keepsOrder {
+            // A night that was planned plays as planned.
+        } else if plansOrder {
             queue = plannedOrder(of: tracks.filter { queue.contains($0.id) }, mixer: mixer)
         } else if shuffles {
             queue.shuffle()

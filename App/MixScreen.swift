@@ -24,6 +24,7 @@ struct MixScreen: View {
     @State private var showsLibrary = false
     @State private var showsStage = false
     @State private var showsManual = false
+    @State private var showsNightPlan = false
     /// The step of the welcome tour on screen; nil when it is not running.
     @State private var tourStep: Int?
     @AppStorage("hasSeenTour") private var hasSeenTour = false
@@ -89,6 +90,9 @@ struct MixScreen: View {
         }
         .sheet(isPresented: $showsManual) {
             ManualSheet()
+        }
+        .sheet(isPresented: $showsNightPlan) {
+            NightPlanView()
         }
         .task { mixer.start() }
         .onAppear {
@@ -244,6 +248,7 @@ struct MixScreen: View {
             if automix.isRunning, let plan = automix.plan {
                 Text("Próxima mezcla: \(CopilotMessage.describe(plan))")
             }
+            Button("Plan de la noche…", systemImage: "calendar.badge.clock") { showsNightPlan = true }
             Section("Modo DJ") {
                 Toggle("Mezclar como un DJ", isOn: $automix.mixesLikeDJ)
                 Toggle("Ordenar por tempo, tonalidad y energía", isOn: $automix.plansOrder)

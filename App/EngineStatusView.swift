@@ -69,6 +69,11 @@ struct EngineStatusView: View {
                 }
 
                 Section {
+                    NavigationLink {
+                        PartyCheckView()
+                    } label: {
+                        Label("Chequeo antes de la fiesta", systemImage: "checklist")
+                    }
                     SafetySettingsRows()
                 } header: {
                     HUDHeader("A prueba de fiesta")
@@ -150,6 +155,7 @@ struct EngineStatusView: View {
 
                 Section {
                     NavigationLink("Sesiones grabadas") { SessionsView() }
+                    NavigationLink("Copia de seguridad") { BackupView() }
                     if mixer.recorder.isRecording {
                         LabeledContent("Grabando", value: "\(Int(mixer.recorder.elapsed)) s")
                     }

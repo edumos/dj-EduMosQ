@@ -83,6 +83,16 @@ final class SessionController {
         taste = StyleLearner.taste(from: sessions) { id in library?.track(id)?.analysis?.bpm }
     }
 
+    /// Brings back the sessions of a backup that are not here already.
+    func restore(_ saved: [MixSession]) {
+        let known = Set(sessions.map(\.id))
+        try? FileManager.default.createDirectory(at: Self.folderURL, withIntermediateDirectories: true)
+        for session in saved where !known.contains(session.id) {
+            try? JSONEncoder().encode(session).write(to: fileURL(for: session), options: .atomic)
+        }
+        reload()
+    }
+
     private func fileURL(for session: MixSession) -> URL {
         Self.folderURL.appendingPathComponent("\(session.id.uuidString).json")
     }

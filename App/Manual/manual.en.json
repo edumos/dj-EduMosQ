@@ -306,6 +306,22 @@
             "Turn on “Mix like me”."
           ],
           "warning": "Sessions mixed by Automix do not count: the app does not learn from itself."
+        },
+        {
+          "title": "Night plan",
+          "intro": "Split the party into blocks (reception, dinner, dancing, closing) and let the app suggest the music for each one.",
+          "steps": [
+            "Tap Automix in the bottom bar and then “Night plan…”.",
+            "Give each block its name, its length and its energy, from Calm to Peak. Add or remove blocks as needed.",
+            "Tap “Suggest the songs”. Under each block you will see how many songs and how long they last; open it to see the list.",
+            "Tap “Save each block as a playlist” to have them in the library and adjust them by hand.",
+            "Tap “Start the night with Automix”, or “Start Automix from here” on the block you want to begin with."
+          ],
+          "example": "Wedding: Reception 45 min calm, Dinner 1 h mellow, Dancing 2 h peak and Closing 20 min medium. The app keeps the ballads for dinner and the most danceable tracks for the dancing.",
+          "tips": [
+            "It only uses songs that are already analyzed. If a block comes up short, add music or shorten it.",
+            "If you change a block, tap “Suggest the songs” again."
+          ]
         }
       ]
     },
@@ -697,6 +713,22 @@
           "tips": [
             "Before a party, turn on a Focus (Do Not Disturb) on the iPad: with no calls or alarms there are no dropouts."
           ]
+        },
+        {
+          "title": "Pre-party check",
+          "intro": "A screen that goes over everything the night depends on in two minutes and tells you what to fix.",
+          "steps": [
+            "Set everything up as it will be at the party: controller, loudspeakers, TV and Wi-Fi.",
+            "Tap the gear button and, under “Party-proof”, “Pre-party check”.",
+            "Look at the summary at the top: green is ready, yellow is worth a look and red must be fixed before you start.",
+            "Turn on “Test tone” and check that it comes out of the party's loudspeakers. Turn it off afterwards.",
+            "Press any button on the controller: its line turns green and says what it received.",
+            "Anything with a gray circle is optional: the app works without it."
+          ],
+          "example": "“Battery at 60 %, not charging” shows in yellow. You plug the charger into the hub's PD port and the line turns green.",
+          "tips": [
+            "Do it with time to spare, not five minutes before: that way you can still fetch a missing cable."
+          ]
         }
       ]
     },
@@ -730,6 +762,22 @@
             "Tap Performance in the bar at the bottom.",
             "The screen keeps only the essentials, bigger, so you can play comfortably live."
           ]
+        },
+        {
+          "title": "Backup",
+          "intro": "Saves the library with its playlists and cues, the recorded sessions and the settings in one file, so you lose nothing if you change iPad or reinstall the app.",
+          "steps": [
+            "Tap the gear button and then “Backup”.",
+            "Tap “Create a backup” and then “Save or send the backup”.",
+            "Choose “Save to Files” (in iCloud Drive, for example) or send it to yourself by mail or AirDrop.",
+            "To bring it back: “Restore a backup…”, choose the file and confirm.",
+            "Close the app completely and open it again for the settings to take effect."
+          ],
+          "example": "New iPad: you install the app, copy your music into its folder in Files, restore the backup and your playlists and cues are back.",
+          "tips": [
+            "Make a backup after preparing an important party."
+          ],
+          "warning": "The music is not inside the backup, and restoring one replaces the library and the settings that are there at that moment."
         }
       ]
     }
@@ -806,6 +854,14 @@
     {
       "q": "Where is the help for each screen?",
       "a": "On the ? button at the top right of Library, Screen, Guests, Sessions, Controller and Settings. The ? in the bar at the bottom opens the full manual."
+    },
+    {
+      "q": "How do I move everything to a new iPad?",
+      "a": "On the old iPad: gear button → Backup → Create a backup, and save it in iCloud Drive. Copy your music as well. On the new one: put the music into the app's folder in Files and restore the backup."
+    },
+    {
+      "q": "How do I know everything is ready before I start?",
+      "a": "Gear button → Party-proof → Pre-party check. It goes over sound, headphones, controller, music, TV, guests, battery and space, and tells you how to fix anything in red."
     }
   ]
 }

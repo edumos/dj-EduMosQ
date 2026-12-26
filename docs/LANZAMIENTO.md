@@ -109,8 +109,22 @@ Cada punto es algo que las pruebas automáticas no cubren. Anota lo que falle.
 - [ ] Mezcla como yo: grabar con REC tres o más mezclas hechas a mano; en el
       menú Automix aparece lo aprendido (duración, graves, filtro) y, con la
       opción activada, las mezclas automáticas duran lo mismo que las tuyas.
-- [ ] Inglés: con el iPad en inglés, los textos traducidos salen en inglés y el
-      resto sigue en español (la traducción está a medias).
+- [ ] Inglés: con el iPad en inglés sale todo en inglés, incluidos el manual y
+      la voz del copiloto; con un móvil en inglés, la página de invitados y la
+      de recuerdo también.
+- [ ] A prueba de fiesta, silencio: dejar que un deck llegue al final con el
+      otro parado; aviso a los 30 s, rescate a los 10 s (entra el otro deck con
+      el crossfader). Repetir con el otro deck vacío (carga una pista) y con la
+      biblioteca vacía (bucle). «Dejar que termine» lo evita.
+- [ ] A prueba de fiesta, sonido: desconectar el hub en mitad de una pista y
+      volver a conectarlo; recibir una llamada o una alarma. La música vuelve
+      sola y el contador de recuperaciones sube.
+- [ ] A prueba de fiesta, avisos: batería por debajo del 20 % sin cargar.
+- [ ] Recorrido de bienvenida: sale en la primera apertura, hace parpadear los
+      botones y se repite desde el engranaje. El ? de cada pantalla abre su
+      capítulo.
+- [ ] Letra en los móviles: con un .lrc y un coro en marcha, la letra sale en
+      los móviles a la vez que en la tele; el mejor coro aparece en el recuerdo.
 - [ ] Manual: engranaje → Manual; se abren los capítulos, el buscador encuentra
       temas y preguntas, y lo que dice coincide con lo que hace la app.
 - [ ] Retraso de la tele: por AirPlay, ajustarlo hasta que los destellos y la
