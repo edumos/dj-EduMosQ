@@ -32,7 +32,7 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: Cabina
+        CFBundleDisplayName: EduMosQ
         # Taken from the build settings, so CI can number each upload.
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
@@ -52,9 +52,9 @@ targets:
         # Only standard system encryption (none of our own): no export paperwork.
         ITSAppUsesNonExemptEncryption: false
         UIBackgroundModes: [audio]
-        NSMicrophoneUsageDescription: Cabina usa el micrófono solo para medir cómo suena la sala y cuánto canta el público. No se guarda ni se envía ningún audio.
-        NSLocalNetworkUsageDescription: Cabina abre una página en la wifi del lugar para que los invitados pidan canciones y voten desde su móvil. Solo funciona mientras tú la actives.
-        NSCameraUsageDescription: Cabina usa la cámara solo para mostrar la pista de baile en la pantalla del evento. No se graba ni se envía ninguna imagen.
+        NSMicrophoneUsageDescription: EduMosQ usa el micrófono solo para medir cómo suena la sala y cuánto canta el público. No se guarda ni se envía ningún audio.
+        NSLocalNetworkUsageDescription: EduMosQ abre una página en la wifi del lugar para que los invitados pidan canciones y voten desde su móvil. Solo funciona mientras tú la actives.
+        NSCameraUsageDescription: EduMosQ usa la cámara solo para mostrar la pista de baile en la pantalla del evento. No se graba ni se envía ninguna imagen.
         # Show the app's Documents folder in Files, so music can be copied in.
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true

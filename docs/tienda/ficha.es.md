@@ -1,13 +1,12 @@
 # Ficha de la App Store — español
 
-Borrador. «Cabina» es el nombre de trabajo: cámbialo en todo el texto cuando
-decidas el definitivo. Los límites de caracteres son los de App Store Connect.
+Borrador. Los límites de caracteres son los de App Store Connect.
 Antes de publicar, quita cualquier línea que no hayas visto funcionar en un
 iPad real (ver `docs/LANZAMIENTO.md`).
 
 ## Nombre (30 máx.)
 
-    Cabina: DJ para fiestas
+    EduMosQ: DJ inmersivo
 
 ## Subtítulo (30 máx.)
 
@@ -19,7 +18,7 @@ iPad real (ver `docs/LANZAMIENTO.md`).
 
 ## Descripción
 
-    Cabina convierte tu iPad en una cabina de DJ pensada para fiestas de verdad: bodas, cumpleaños, fin de año. Mezclas tú, o dejas que mezcle sola, y los invitados forman parte del espectáculo.
+    EduMosQ convierte tu iPad en una cabina de DJ pensada para fiestas de verdad: bodas, cumpleaños, fin de año. Mezclas tú, o dejas que mezcle sola, y los invitados forman parte del espectáculo.
 
     MEZCLA
     • Dos decks con waveforms a color, BPM, tonalidad y rejilla de beats automáticos
@@ -70,9 +69,11 @@ iPad real (ver `docs/LANZAMIENTO.md`).
 - Categoría principal: Música. Secundaria: Entretenimiento.
 - Clasificación por edades: 4+ (sin contenido propio; la música la pone el usuario).
 - Derechos de autor: «© 2026 <tu nombre o empresa>».
-- Precio: por decidir.
-- URL de soporte y URL de política de privacidad: obligatorias. Sirve una
-  página sencilla con el texto de `privacidad.es.md` y un correo de contacto.
+- Precio: 49 USD, pago único (sin compras dentro de la app ni suscripción).
+- URL de soporte: https://www.dj-edumosq.kom.ec
+- URL de política de privacidad: https://www.dj-edumosq.kom.ec/privacidad
+  (publica ahí el texto de `privacidad.es.md`).
+- Correo de contacto: eduardo@mosquera.kom.ec
 
 ## Notas para la revisión de Apple
 

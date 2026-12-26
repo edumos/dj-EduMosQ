@@ -202,7 +202,7 @@ correo, y guarda el archivo en un lugar seguro.
 3. La primera vez crea el grupo vacío: en App Store Connect → TestFlight →
    Equipo → Testers, añádete.
 4. En el iPad, instala la app TestFlight desde el App Store, entra con tu
-   Apple ID y descarga Cabina.
+   Apple ID y descarga EduMosQ.
 
 Las llamadas a App Store Connect las hace `Scripts/asc.py` (identificador,
 espera, grupo y notas), con la misma clave y sin dependencias.

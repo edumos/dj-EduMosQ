@@ -89,7 +89,7 @@ struct BackupView: View {
             settings: Backup.settings(from: .standard, keys: Self.settingKeys)
         )
         let day = Date().formatted(.iso8601.year().month().day())
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Cabina copia \(day).json")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("EduMosQ copia \(day).json")
         do {
             try backup.encoded().write(to: url, options: .atomic)
             fileURL = url

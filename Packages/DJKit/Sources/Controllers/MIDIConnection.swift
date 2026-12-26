@@ -26,7 +26,7 @@ public final class MIDIConnection: @unchecked Sendable {
     public func start() -> Bool {
         guard !isStarted else { return true }
 
-        var status = MIDIClientCreateWithBlock("Cabina" as CFString, &client) { [weak self] notification in
+        var status = MIDIClientCreateWithBlock("EduMosQ" as CFString, &client) { [weak self] notification in
             guard notification.pointee.messageID == .msgSetupChanged else { return }
             DispatchQueue.main.async { self?.connectSources() }
         }

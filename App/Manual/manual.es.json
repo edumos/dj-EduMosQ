@@ -28,9 +28,9 @@
             "Elige los archivos en la app Archivos del iPad. Puedes seleccionar varios a la vez.",
             "Espera un momento: la app analiza cada canción para saber su tempo (BPM) y su tonalidad. Mientras tanto verás «Sin analizar»."
           ],
-          "example": "Si tienes la música en un pendrive, conéctalo al iPad, abre Archivos y cópiala a «En mi iPad» → Cabina. Aparecerá sola en la biblioteca.",
+          "example": "Si tienes la música en un pendrive, conéctalo al iPad, abre Archivos y cópiala a «En mi iPad» → EduMosQ. Aparecerá sola en la biblioteca.",
           "tips": [
-            "También puedes arrastrar archivos a la carpeta de Cabina desde un ordenador."
+            "También puedes arrastrar archivos a la carpeta de EduMosQ desde un ordenador."
           ]
         },
         {
@@ -604,7 +604,7 @@
             "Durante el coro la letra sale gigante en la tele. Con «Letra en pantalla durante toda la canción» se ve siempre.",
             "Durante el coro, la letra aparece también en el móvil de los invitados que tengan abierta la página de la fiesta, arriba del todo, en grande."
           ],
-          "example": "«Vivir mi vida.mp3» y «Vivir mi vida.lrc», juntos en la carpeta de Cabina."
+          "example": "«Vivir mi vida.mp3» y «Vivir mi vida.lrc», juntos en la carpeta de EduMosQ."
         }
       ]
     },
@@ -813,7 +813,7 @@
     },
     {
       "q": "Los invitados escanean el código y no les abre nada.",
-      "a": "Tienen que estar en la misma wifi que el iPad. Comprueba también que aceptaste el permiso de red local la primera vez (Ajustes del iPad → Cabina)."
+      "a": "Tienen que estar en la misma wifi que el iPad. Comprueba también que aceptaste el permiso de red local la primera vez (Ajustes del iPad → EduMosQ)."
     },
     {
       "q": "¿Los invitados pueden cambiar mi música?",
@@ -825,7 +825,7 @@
     },
     {
       "q": "¿Dónde están mis grabaciones?",
-      "a": "En la app Archivos → En mi iPad → Cabina → Grabaciones. También puedes compartir la última desde el engranaje."
+      "a": "En la app Archivos → En mi iPad → EduMosQ → Grabaciones. También puedes compartir la última desde el engranaje."
     },
     {
       "q": "¿Cómo veo la letra de las canciones?",

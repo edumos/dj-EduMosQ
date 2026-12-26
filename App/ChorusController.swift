@@ -139,7 +139,7 @@ final class ChorusController {
         isOpeningMicrophone = true
         defer { isOpeningMicrophone = false }
         guard await AVAudioApplication.requestRecordPermission() else {
-            problem = String(localized: "Sin permiso para usar el micrófono. Actívalo en Ajustes → Cabina.")
+            problem = String(localized: "Sin permiso para usar el micrófono. Actívalo en Ajustes → EduMosQ.")
             return
         }
         mixer.setMeasuring(true)

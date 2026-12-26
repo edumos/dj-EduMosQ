@@ -32,7 +32,7 @@ struct EngineStatusView: View {
     }
 
     private func makeClip(from recording: URL) {
-        let output = FileManager.default.temporaryDirectory.appendingPathComponent("Cabina-clip.mp4")
+        let output = FileManager.default.temporaryDirectory.appendingPathComponent("EduMosQ-clip.mp4")
         let options = ClipExporter.Options(title: recording.deletingPathExtension().lastPathComponent)
         clipURL = nil
         clipError = nil
@@ -205,7 +205,7 @@ struct EngineStatusView: View {
                     HUDHeader("Máster")
                 }
             }
-            .navigationTitle("Cabina")
+            .navigationTitle("EduMosQ")
             .manualHelp("ajustes")
         }
     }

@@ -1,13 +1,12 @@
 # App Store listing — English
 
-Draft. "Cabina" is the working name: replace it throughout once the final
-name is chosen. Character limits are App Store Connect's. Before publishing,
+Draft. Character limits are App Store Connect's. Before publishing,
 remove any line you have not seen working on a real iPad (see
 `docs/LANZAMIENTO.md`).
 
 ## Name (30 max.)
 
-    Cabina: Party DJ
+    EduMosQ: Immersive DJ
 
 ## Subtitle (30 max.)
 
@@ -19,7 +18,7 @@ remove any line you have not seen working on a real iPad (see
 
 ## Description
 
-    Cabina turns your iPad into a DJ booth made for real parties: weddings, birthdays, New Year's Eve. You mix, or let it mix by itself, and your guests become part of the show.
+    EduMosQ turns your iPad into a DJ booth made for real parties: weddings, birthdays, New Year's Eve. You mix, or let it mix by itself, and your guests become part of the show.
 
     MIX
     • Two decks with color waveforms and automatic BPM, key and beat grid

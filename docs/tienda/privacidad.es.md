@@ -6,11 +6,11 @@ borrador escrito a partir de lo que hace el código, no un dictamen legal.
 
 ---
 
-**Política de privacidad de Cabina**
+**Política de privacidad de EduMosQ**
 
 Última actualización: <fecha>
 
-Cabina no recopila, no transmite y no vende ningún dato personal. La app
+EduMosQ no recopila, no transmite y no vende ningún dato personal. La app
 funciona sin cuenta y sin conexión a internet, y no incluye publicidad ni
 herramientas de análisis o seguimiento.
 
@@ -47,4 +47,4 @@ La app no está dirigida a menores de 13 años ni recopila datos de nadie.
 **Cambios y contacto**
 
 Si esta política cambia, se publicará aquí con su fecha. Para cualquier
-duda: <correo de contacto>.
+duda: eduardo@mosquera.kom.ec.

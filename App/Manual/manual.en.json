@@ -28,9 +28,9 @@
             "Choose the files in the iPad's Files app. You can select several at once.",
             "Wait a moment: the app analyzes each song to find its tempo (BPM) and its key. Meanwhile you will see “Not analyzed”."
           ],
-          "example": "If your music is on a USB stick, plug it into the iPad, open Files and copy it to “On My iPad” → Cabina. It will show up in the library by itself.",
+          "example": "If your music is on a USB stick, plug it into the iPad, open Files and copy it to “On My iPad” → EduMosQ. It will show up in the library by itself.",
           "tips": [
-            "You can also drag files into the Cabina folder from a computer."
+            "You can also drag files into the EduMosQ folder from a computer."
           ]
         },
         {
@@ -604,7 +604,7 @@
             "During the chorus the lyrics appear huge on the TV. With “Lyrics on screen for the whole song” they are always shown.",
             "During the sing-along, the lyrics also appear on the phones of the guests who have the party page open, right at the top, in large letters."
           ],
-          "example": "“Vivir mi vida.mp3” and “Vivir mi vida.lrc”, together in the Cabina folder."
+          "example": "“Vivir mi vida.mp3” and “Vivir mi vida.lrc”, together in the EduMosQ folder."
         }
       ]
     },
@@ -813,7 +813,7 @@
     },
     {
       "q": "The guests scan the code and nothing opens.",
-      "a": "They must be on the same Wi-Fi as the iPad. Also check that you accepted the local network permission the first time (iPad Settings → Cabina)."
+      "a": "They must be on the same Wi-Fi as the iPad. Also check that you accepted the local network permission the first time (iPad Settings → EduMosQ)."
     },
     {
       "q": "Can the guests change my music?",
@@ -825,7 +825,7 @@
     },
     {
       "q": "Where are my recordings?",
-      "a": "In the Files app → On My iPad → Cabina → Grabaciones. You can also share the last one from the gear button."
+      "a": "In the Files app → On My iPad → EduMosQ → Grabaciones. You can also share the last one from the gear button."
     },
     {
       "q": "How do I see the song lyrics?",

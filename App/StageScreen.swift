@@ -864,7 +864,7 @@ final class CameraFeed {
 
     func start(front: Bool) async {
         guard await AVCaptureDevice.requestAccess(for: .video) else {
-            problem = String(localized: "Sin permiso para la cámara.\nActívalo en Ajustes → Cabina.")
+            problem = String(localized: "Sin permiso para la cámara.\nActívalo en Ajustes → EduMosQ.")
             return
         }
         guard let camera = AVCaptureDevice.default(

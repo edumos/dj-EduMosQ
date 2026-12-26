@@ -19,7 +19,7 @@ struct BootSequence: View {
                         ring(0.62, Neon.cyan, turn: -90)
                         ring(0.82, Neon.magenta, turn: 90)
                         ring(1, Neon.ice.opacity(0.5), turn: 0, width: 1)
-                        Text("CABINA")
+                        Text("EDUMOSQ")
                             .font(.system(size: 30, weight: .heavy, design: .rounded))
                             .tracking(10)
                             .foregroundStyle(Neon.ice)

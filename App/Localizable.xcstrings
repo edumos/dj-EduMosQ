@@ -931,16 +931,6 @@
         }
       }
     },
-    "CABINA": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CABINA"
-          }
-        }
-      }
-    },
     "CANTIDAD": {
       "localizations": {
         "en": {
@@ -987,16 +977,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "CUE MIX"
-          }
-        }
-      }
-    },
-    "Cabina": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cabina"
           }
         }
       }
@@ -1931,6 +1911,16 @@
         }
       }
     },
+    "EDUMOSQ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EDUMOSQ"
+          }
+        }
+      }
+    },
     "EN EL AIRE": {
       "localizations": {
         "en": {
@@ -2027,6 +2017,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Graphic equalizer on the master"
+          }
+        }
+      }
+    },
+    "EduMosQ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EduMosQ"
           }
         }
       }
@@ -6081,22 +6081,22 @@
         }
       }
     },
-    "Sin permiso para la cámara.\nActívalo en Ajustes → Cabina.": {
+    "Sin permiso para la cámara.\nActívalo en Ajustes → EduMosQ.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No permission for the camera.\nTurn it on in Settings → Cabina."
+            "value": "No permission for the camera.\nTurn it on in Settings → EduMosQ."
           }
         }
       }
     },
-    "Sin permiso para usar el micrófono. Actívalo en Ajustes → Cabina.": {
+    "Sin permiso para usar el micrófono. Actívalo en Ajustes → EduMosQ.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No permission to use the microphone. Turn it on in Settings → Cabina."
+            "value": "No permission to use the microphone. Turn it on in Settings → EduMosQ."
           }
         }
       }

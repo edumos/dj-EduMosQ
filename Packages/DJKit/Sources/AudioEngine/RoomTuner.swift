@@ -37,7 +37,7 @@ public final class RoomTuner {
             return
         }
         guard await AVAudioApplication.requestRecordPermission() else {
-            state = .failed(String(localized: "Sin permiso para usar el micrófono. Actívalo en Ajustes → Cabina."))
+            state = .failed(String(localized: "Sin permiso para usar el micrófono. Actívalo en Ajustes → EduMosQ."))
             return
         }
 
