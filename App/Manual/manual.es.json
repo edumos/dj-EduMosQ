@@ -21,7 +21,7 @@
         },
         {
           "title": "Meter tu música en la app",
-          "intro": "La app reproduce archivos de audio que tú le das (MP3, M4A, WAV, AIFF…). No usa servicios de streaming.",
+          "intro": "La app reproduce archivos de audio que tú le das (MP3, M4A, WAV, AIFF…) y videos musicales (MP4, MOV). No usa servicios de streaming.",
           "steps": [
             "Toca Biblioteca en la barra de abajo.",
             "Toca Importar (el botón +).",
@@ -470,6 +470,21 @@
           "example": "A las 23:59:50 la tele empieza 10, 9, 8… y a las 00:00 estalla «¡Feliz año!» mientras arranca tu canción.",
           "tips": [
             "Ensáyalo antes adelantando el reloj del iPad a las 23:58 del día 31."
+          ]
+        },
+        {
+          "title": "Videos musicales",
+          "intro": "Si la canción es un archivo de video (MP4, M4V o MOV), su imagen sale en la tele mientras suena.",
+          "steps": [
+            "Importa el video en la Biblioteca como cualquier canción. Los videos llevan el icono de una película.",
+            "Cárgalo en un deck y dale a Play: la imagen sigue al deck, también si cambias el tempo, saltas a un cue o haces un loop.",
+            "Con un video en cada deck, el crossfader mezcla las dos imágenes igual que el sonido.",
+            "Para apagarlo, abre Pantalla y desactiva «Mostrar los videos musicales»."
+          ],
+          "tips": [
+            "El título, la letra y los mensajes de los invitados siguen encima del video.",
+            "Los videos ocupan mucho más espacio que el audio: vigila el almacenamiento del iPad.",
+            "Los videos comprados con protección (DRM) no se pueden abrir."
           ]
         },
         {

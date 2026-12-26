@@ -257,6 +257,12 @@ revisaron el uso del modelo y no ven problema.
       «Solo voz» y «Sin voz».
 - [ ] Stems con IA y memoria: dos canciones largas a la vez sin que la app se
       cierre.
+- [ ] Videos musicales: importar un MP4 y un MOV; deben analizarse y sonar
+      como cualquier canción. Con la tele conectada, la imagen debe salir al
+      dar Play, seguir al deck al cambiar el tempo, saltar a un cue y hacer un
+      loop, y mezclarse con el crossfader cuando hay un video en cada deck.
+      Mirar si la imagen va a la par del sonido y si el sonido sigue saliendo
+      por la controladora o el altavoz, no por la tele.
 
 ## Material de la tienda
 

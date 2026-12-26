@@ -13,8 +13,10 @@ public struct LibraryStore: Sendable {
     public let cacheDirectory: URL
 
     public static let audioExtensions: Set<String> = [
-        "mp3", "m4a", "aac", "wav", "aif", "aiff", "aifc", "flac", "caf", "mp4",
+        "mp3", "m4a", "aac", "wav", "aif", "aiff", "aifc", "flac", "caf", "mp4", "m4v", "mov",
     ]
+    /// The ones that may carry a picture as well: music videos.
+    public static let videoExtensions: Set<String> = ["mp4", "m4v", "mov"]
 
     /// Top-level folders of the music folder that are not part of the library.
     public let excludedFolders: Set<String>

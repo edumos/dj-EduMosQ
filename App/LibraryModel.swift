@@ -47,7 +47,7 @@ final class LibraryModel {
         }
     }
 
-    /// Copies audio files into the app and adds them to the library.
+    /// Copies audio files and music videos into the app and adds them to the library.
     func importFiles(_ urls: [URL]) {
         var failures = 0
         var added: [Track] = []
@@ -133,6 +133,12 @@ final class LibraryModel {
                 self.saveCues(of: deck)
             }
         }
+    }
+
+    /// The file of the track on a deck, if it is one that may carry a picture.
+    func videoURL(onDeck index: Int) -> URL? {
+        guard let id = deckTrackIDs[index], let track = library.track(id), track.mayHaveVideo else { return nil }
+        return store.url(for: track)
     }
 
     /// The words of the track on a deck, if the user keeps an .lrc file with

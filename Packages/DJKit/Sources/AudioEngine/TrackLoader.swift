@@ -100,7 +100,24 @@ enum TrackLoader {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
 
-        let (handle, duration) = try decode(url: url, limit: maximumDuration, tooLong: .tooLong)
+        let handle: OpaquePointer
+        let duration: TimeInterval
+        do {
+            (handle, duration) = try decode(url: url, limit: maximumDuration, tooLong: .tooLong)
+        } catch TrackLoadError.tooLong {
+            throw TrackLoadError.tooLong
+        } catch TrackLoadError.outOfMemory {
+            throw TrackLoadError.outOfMemory
+        } catch {
+            // A music video, or a container the audio reader does not open.
+            do {
+                (handle, duration) = try await decodeMovie(url: url, limit: maximumDuration)
+            } catch let movieError as TrackLoadError where movieError != .empty {
+                throw movieError
+            } catch {
+                throw error is TrackLoadError ? TrackLoadError.empty : error
+            }
+        }
         var hasStems = false
         var stemsFromModel = false
         let started = Date()
@@ -167,6 +184,80 @@ enum TrackLoader {
             interleaved: UnsafeBufferPointer(start: data, count: columns * 3)
         )
         return (analysis, waveform)
+    }
+
+    /// The sound of a film: whatever the system can play, read through the
+    /// asset reader and brought to stereo at a rate the decks work with.
+    private static func decodeMovie(url: URL, limit: TimeInterval) async throws -> (OpaquePointer, TimeInterval) {
+        let asset = AVURLAsset(url: url)
+        guard let audio = try await asset.loadTracks(withMediaType: .audio).first else { throw TrackLoadError.empty }
+        let seconds = try await asset.load(.duration).seconds
+        guard seconds.isFinite, seconds > 0 else { throw TrackLoadError.empty }
+        guard seconds <= limit else { throw TrackLoadError.tooLong }
+
+        // Some compressed formats declare half their real rate, so the rate
+        // is asked for instead of trusted.
+        var rate = 44_100.0
+        if let description = try await audio.load(.formatDescriptions).first,
+           let declared = CMAudioFormatDescriptionGetStreamBasicDescription(description)?.pointee.mSampleRate,
+           (44_100.0...48_000.0).contains(declared) {
+            rate = declared
+        }
+
+        let reader = try AVAssetReader(asset: asset)
+        let output = AVAssetReaderTrackOutput(track: audio, outputSettings: [
+            AVFormatIDKey: kAudioFormatLinearPCM,
+            AVSampleRateKey: rate,
+            AVNumberOfChannelsKey: 2,
+            AVLinearPCMBitDepthKey: 32,
+            AVLinearPCMIsFloatKey: true,
+            AVLinearPCMIsBigEndianKey: false,
+            AVLinearPCMIsNonInterleaved: false,
+        ])
+        output.alwaysCopiesSampleData = false
+        guard reader.canAdd(output) else { throw TrackLoadError.empty }
+        reader.add(output)
+        guard reader.startReading() else { throw reader.error ?? TrackLoadError.empty }
+
+        // The length is only known roughly until everything has been read.
+        let capacity = Int64(seconds * rate) + Int64(rate)
+        guard let track = dj_track_create(capacity, rate),
+              let left = dj_track_channel(track, 0),
+              let right = dj_track_channel(track, 1)
+        else {
+            reader.cancelReading()
+            throw TrackLoadError.outOfMemory
+        }
+
+        var written: Int64 = 0
+        var samples: [Float] = []
+        while written < capacity, let buffer = output.copyNextSampleBuffer() {
+            guard let block = CMSampleBufferGetDataBuffer(buffer) else { continue }
+            let frames = CMBlockBufferGetDataLength(block) / (2 * MemoryLayout<Float>.stride)
+            guard frames > 0 else { continue }
+            if samples.count < frames * 2 { samples = [Float](repeating: 0, count: frames * 2) }
+            let status = samples.withUnsafeMutableBytes { bytes in
+                CMBlockBufferCopyDataBytes(
+                    block, atOffset: 0, dataLength: frames * 2 * MemoryLayout<Float>.stride,
+                    destination: bytes.baseAddress!
+                )
+            }
+            guard status == kCMBlockBufferNoErr else { break }
+            let count = Int(min(Int64(frames), capacity - written))
+            for frame in 0..<count {
+                left[Int(written) + frame] = samples[frame * 2]
+                right[Int(written) + frame] = samples[frame * 2 + 1]
+            }
+            written += Int64(count)
+        }
+        reader.cancelReading()
+
+        guard written > 0 else {
+            dj_track_destroy(track)
+            throw reader.error ?? TrackLoadError.empty
+        }
+        dj_track_truncate(track, written)
+        return (track, Double(written) / rate)
     }
 
     private static func decode(

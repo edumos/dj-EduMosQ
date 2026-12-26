@@ -164,6 +164,9 @@ final class StageController {
         didSet { UserDefaults.standard.set(showsLyrics, forKey: "stageShowsLyrics") }
     }
 
+    /// The music videos of the decks, for the screens that show the stage.
+    let video = VideoController()
+
     /// A television or projector is showing the stage.
     private(set) var isExternalConnected = false
     private(set) var photoURLs: [URL] = []
@@ -204,6 +207,7 @@ final class StageController {
         self.mixer = mixer
         self.library = library
         self.automix = automix
+        video.attach(mixer: mixer, library: library)
         guard timer == nil else { return }
         timer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }

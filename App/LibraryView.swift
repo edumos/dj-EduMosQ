@@ -45,7 +45,7 @@ struct LibraryView: View {
             .manualHelp("biblioteca")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
-            .fileImporter(isPresented: $isImporting, allowedContentTypes: [.audio], allowsMultipleSelection: true) { result in
+            .fileImporter(isPresented: $isImporting, allowedContentTypes: [.audio, .movie], allowsMultipleSelection: true) { result in
                 if case .success(let urls) = result { model.importFiles(urls) }
             }
             .alert("Nueva playlist", isPresented: $isNamingPlaylist) {
@@ -152,7 +152,15 @@ struct LibraryView: View {
     private func row(_ track: Track, tempoChange: Double?) -> some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(track.title).font(.body.weight(.medium)).lineLimit(1)
+                HStack(spacing: 6) {
+                    Text(track.title).font(.body.weight(.medium)).lineLimit(1)
+                    if track.mayHaveVideo {
+                        Image(systemName: "film")
+                            .font(.caption)
+                            .foregroundStyle(Neon.cyan)
+                            .accessibilityLabel("Video musical")
+                    }
+                }
                 Text(track.artist ?? String(localized: "Artista desconocido"))
                     .font(.footnote)
                     .foregroundStyle(.secondary)

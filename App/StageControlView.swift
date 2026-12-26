@@ -111,8 +111,13 @@ struct StageControlView: View {
                     if stage.settings.scene == .camera {
                         Toggle("Cámara frontal", isOn: $stage.settings.usesFrontCamera)
                     }
+                    Toggle("Mostrar los videos musicales", isOn: Binding(
+                        get: { stage.video.isOn }, set: { stage.video.isOn = $0 }
+                    ))
                 } header: {
                     HUDHeader("Escena")
+                } footer: {
+                    Text("Si la canción que suena es un video, su imagen cubre la escena y se mezcla con el crossfader, igual que el sonido. Los textos y la letra siguen encima.")
                 }
 
                 Section {

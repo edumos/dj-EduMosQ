@@ -39,6 +39,10 @@ public struct Track: Identifiable, Codable, Equatable, Sendable {
     }
 
     public var isAnalysed: Bool { analysis != nil }
+    /// A file that may carry a picture as well as sound: a music video.
+    public var mayHaveVideo: Bool {
+        LibraryStore.videoExtensions.contains(URL(fileURLWithPath: fileName).pathExtension.lowercased())
+    }
 }
 
 /// An ordered list of tracks. A track appears at most once.

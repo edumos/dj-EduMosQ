@@ -4041,6 +4041,16 @@
         }
       }
     },
+    "Mostrar los videos musicales": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show music videos"
+          }
+        }
+      }
+    },
     "Mostrar su código en la pantalla": {
       "localizations": {
         "en": {
@@ -6021,6 +6031,16 @@
         }
       }
     },
+    "Si la canción que suena es un video, su imagen cubre la escena y se mezcla con el crossfader, igual que el sonido. Los textos y la letra siguen encima.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If the song playing is a video, its picture covers the scene and mixes with the crossfader, just like the sound. The texts and the lyrics stay on top."
+          }
+        }
+      }
+    },
     "Si la música se va a acabar, la app hace entrar el otro deck.": {
       "localizations": {
         "en": {
@@ -6807,6 +6827,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "View full screen on this iPad"
+          }
+        }
+      }
+    },
+    "Video musical": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music video"
           }
         }
       }

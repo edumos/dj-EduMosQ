@@ -12,6 +12,7 @@ struct StageScreen: View {
     /// On for the real television or projector: draws what will be true when
     /// the picture gets there, to make up for the delay of AirPlay or of the set.
     var compensatesDelay = false
+    @State private var videoScreen: VideoController.Screen?
 
     var body: some View {
         GeometryReader { proxy in
@@ -27,10 +28,13 @@ struct StageScreen: View {
                 ZStack {
                     Color.black
                     scene(frame, settings: settings)
+                    // Music videos cover the scene by as much as their decks sound.
+                    let videoShares = videoScreen.map { stage.video.shares(on: $0, ahead: ahead) } ?? [0, 0]
+                    if let videoScreen { VideoMix(screen: videoScreen, shares: videoShares) }
                     Canvas { context, size in
                         StageVisuals.draw(
                             &context, size: size, frame: frame,
-                            quiet: settings.scene != .visuals,
+                            quiet: settings.scene != .visuals || videoShares[0] + videoShares[1] > 0.4,
                             countdown: settings.showsDropCountdown,
                             confetti: settings.showsConfetti && settings.template == .birthday,
                             celebration: special.celebration
@@ -54,6 +58,11 @@ struct StageScreen: View {
             }
         }
         .ignoresSafeArea()
+        .onAppear { if videoScreen == nil { videoScreen = stage.video.open() } }
+        .onDisappear {
+            if let videoScreen { stage.video.close(videoScreen) }
+            videoScreen = nil
+        }
         .accessibilityElement()
         .accessibilityLabel("Pantalla para el público")
     }
