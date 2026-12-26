@@ -108,6 +108,11 @@ final class VideoController {
         didSet { UserDefaults.standard.set(isOn, forKey: "stageShowsVideos") }
     }
 
+    /// The picture pulses and takes colour with the beat.
+    var addsEffects = UserDefaults.standard.object(forKey: "stageVideoEffects") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(addsEffects, forKey: "stageVideoEffects") }
+    }
+
     @ObservationIgnored private weak var mixer: MixerEngine?
     @ObservationIgnored private weak var library: LibraryModel?
     @ObservationIgnored private var screens: [Screen] = []

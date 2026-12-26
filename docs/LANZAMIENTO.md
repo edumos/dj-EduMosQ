@@ -263,6 +263,15 @@ revisaron el uso del modelo y no ven problema.
       loop, y mezclarse con el crossfader cuando hay un video en cada deck.
       Mirar si la imagen va a la par del sonido y si el sonido sigue saliendo
       por la controladora o el altavoz, no por la tele.
+- [ ] Karaoke (pestaña STEMS): la voz desaparece, la letra sale en la tele y
+      en los móviles si hay un .lrc, y al tocarlo otra vez vuelve la voz.
+- [ ] Mashup (pestaña STEMS): con stems en los dos decks, la voz de uno suena
+      sobre la música del otro, a tempo; al tocarlo otra vez vuelven las dos
+      canciones enteras. Mirar si los botones nuevos caben en el panel.
+- [ ] Automix con stems en las dos canciones: la mezcla por capas no deja dos
+      voces ni dos bajos a la vez y al terminar las dos canciones quedan enteras.
+- [ ] Efectos al ritmo sobre el video, vídeo para redes con fotos de fondo y
+      «Cargar sola la ganadora» en la votación.
 
 ## Material de la tienda
 

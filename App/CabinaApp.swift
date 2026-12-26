@@ -20,6 +20,7 @@ final class AppModel {
     let chorus = ChorusController()
     let safety = SafetyController()
     let night = NightPlanController()
+    let stemShow = StemShowController()
     private var isAttached = false
 
     /// Connects the parts to each other. Safe to call more than once.
@@ -38,6 +39,7 @@ final class AppModel {
         automix.sessions = sessions
         guests.chorus = chorus
         night.attach(library: library, automix: automix)
+        stemShow.attach(mixer: mixer, stage: stage)
         safety.attach(mixer: mixer, library: library, automix: automix, sessions: sessions)
         sessions.isAutomixRunning = { [weak automix] in automix?.isRunning ?? false }
     }
@@ -130,6 +132,7 @@ struct CabinaApp: App {
                 .environment(model.chorus)
                 .environment(model.safety)
                 .environment(model.night)
+                .environment(model.stemShow)
                 .task { model.attach() }
                 .modifier(KeepsScreenAwake())
                 .overlay { BootSequence() }

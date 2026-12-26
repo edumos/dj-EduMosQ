@@ -132,7 +132,7 @@ final class TransitionPlannerTests: XCTestCase {
         let after = TransitionPlanner.controls(style: .bassSwap, progress: 0.6)
         XCTAssertEqual(after.incomingLow, 0)
         XCTAssertEqual(after.outgoingLow, -1)
-        XCTAssertEqual(after.incomingMelody, 1) // stems untouched
+        XCTAssertEqual(after.incomingBass, 1) // stems untouched
 
         let end = TransitionPlanner.controls(style: .bassSwap, progress: 1)
         XCTAssertEqual(end.crossfade, 1, accuracy: 1e-9)
@@ -141,11 +141,22 @@ final class TransitionPlannerTests: XCTestCase {
 
     func testOtherStyles() {
         let stemsStart = TransitionPlanner.controls(style: .stemSwap, progress: 0.2)
-        XCTAssertEqual(stemsStart.incomingMelody, 0)
-        XCTAssertEqual(stemsStart.outgoingMelody, 1)
+        XCTAssertEqual([stemsStart.incomingBass, stemsStart.incomingVocals, stemsStart.incomingOther], [0, 0, 0])
+        XCTAssertEqual([stemsStart.outgoingBass, stemsStart.outgoingVocals, stemsStart.outgoingOther], [1, 1, 1])
         let stemsEnd = TransitionPlanner.controls(style: .stemSwap, progress: 0.8)
-        XCTAssertEqual(stemsEnd.incomingMelody, 1)
-        XCTAssertEqual(stemsEnd.outgoingMelody, 0)
+        XCTAssertEqual([stemsEnd.incomingBass, stemsEnd.incomingVocals, stemsEnd.incomingOther], [1, 1, 1])
+        XCTAssertEqual([stemsEnd.outgoingBass, stemsEnd.outgoingVocals, stemsEnd.outgoingOther], [0, 0, 0])
+
+        // Layer by layer: never two voices, never two full bass lines, and
+        // the rest of the music is already crossing when the bass swaps.
+        for step in 0...100 {
+            let controls = TransitionPlanner.controls(style: .stemSwap, progress: Double(step) / 100)
+            XCTAssertEqual(min(controls.incomingVocals, controls.outgoingVocals), 0, "voices at \(step)")
+            XCTAssertLessThanOrEqual(controls.incomingBass + controls.outgoingBass, 1.0001, "bass at \(step)")
+        }
+        let middle = TransitionPlanner.controls(style: .stemSwap, progress: 0.45)
+        XCTAssertGreaterThan(middle.incomingOther, 0.3)
+        XCTAssertEqual(middle.outgoingBass, 1)
 
         let fade = TransitionPlanner.controls(style: .filterFade, progress: 0.5)
         XCTAssertEqual(fade.crossfade, 0.5, accuracy: 1e-9)

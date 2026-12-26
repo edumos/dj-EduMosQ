@@ -158,6 +158,8 @@ final class StageController {
     var chorus: ChorusShow?
     var chorusResult: ChorusResult?
     /// The words of the track on each deck, when there is an .lrc file for it.
+    /// The deck whose song the room is singing as karaoke, without its singer.
+    var karaokeDeck: Int?
     @ObservationIgnored var lyricsByDeck: [Int: Lyrics] = [:]
     /// Show the words all the time, not only during a sing-along.
     var showsLyrics = UserDefaults.standard.bool(forKey: "stageShowsLyrics") {

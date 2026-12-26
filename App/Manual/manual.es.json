@@ -148,6 +148,32 @@
           "warning": "La inteligencia artificial funciona con música a 44,1 o 48 kHz; con otras, o si falta memoria, la app usa sola la separación básica, que toma por voz lo que suena en el centro. Las dos usan más memoria y alargan la carga: en una fiesta, carga las canciones con tiempo."
         },
         {
+          "title": "Karaoke al instante",
+          "intro": "Con los stems, cualquier canción de tu biblioteca se vuelve karaoke con un toque.",
+          "steps": [
+            "Carga la canción con los stems activados y dale a Play.",
+            "En la pestaña STEMS toca «Karaoke»: la voz desaparece y la letra sale en la tele y en los móviles de los invitados.",
+            "Toca «Karaoke» otra vez para devolver la voz."
+          ],
+          "tips": [
+            "La letra sale si hay un archivo .lrc con el mismo nombre junto a la canción; sin él, la música queda sin voz pero no hay letra que mostrar.",
+            "Con la separación por inteligencia artificial la voz se quita mucho mejor."
+          ]
+        },
+        {
+          "title": "Mashup: la voz de una canción sobre la música de otra",
+          "steps": [
+            "Carga una canción en cada deck, las dos con stems.",
+            "En el deck del que quieres la voz, abre STEMS y toca «Mashup».",
+            "La app deja ese deck solo con la voz y el otro sin voz, iguala los tempos, pone el crossfader en el centro y arranca el deck que estaba parado.",
+            "Toca «Mashup» otra vez para devolver las dos canciones enteras."
+          ],
+          "tips": [
+            "Si las tonalidades no combinan, la app te avisa: la voz puede sonar desafinada. Elige canciones con la misma tonalidad o una vecina.",
+            "Queda mejor si arrancas la voz al empezar una frase de la otra canción."
+          ]
+        },
+        {
           "title": "SLIP y QUANT",
           "steps": [
             "QUANT hace que los hot cues y los loops caigan justo en el golpe, aunque toques un poco antes o después. Déjalo encendido.",
@@ -300,6 +326,9 @@
             "«Ordenar por tempo, tonalidad y energía»: reordena la lista para que la noche tenga sentido.",
             "«Pasar a la siguiente»: salta a la próxima canción.",
             "«Detener automix»: vuelves a mandar tú."
+          ],
+          "tips": [
+            "Con stems en las dos canciones, «Mezclar como un DJ» hace la mezcla por capas: las baterías suenan juntas, el bajo cambia de golpe a mitad de la mezcla, una voz se calla antes de que entre la otra y el resto de la música se cruza poco a poco."
           ]
         },
         {
@@ -363,6 +392,9 @@
             "Toca «Crear vídeo para redes (1 minuto)».",
             "La app elige el minuto con más energía de tu última grabación y crea un vídeo vertical.",
             "Toca «Compartir el vídeo»."
+          ],
+          "tips": [
+            "Si en Pantalla hay fotos de la fiesta (las que elegiste o las que mandaron los invitados), el vídeo las muestra de fondo: queda como recuerdo de la noche."
           ]
         }
       ]
@@ -484,7 +516,8 @@
           "tips": [
             "El título, la letra y los mensajes de los invitados siguen encima del video.",
             "Los videos ocupan mucho más espacio que el audio: vigila el almacenamiento del iPad.",
-            "Los videos comprados con protección (DRM) no se pueden abrir."
+            "Los videos comprados con protección (DRM) no se pueden abrir.",
+            "«Efectos al ritmo sobre el video» hace que la imagen lata y tome el color del deck con cada golpe. Se apaga en Pantalla."
           ]
         },
         {
@@ -537,6 +570,9 @@
             "La app propone tres canciones que mezclan bien con la que suena.",
             "Las barras se mueven en la tele mientras votan.",
             "Toca «Cerrar la votación» y luego «Cargarla en el deck libre»."
+          ],
+          "tips": [
+            "Activa «Cargar sola la ganadora» y, al cerrar la votación, la canción que gane se carga en el deck libre sin tocar nada más."
           ]
         },
         {

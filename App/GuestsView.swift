@@ -58,8 +58,13 @@ struct GuestsView: View {
                 if let winner = guests.lastWinner {
                     LabeledContent("Ganó", value: winner.title)
                     Button("Cargarla en el deck libre", systemImage: "arrow.down.circle") { guests.loadWinner() }
+                } else if let title = guests.announcedWinner {
+                    LabeledContent("Ganó y está cargada", value: title)
                 }
             }
+            Toggle("Cargar sola la ganadora", isOn: Binding(
+                get: { guests.loadsWinner }, set: { guests.loadsWinner = $0 }
+            ))
         } header: {
             HUDHeader("Votación")
         } footer: {

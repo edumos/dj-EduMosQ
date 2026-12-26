@@ -59,6 +59,10 @@ final class GuestController {
     private(set) var lastWinner: Track?
     /// The phones glow with the music.
     private(set) var lightsOn = false
+    /// The track that wins a vote goes to the free deck without being asked.
+    var loadsWinner = UserDefaults.standard.bool(forKey: "pollLoadsWinner") {
+        didSet { UserDefaults.standard.set(loadsWinner, forKey: "pollLoadsWinner") }
+    }
     /// Why a game could not start.
     private(set) var gameProblem: String?
     /// Tracks played tonight, in order, "Title · Artist".
@@ -231,7 +235,7 @@ final class GuestController {
 
         // While the room sings, the words go to the phones too.
         var sing: GuestBoard.Sing?
-        if frame.chorus != nil, let lyric = frame.lyric {
+        if frame.chorus != nil || stage.karaokeDeck != nil, let lyric = frame.lyric {
             sing = GuestBoard.Sing(line: lyric.current, next: lyric.next, nextAt: now.addingTimeInterval(lyric.remaining))
         }
         let moved = abs((sing?.nextAt ?? now).timeIntervalSince(board.sing?.nextAt ?? now)) > 0.3
@@ -314,6 +318,9 @@ final class GuestController {
     func dismiss(_ request: GuestBoard.Request) {
         board.clearRequest(request.id)
     }
+
+    /// The winner that was loaded by itself, to tell the DJ which it was.
+    private(set) var announcedWinner: String?
 
     func loadWinner() {
         guard let lastWinner else { return }
@@ -444,6 +451,7 @@ final class GuestController {
             trackIDs.firstIndex(of: id).flatMap { index in board.catalogue.first { $0.id == index } }
         }
         lastWinner = nil
+        announcedWinner = nil
         board.openPoll(options: choices)
         tick()
     }
@@ -460,6 +468,10 @@ final class GuestController {
             lastWinner = nil
         } else {
             lastWinner = board.closePoll().flatMap { track($0) }
+            if loadsWinner, let winner = lastWinner {
+                announcedWinner = winner.title
+                loadWinner()
+            }
         }
         tick()
     }

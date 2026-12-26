@@ -148,6 +148,32 @@
           "warning": "Artificial intelligence works with music at 44.1 or 48 kHz; with anything else, or when memory is short, the app falls back by itself to the basic separation, which takes whatever sounds in the middle as the voice. Both use more memory and make loading longer: at a party, load your songs in good time."
         },
         {
+          "title": "Instant karaoke",
+          "intro": "With stems, any song in your library becomes karaoke in one tap.",
+          "steps": [
+            "Load the song with stems turned on and press Play.",
+            "In the STEMS tab tap “Karaoke”: the voice disappears and the lyrics show on the TV and on the guests' phones.",
+            "Tap “Karaoke” again to bring the voice back."
+          ],
+          "tips": [
+            "The lyrics show if there is an .lrc file with the same name next to the song; without it, the music plays without its voice but there are no lyrics to show.",
+            "With the artificial intelligence separation the voice is removed far better."
+          ]
+        },
+        {
+          "title": "Mashup: the voice of one song over the music of another",
+          "steps": [
+            "Load a song on each deck, both with stems.",
+            "On the deck whose voice you want, open STEMS and tap “Mashup”.",
+            "The app leaves that deck with only its voice and the other without its voice, matches the tempos, centers the crossfader and starts the deck that was stopped.",
+            "Tap “Mashup” again to get both whole songs back."
+          ],
+          "tips": [
+            "If the keys do not go together, the app warns you: the voice may sound out of tune. Choose songs in the same key or a neighboring one.",
+            "It works best if you start the voice as a phrase of the other song begins."
+          ]
+        },
+        {
           "title": "SLIP and QUANT",
           "steps": [
             "QUANT makes hot cues and loops land right on the beat, even if you tap a little early or late. Leave it on.",
@@ -300,6 +326,9 @@
             "“Order by tempo, key and energy”: reorders the list so the night makes sense.",
             "“Skip to the next”: jumps to the next song.",
             "“Stop automix”: you are in charge again."
+          ],
+          "tips": [
+            "With stems on both songs, “Mix like a DJ” mixes in layers: the drums play together, the bass changes hands at once half way through, one voice stops before the other comes in, and the rest of the music crosses over little by little."
           ]
         },
         {
@@ -363,6 +392,9 @@
             "Tap “Create a video for social media (1 minute)”.",
             "The app picks the minute with the most energy from your last recording and creates a vertical video.",
             "Tap “Share the video”."
+          ],
+          "tips": [
+            "If Screen has photos of the party (the ones you chose or the ones the guests sent), the video shows them in the background: a memory of the night."
           ]
         }
       ]
@@ -484,7 +516,8 @@
           "tips": [
             "The title, the lyrics and the guests' messages stay on top of the video.",
             "Videos take far more space than audio: keep an eye on the iPad's storage.",
-            "Videos bought with protection (DRM) cannot be opened."
+            "Videos bought with protection (DRM) cannot be opened.",
+            "“Effects in time over the video” makes the picture pulse and take the deck's color on every beat. Turn it off in Screen."
           ]
         },
         {
@@ -537,6 +570,9 @@
             "The app proposes three songs that mix well with the one playing.",
             "The bars move on the TV while they vote.",
             "Tap “Close the vote” and then “Load it on the free deck”."
+          ],
+          "tips": [
+            "Turn on “Load the winner by itself” and, when you close the vote, the winning song is loaded on the free deck without another tap."
           ]
         },
         {

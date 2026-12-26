@@ -1191,6 +1191,16 @@
         }
       }
     },
+    "Cargar sola la ganadora": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Load the winner by itself"
+          }
+        }
+      }
+    },
     "Cargarla en el deck libre": {
       "localizations": {
         "en": {
@@ -2101,6 +2111,16 @@
         }
       }
     },
+    "Efectos al ritmo sobre el video": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effects in time over the video"
+          }
+        }
+      }
+    },
     "Ejemplo": {
       "localizations": {
         "en": {
@@ -2661,6 +2681,16 @@
         }
       }
     },
+    "Esta canción no tiene letra: pon un archivo .lrc con su mismo nombre junto a ella.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This song has no lyrics: put an .lrc file with the same name next to it."
+          }
+        }
+      }
+    },
     "Esta pista no tiene rejilla de compás: mezcla de oído.": {
       "localizations": {
         "en": {
@@ -2941,6 +2971,16 @@
         }
       }
     },
+    "Ganó y está cargada": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Won and is loaded"
+          }
+        }
+      }
+    },
     "Graba con REC al menos tres mezclas hechas a mano para que aprenda tu estilo.": {
       "localizations": {
         "en": {
@@ -3197,6 +3237,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Guests: requests, votes and messages"
+          }
+        }
+      }
+    },
+    "Karaoke": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karaoke"
           }
         }
       }
@@ -3531,6 +3581,16 @@
         }
       }
     },
+    "Las tonalidades no combinan: la voz puede sonar desafinada sobre esta música.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The keys do not go together: the voice may sound out of tune over this music."
+          }
+        }
+      }
+    },
     "Latencia de salida": {
       "localizations": {
         "en": {
@@ -3821,6 +3881,16 @@
         }
       }
     },
+    "Mashup": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mashup"
+          }
+        }
+      }
+    },
     "Media": {
       "localizations": {
         "en": {
@@ -3901,22 +3971,22 @@
         }
       }
     },
+    "Mezclando por capas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mixing in layers."
+          }
+        }
+      }
+    },
     "Mezclando. Cambio de graves.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Mixing. Bass swap."
-          }
-        }
-      }
-    },
-    "Mezclando. Cambio de melodías.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mixing. Melody swap."
           }
         }
       }
@@ -4367,6 +4437,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "The file of \"%@\" cannot be found."
+          }
+        }
+      }
+    },
+    "No se pudieron igualar los tempos: la voz puede ir fuera de ritmo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tempos could not be matched: the voice may be out of time."
           }
         }
       }
@@ -5171,6 +5251,16 @@
         }
       }
     },
+    "Pone la voz de este deck sobre la música del otro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puts this deck's voice over the other deck's music"
+          }
+        }
+      }
+    },
     "Poner el marcador a cero": {
       "localizations": {
         "en": {
@@ -5457,6 +5547,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "The iPad is almost out of space: the recording may be cut short."
+          }
+        }
+      }
+    },
+    "Quita la voz y muestra la letra en la pantalla y en los móviles": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removes the voice and shows the lyrics on the screen and on the phones"
           }
         }
       }

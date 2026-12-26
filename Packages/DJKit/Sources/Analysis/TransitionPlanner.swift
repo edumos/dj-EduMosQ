@@ -74,9 +74,15 @@ public struct MixControls: Equatable, Sendable {
     public var incomingLow: Float = 0
     /// 0 = off … 1 = high-pass fully up.
     public var outgoingFilter: Float = 0
-    /// Stem levels, 0…1. Only used by `stemSwap`.
-    public var outgoingMelody: Float = 1
-    public var incomingMelody: Float = 1
+    /// Stem levels, 0…1. Only used by `stemSwap`, which changes the tracks
+    /// over layer by layer: the drums of both run together while the bass,
+    /// the voice and the rest of the music change hands one after another.
+    public var outgoingBass: Float = 1
+    public var outgoingVocals: Float = 1
+    public var outgoingOther: Float = 1
+    public var incomingBass: Float = 1
+    public var incomingVocals: Float = 1
+    public var incomingOther: Float = 1
 }
 
 /// How one particular DJ likes to mix, worked out from their recorded
@@ -219,8 +225,19 @@ public enum TransitionPlanner {
             }
             controls.outgoingHigh = Float(-0.5 * max(p - 0.5, 0) / 0.5)
             if style == .stemSwap {
-                controls.incomingMelody = swap
-                controls.outgoingMelody = 1 - swap
+                func ramp(from start: Double, to end: Double) -> Float {
+                    Float(min(max((p - start) / (end - start), 0), 1))
+                }
+                // Two bass lines muddy the mix: they change hands at once.
+                controls.incomingBass = swap
+                controls.outgoingBass = 1 - swap
+                // Two singers at a time is a quarrel: one stops before the
+                // other starts.
+                controls.outgoingVocals = 1 - ramp(from: swapPoint - 0.08, to: swapPoint - 0.02)
+                controls.incomingVocals = ramp(from: swapPoint + 0.02, to: swapPoint + 0.08)
+                // The rest of the music crosses slowly around the swap.
+                controls.incomingOther = ramp(from: swapPoint - 0.3, to: swapPoint + 0.1)
+                controls.outgoingOther = 1 - ramp(from: swapPoint - 0.1, to: swapPoint + 0.3)
             }
             return controls
         }

@@ -30,11 +30,24 @@ struct StageScreen: View {
                     scene(frame, settings: settings)
                     // Music videos cover the scene by as much as their decks sound.
                     let videoShares = videoScreen.map { stage.video.shares(on: $0, ahead: ahead) } ?? [0, 0]
-                    if let videoScreen { VideoMix(screen: videoScreen, shares: videoShares) }
+                    let videoShare = min(videoShares[0] + videoShares[1], 1)
+                    let videoEffects = stage.video.addsEffects
+                    if let videoScreen {
+                        VideoMix(screen: videoScreen, shares: videoShares)
+                            // The picture breathes and takes the deck's colour on the beat.
+                            .scaleEffect(videoEffects ? 1 + 0.015 * Self.pulse(frame.moment) * videoShare : 1)
+                            .overlay {
+                                if videoEffects, videoShare > 0 {
+                                    Rectangle()
+                                        .fill(frame.tint.opacity((0.05 + 0.12 * Self.pulse(frame.moment)) * videoShare))
+                                        .blendMode(.plusLighter)
+                                }
+                            }
+                    }
                     Canvas { context, size in
                         StageVisuals.draw(
                             &context, size: size, frame: frame,
-                            quiet: settings.scene != .visuals || videoShares[0] + videoShares[1] > 0.4,
+                            quiet: settings.scene != .visuals || videoShare > 0.4,
                             countdown: settings.showsDropCountdown,
                             confetti: settings.showsConfetti && settings.template == .birthday,
                             celebration: special.celebration

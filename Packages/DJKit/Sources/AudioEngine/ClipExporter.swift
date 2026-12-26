@@ -2,6 +2,7 @@ import AVFoundation
 import CoreGraphics
 import CoreText
 import Foundation
+import ImageIO
 
 /// Picks which part of a recording to show and how to draw it.
 enum ClipPlanner {
@@ -50,6 +51,11 @@ public enum ClipExporter {
         public var width = 1080
         public var height = 1920
         public var framesPerSecond = 30
+        /// Pictures of the night to show behind the waveform, one after
+        /// another. Files that cannot be read are skipped.
+        public var photos: [URL] = []
+        public static let maximumPhotos = 24
+        public static let secondsPerPhoto = 2.5
 
         public init(title: String) {
             self.title = title
@@ -61,6 +67,30 @@ public enum ClipExporter {
         var bars: [Float]
         /// Loudness of each video frame, 0…1.
         var levels: [Float]
+        var photos: [CGImage] = []
+    }
+
+    /// Which photo is on screen at a frame, and how visible it is: each
+    /// fades in and out so the change is not a cut.
+    static func photo(atFrame frame: Int, framesPerSecond: Int, count: Int) -> (index: Int, opacity: Double)? {
+        guard count > 0, framesPerSecond > 0 else { return nil }
+        let each = Options.secondsPerPhoto
+        let seconds = Double(frame) / Double(framesPerSecond)
+        let within = seconds.truncatingRemainder(dividingBy: each)
+        let edge = min(within, each - within)
+        return (Int(seconds / each) % count, min(edge / 0.3, 1))
+    }
+
+    private static func loadPhotos(_ urls: [URL], longestSide: Int) -> [CGImage] {
+        urls.prefix(Options.maximumPhotos).compactMap { url in
+            guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+            let options: [CFString: Any] = [
+                kCGImageSourceCreateThumbnailFromImageAlways: true,
+                kCGImageSourceCreateThumbnailWithTransform: true,
+                kCGImageSourceThumbnailMaxPixelSize: longestSide,
+            ]
+            return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+        }
     }
 
     /// Writes an MP4 to `output`, replacing any file there. `progress` gets
@@ -89,7 +119,8 @@ public enum ClipExporter {
             let slice = mono[min(frame * perFrame, mono.count)..<min((frame + 1) * perFrame, mono.count)]
             levels[frame] = slice.reduce(0) { max($0, abs($1)) }
         }
-        let scene = Scene(title: options.title, bars: ClipPlanner.bars(samples: mono, count: 48), levels: levels)
+        var scene = Scene(title: options.title, bars: ClipPlanner.bars(samples: mono, count: 48), levels: levels)
+        scene.photos = loadPhotos(options.photos, longestSide: max(options.width, options.height))
 
         // Reader: the audio of that stretch, decoded.
         let asset = AVURLAsset(url: audio)
@@ -241,6 +272,22 @@ public enum ClipExporter {
 
         context.setFillColor(red: 0.04, green: 0.04, blue: 0.07, alpha: 1)
         context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+
+        // A photo of the night fills the picture, darkened so that what is
+        // drawn over it can still be read.
+        if let shown = photo(atFrame: frame, framesPerSecond: options.framesPerSecond, count: scene.photos.count) {
+            let image = scene.photos[shown.index]
+            let scale = max(width / Double(image.width), height / Double(image.height))
+            let size = CGSize(width: Double(image.width) * scale, height: Double(image.height) * scale)
+            context.saveGState()
+            context.setAlpha(0.75 * shown.opacity)
+            context.draw(image, in: CGRect(
+                x: (width - size.width) / 2, y: (height - size.height) / 2, width: size.width, height: size.height
+            ))
+            context.restoreGState()
+            context.setFillColor(red: 0, green: 0, blue: 0, alpha: 0.25)
+            context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        }
 
         // A disc that breathes with the music.
         let radius = width * (0.22 + 0.10 * level)

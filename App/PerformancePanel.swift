@@ -5,6 +5,7 @@ import SwiftUI
 /// or the effect, chosen with the tabs on top.
 struct PerformancePanel: View {
     @Environment(MixerEngine.self) private var mixer
+    @Environment(StemShowController.self) private var stemShow
     let deck: Deck
     let tint: Color
 
@@ -199,7 +200,7 @@ struct PerformancePanel: View {
     @ViewBuilder
     private var stemControls: some View {
         if deck.hasStems {
-            HStack(spacing: 14) {
+            HStack(spacing: 10) {
                 Knob(
                     label: String(localized: "BATERÍA"),
                     value: Binding(get: { deck.drumsLevel }, set: { deck.setDrumsLevel($0) }),
@@ -237,12 +238,29 @@ struct PerformancePanel: View {
                     Button("Sin batería") { deck.setStems(drums: 0, bass: 1, vocals: 1, other: 1) }
                 }
                 VStack(spacing: 6) {
+                    Button("Karaoke") { stemShow.toggleKaraoke(on: deck) }
+                        .tint(stemShow.karaokeDeck == deck.index ? Neon.lime : tint)
+                        .accessibilityHint("Quita la voz y muestra la letra en la pantalla y en los móviles")
+                    Button("Mashup") { stemShow.toggleMashup(voiceFrom: deck) }
+                        .tint(stemShow.mashupVoiceDeck == deck.index ? Neon.lime : tint)
+                        .disabled(!stemShow.canMash(voiceFrom: deck))
+                        .accessibilityHint("Pone la voz de este deck sobre la música del otro")
+                }
+                VStack(spacing: 6) {
                     Button("Todo") { deck.resetStems() }
                     // How the track was split and how long it took: worth
                     // knowing when choosing between the two ways.
-                    Text(stemsNote)
-                        .font(.system(size: 10, design: .monospaced))
-                        .foregroundStyle(.secondary)
+                    if let note = stemShow.note, stemShow.karaokeDeck == deck.index || stemShow.mashupVoiceDeck == deck.index {
+                        Text(note)
+                            .font(.system(size: 9))
+                            .foregroundStyle(Neon.amber)
+                            .lineLimit(3)
+                            .frame(maxWidth: 150)
+                    } else {
+                        Text(stemsNote)
+                            .font(.system(size: 10, design: .monospaced))
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
             .buttonStyle(.neon)

@@ -114,6 +114,10 @@ struct StageControlView: View {
                     Toggle("Mostrar los videos musicales", isOn: Binding(
                         get: { stage.video.isOn }, set: { stage.video.isOn = $0 }
                     ))
+                    Toggle("Efectos al ritmo sobre el video", isOn: Binding(
+                        get: { stage.video.addsEffects }, set: { stage.video.addsEffects = $0 }
+                    ))
+                    .disabled(!stage.video.isOn)
                 } header: {
                     HUDHeader("Escena")
                 } footer: {

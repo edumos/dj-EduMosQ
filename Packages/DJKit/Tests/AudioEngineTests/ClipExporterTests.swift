@@ -60,4 +60,17 @@ final class ClipExporterTests: XCTestCase {
         XCTAssertEqual(size.width, 270)
         XCTAssertEqual(size.height, 480)
     }
+
+    func testPhotosTakeTurnsAndFade() {
+        XCTAssertNil(ClipExporter.photo(atFrame: 10, framesPerSecond: 30, count: 0))
+        // 2.5 seconds each at 30 frames per second: 75 frames per photo.
+        let middle = ClipExporter.photo(atFrame: 37, framesPerSecond: 30, count: 3)
+        XCTAssertEqual(middle?.index, 0)
+        XCTAssertEqual(middle?.opacity ?? 0, 1, accuracy: 1e-9)
+        XCTAssertEqual(ClipExporter.photo(atFrame: 80, framesPerSecond: 30, count: 3)?.index, 1)
+        // After the last one, the first again.
+        XCTAssertEqual(ClipExporter.photo(atFrame: 75 * 3 + 30, framesPerSecond: 30, count: 3)?.index, 0)
+        // At the change itself nothing shows: one has faded out, the next not yet in.
+        XCTAssertEqual(ClipExporter.photo(atFrame: 75, framesPerSecond: 30, count: 3)?.opacity ?? 1, 0, accuracy: 1e-9)
+    }
 }

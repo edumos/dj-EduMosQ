@@ -33,7 +33,9 @@ struct EngineStatusView: View {
 
     private func makeClip(from recording: URL) {
         let output = FileManager.default.temporaryDirectory.appendingPathComponent("EduMosQ-clip.mp4")
-        let options = ClipExporter.Options(title: recording.deletingPathExtension().lastPathComponent)
+        var options = ClipExporter.Options(title: recording.deletingPathExtension().lastPathComponent)
+        // With photos of the night on the screen's wall, the clip is a memory of it.
+        options.photos = AppModel.shared.stage.photoURLs
         clipURL = nil
         clipError = nil
         clipProgress = 0

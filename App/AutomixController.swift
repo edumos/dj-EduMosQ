@@ -213,7 +213,7 @@ final class AutomixController {
         apply(TransitionPlanner.controls(style: plan.style, progress: 0, taste: taste), to: mix, mixer: mixer)
         if !incoming.isPlaying { incoming.togglePlay() }
         switch plan.style {
-        case .stemSwap: mixer.announce(String(localized: "Mezclando. Cambio de melodías."))
+        case .stemSwap: mixer.announce(String(localized: "Mezclando por capas."))
         case .bassSwap: mixer.announce(String(localized: "Mezclando. Cambio de graves."))
         case .filterFade: mixer.announce(String(localized: "Mezclando. Fundido."))
         }
@@ -231,8 +231,12 @@ final class AutomixController {
         if incoming.eq(.low) != controls.incomingLow { incoming.setEQ(.low, controls.incomingLow) }
         if outgoing.filterKnob != controls.outgoingFilter { outgoing.setFilterKnob(controls.outgoingFilter) }
         if mix.plan.style == .stemSwap {
-            if outgoing.melodyLevel != controls.outgoingMelody { outgoing.setMelodyLevel(controls.outgoingMelody) }
-            if incoming.melodyLevel != controls.incomingMelody { incoming.setMelodyLevel(controls.incomingMelody) }
+            if outgoing.bassLevel != controls.outgoingBass { outgoing.setBassLevel(controls.outgoingBass) }
+            if outgoing.vocalsLevel != controls.outgoingVocals { outgoing.setVocalsLevel(controls.outgoingVocals) }
+            if outgoing.otherLevel != controls.outgoingOther { outgoing.setOtherLevel(controls.outgoingOther) }
+            if incoming.bassLevel != controls.incomingBass { incoming.setBassLevel(controls.incomingBass) }
+            if incoming.vocalsLevel != controls.incomingVocals { incoming.setVocalsLevel(controls.incomingVocals) }
+            if incoming.otherLevel != controls.incomingOther { incoming.setOtherLevel(controls.incomingOther) }
         }
     }
 
@@ -243,7 +247,7 @@ final class AutomixController {
             deck.setEQ(.low, 0)
             deck.setEQ(.high, 0)
             deck.setFilterKnob(0)
-            deck.setMelodyLevel(1)
+            if mix.plan.style == .stemSwap { deck.resetStems() }
         }
     }
 
