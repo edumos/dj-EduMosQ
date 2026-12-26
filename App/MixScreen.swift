@@ -23,6 +23,10 @@ struct MixScreen: View {
     @State private var showsCoach = false
     @State private var showsLibrary = false
     @State private var showsStage = false
+    @State private var showsManual = false
+    /// The step of the welcome tour on screen; nil when it is not running.
+    @State private var tourStep: Int?
+    @AppStorage("hasSeenTour") private var hasSeenTour = false
     /// Only the dials, the waveforms and the copilot: to be read from a
     /// distance, and to look good on video.
     @AppStorage("performanceMode") private var performanceMode = false
@@ -43,6 +47,8 @@ struct MixScreen: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
+            // Over the decks only: the tour points at the bar underneath.
+            .overlay { TourCard(index: $tourStep) }
             // Where the labelled buttons do not fit (a phone), icons only.
             ViewThatFits(in: .horizontal) {
                 bottomBar
@@ -52,6 +58,7 @@ struct MixScreen: View {
         .background(ClubBackdrop())
         .overlay(alignment: .top) { browseSelection }
         .overlay(alignment: .top) { ReplayBanner() }
+        .overlay(alignment: .top) { SafetyBanner() }
         .sheet(isPresented: $showsEngineStatus) {
             EngineStatusView()
         }
@@ -80,7 +87,24 @@ struct MixScreen: View {
                 // The exercises are done on the decks behind the sheet.
                 .presentationBackgroundInteraction(.enabled)
         }
+        .sheet(isPresented: $showsManual) {
+            ManualSheet()
+        }
         .task { mixer.start() }
+        .onAppear {
+            if !hasSeenTour { tourStep = 0 }
+        }
+        .onChange(of: tourStep) {
+            if tourStep == nil { hasSeenTour = true }
+        }
+        .onChange(of: hasSeenTour) {
+            // Asked for again from the settings.
+            if !hasSeenTour {
+                showsEngineStatus = false
+                tourStep = 0
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: tourStep)
     }
 
     private var equalizerIsShaping: Bool {
@@ -94,6 +118,7 @@ struct MixScreen: View {
             } label: {
                 Label("Biblioteca", systemImage: "music.note.list")
             }
+            .tourSpot(.library, step: tourStep)
 
             Button {
                 showsSampler = true
@@ -122,6 +147,7 @@ struct MixScreen: View {
             .accessibilityLabel(mixer.recorder.isRecording ? String(localized: "Detener la grabación") : String(localized: "Grabar la mezcla"))
 
             automixMenu
+                .tourSpot(.automix, step: tourStep)
             Button {
                 showsCoach = true
             } label: {
@@ -168,6 +194,7 @@ struct MixScreen: View {
                         .accessibilityHidden(true)
                 }
             }
+            .tourSpot(.stage, step: tourStep)
             .accessibilityLabel("Pantalla del evento")
             .accessibilityValue(guests.pendingCount > 0 ? String(localized: "\(guests.pendingCount) de invitados sin atender") : "")
 
@@ -177,7 +204,16 @@ struct MixScreen: View {
                 Image(systemName: mixer.isRunning ? "gearshape.fill" : "exclamationmark.triangle.fill")
             }
             .tint(mixer.isRunning ? Neon.ice : Neon.red)
+            .tourSpot(.settings, step: tourStep)
             .accessibilityLabel("Ajustes y estado del motor de audio")
+
+            Button {
+                showsManual = true
+            } label: {
+                Image(systemName: "questionmark")
+            }
+            .tourSpot(.help, step: tourStep)
+            .accessibilityLabel("Manual")
         }
         .buttonStyle(.neon)
         .font(.system(size: 13, weight: .semibold))

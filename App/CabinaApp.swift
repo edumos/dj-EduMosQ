@@ -18,6 +18,7 @@ final class AppModel {
     let stage = StageController()
     let guests = GuestController()
     let chorus = ChorusController()
+    let safety = SafetyController()
     private var isAttached = false
 
     /// Connects the parts to each other. Safe to call more than once.
@@ -34,6 +35,7 @@ final class AppModel {
         guests.attach(mixer: mixer, library: library, stage: stage)
         chorus.attach(mixer: mixer, stage: stage, library: library)
         automix.sessions = sessions
+        safety.attach(mixer: mixer, library: library, automix: automix, sessions: sessions)
         sessions.isAutomixRunning = { [weak automix] in automix?.isRunning ?? false }
     }
 }
@@ -123,6 +125,7 @@ struct CabinaApp: App {
                 .environment(model.stage)
                 .environment(model.guests)
                 .environment(model.chorus)
+                .environment(model.safety)
                 .task { model.attach() }
                 .modifier(KeepsScreenAwake())
                 .overlay { BootSequence() }
@@ -147,5 +150,7 @@ private struct KeepsScreenAwake: ViewModifier {
 
     private func apply() {
         UIApplication.shared.isIdleTimerDisabled = isOn
+        // Back in front: if a call or an alarm kept the sound, take it back.
+        if phase == .active { AppModel.shared.safety.appBecameActive() }
     }
 }

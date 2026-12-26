@@ -11,6 +11,26 @@
         }
       }
     },
+    "%@, cargando": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, charging"
+          }
+        }
+      }
+    },
+    "%@, sin cargar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, not charging"
+          }
+        }
+      }
+    },
     "%lld canales": {
       "localizations": {
         "en": {
@@ -127,6 +147,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "At 00:00, start the deck that is waiting"
+          }
+        }
+      }
+    },
+    "A prueba de fiesta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Party-proof"
           }
         }
       }
@@ -381,6 +411,16 @@
         }
       }
     },
+    "Atrás": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        }
+      }
+    },
     "Auriculares": {
       "localizations": {
         "en": {
@@ -411,6 +451,16 @@
         }
       }
     },
+    "Automix mezcla una lista entera como lo haría un DJ. Se pone en marcha desde la biblioteca, con el botón Automix de la lista que quieras.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automix mixes a whole list the way a DJ would. Start it from the library, with the Automix button of the list you want."
+          }
+        }
+      }
+    },
     "Avisa en la pantalla, baja la música un par de compases para que se oiga cantar a la gente y la devuelve de golpe. También está en el botón Coro de la barra. El micrófono mide cuánto cantan: actívalo antes de empezar la fiesta, porque el sonido se corta un instante al abrirlo, y comprueba que la música sigue saliendo por donde debe. Para ver la letra, guarda junto a la canción un archivo .lrc con su mismo nombre.": {
       "localizations": {
         "en": {
@@ -421,12 +471,32 @@
         }
       }
     },
+    "Avisar si la música se va a acabar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warn when the music is about to run out"
+          }
+        }
+      }
+    },
     "Ayuda": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Help"
+          }
+        }
+      }
+    },
+    "Ayuda de esta pantalla": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help for this screen"
           }
         }
       }
@@ -541,12 +611,52 @@
         }
       }
     },
+    "Batería": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery"
+          }
+        }
+      }
+    },
+    "Batería al %@ y sin cargar: enchufa el iPad.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery at %@ and not charging: plug the iPad in."
+          }
+        }
+      }
+    },
+    "Batería al %@: enchufa el iPad ya o la música se corta.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery at %@: plug the iPad in now or the music will stop."
+          }
+        }
+      }
+    },
     "Biblioteca": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Library"
+          }
+        }
+      }
+    },
+    "Bienvenido a tu cabina": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome to your booth"
           }
         }
       }
@@ -687,6 +797,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cabina"
+          }
+        }
+      }
+    },
+    "Cada círculo grande es un deck: el A a la izquierda y el B a la derecha. En la biblioteca, toca una canción para cargarla en el deck libre y pulsa PLAY para que suene.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each big circle is a deck: A on the left and B on the right. In the library, tap a song to load it on the free deck and press PLAY to hear it."
+          }
+        }
+      }
+    },
+    "Caliente": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hot"
           }
         }
       }
@@ -861,6 +991,16 @@
         }
       }
     },
+    "Cerrar el aviso": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close the warning"
+          }
+        }
+      }
+    },
     "Cerrar la votación": {
       "localizations": {
         "en": {
@@ -937,6 +1077,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "With an air horn"
+          }
+        }
+      }
+    },
+    "Con una sonando, carga otra en el otro deck, pulsa SYNC para igualar la velocidad y dale a PLAY. Luego mueve el crossfader, la barra horizontal del centro, de un lado al otro. El copiloto de arriba te dice cuándo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With one playing, load another on the other deck, press SYNC to match the speed and press PLAY. Then move the crossfader, the horizontal bar in the middle, from one side to the other. The copilot at the top tells you when."
           }
         }
       }
@@ -1241,6 +1391,16 @@
         }
       }
     },
+    "Dejar que termine": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Let it end"
+          }
+        }
+      }
+    },
     "Del deck %@ al deck %@": {
       "localizations": {
         "en": {
@@ -1347,6 +1507,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Devices"
+          }
+        }
+      }
+    },
+    "Dos decks, una mezcla": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two decks, one mix"
           }
         }
       }
@@ -1541,6 +1711,16 @@
         }
       }
     },
+    "El botón ? abre el manual: cada función explicada paso a paso, con ejemplos. Y en cada pantalla hay otro ? que va directo a su capítulo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The ? button opens the manual: every feature explained step by step, with examples. And each screen has its own ? that goes straight to its chapter."
+          }
+        }
+      }
+    },
     "El coro es tuyo": {
       "localizations": {
         "en": {
@@ -1551,12 +1731,32 @@
         }
       }
     },
+    "El iPad está muy caliente y el sistema puede cortar el sonido: ponlo a la sombra y con aire.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The iPad is very hot and the system may cut the sound: move it into the shade and give it air."
+          }
+        }
+      }
+    },
     "El iPad no está en ninguna wifi. Conéctalo a la misma red que los invitados.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "The iPad is not on any Wi-Fi. Connect it to the same network as the guests."
+          }
+        }
+      }
+    },
+    "El iPad se está calentando: quítalo del sol, baja el brillo y sácalo de la funda.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The iPad is getting hot: keep it out of the sun, lower the brightness and take it out of its case."
           }
         }
       }
@@ -1577,6 +1777,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sound goes out through"
+          }
+        }
+      }
+    },
+    "El sonido se cortó y se recuperó solo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sound dropped and came back by itself."
           }
         }
       }
@@ -1671,6 +1881,16 @@
         }
       }
     },
+    "Empezar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start"
+          }
+        }
+      }
+    },
     "Empieza con un solo deck sonando. Mete el otro, mantén los dos a compás al menos 16 beats y saca el primero. La nota es el tiempo que fueron a compás.": {
       "localizations": {
         "en": {
@@ -1707,6 +1927,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "On screen"
+          }
+        }
+      }
+    },
+    "En un minuto te enseño lo imprescindible para poner música. Puedes saltarlo ahora y repetirlo cuando quieras desde el engranaje.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In one minute I'll show you the essentials to get music playing. You can skip it now and repeat it whenever you like from the gear button."
           }
         }
       }
@@ -2301,6 +2531,46 @@
         }
       }
     },
+    "La fiesta en la tele": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The party on the TV"
+          }
+        }
+      }
+    },
+    "La música se acaba en %@ y no hay otra pista sonando.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The music ends in %@ and no other track is playing."
+          }
+        }
+      }
+    },
+    "La música se acaba en %@ y no hay otra pista sonando. Rescate automático a los 10 s.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The music ends in %@ and no other track is playing. Automatic rescue at 10 s."
+          }
+        }
+      }
+    },
+    "La música se acaba ya.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The music is ending now."
+          }
+        }
+      }
+    },
     "La pista está terminando: entra cuanto antes.": {
       "localizations": {
         "en": {
@@ -2791,6 +3061,16 @@
         }
       }
     },
+    "Mira el botón que parpadea en la barra de abajo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look at the button blinking in the bar below"
+          }
+        }
+      }
+    },
     "Modo DJ": {
       "localizations": {
         "en": {
@@ -2867,6 +3147,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Move the control…"
+          }
+        }
+      }
+    },
+    "Muy caliente": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Very hot"
           }
         }
       }
@@ -2951,6 +3241,16 @@
         }
       }
     },
+    "Nada te deja en silencio": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing leaves you in silence"
+          }
+        }
+      }
+    },
     "Ninguna pista coincide con la búsqueda.": {
       "localizations": {
         "en": {
@@ -3027,6 +3327,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "No analyzed tracks with a compatible tempo and key."
+          }
+        }
+      }
+    },
+    "No hay pistas en la biblioteca para seguir.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are no tracks in the library to go on with."
           }
         }
       }
@@ -3171,6 +3481,16 @@
         }
       }
     },
+    "Normal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal"
+          }
+        }
+      }
+    },
     "Nueva playlist": {
       "localizations": {
         "en": {
@@ -3187,6 +3507,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "New playlist…"
+          }
+        }
+      }
+    },
+    "O deja que mezcle sola": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Or let it mix by itself"
           }
         }
       }
@@ -3291,6 +3621,16 @@
         }
       }
     },
+    "Otra app tiene el sonido (una llamada o una alarma). Vuelve solo al terminar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another app has the sound (a call or an alarm). It comes back by itself afterwards."
+          }
+        }
+      }
+    },
     "PASAR YA": {
       "localizations": {
         "en": {
@@ -3391,6 +3731,16 @@
         }
       }
     },
+    "Pantalla manda el espectáculo a una tele o un proyector y abre la página para que los invitados pidan canciones, voten y manden fotos desde su móvil.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screen sends the show to a TV or projector and opens the page where guests request songs, vote and send photos from their phones."
+          }
+        }
+      }
+    },
     "Pantalla para el público": {
       "localizations": {
         "en": {
@@ -3447,6 +3797,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stop sampler pad"
+          }
+        }
+      }
+    },
+    "Pasa de una canción a otra": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go from one song to the next"
           }
         }
       }
@@ -3527,6 +3887,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deleted track"
+          }
+        }
+      }
+    },
+    "Pista lista en el deck %@: dale a play cuando quieras.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Track ready on deck %@: press play whenever you like."
           }
         }
       }
@@ -3781,6 +4151,16 @@
         }
       }
     },
+    "Primero, tu música": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First, your music"
+          }
+        }
+      }
+    },
     "Propone tres pistas que mezclan bien con la que suena: gane la que gane, la mezcla funciona.": {
       "localizations": {
         "en": {
@@ -3861,6 +4241,16 @@
         }
       }
     },
+    "Queda muy poco espacio en el iPad: la grabación puede cortarse.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The iPad is almost out of space: the recording may be cut short."
+          }
+        }
+      }
+    },
     "Quitar": {
       "localizations": {
         "en": {
@@ -3911,6 +4301,16 @@
         }
       }
     },
+    "Recuperar el sonido": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get the sound back"
+          }
+        }
+      }
+    },
     "Reintentar": {
       "localizations": {
         "en": {
@@ -3927,6 +4327,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Replay"
+          }
+        }
+      }
+    },
+    "Repetir el recorrido de bienvenida": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeat the welcome tour"
           }
         }
       }
@@ -3967,6 +4377,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "Play, deck %@"
+          }
+        }
+      }
+    },
+    "Rescate automático": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic rescue"
+          }
+        }
+      }
+    },
+    "Rescate. Bucle en el deck %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rescue. Loop on deck %@."
+          }
+        }
+      }
+    },
+    "Rescate. Entra el deck %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rescue. Deck %@ coming in."
+          }
+        }
+      }
+    },
+    "Rescate: bucle en el deck %@. Carga otra pista y mézclala.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rescue: loop on deck %@. Load another track and mix it in."
+          }
+        }
+      }
+    },
+    "Rescate: entró el deck %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rescue: deck %@ came in."
           }
         }
       }
@@ -4111,6 +4571,16 @@
         }
       }
     },
+    "Saltar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip"
+          }
+        }
+      }
+    },
     "Saltar adelante, deck %@": {
       "localizations": {
         "en": {
@@ -4147,6 +4617,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jump back"
+          }
+        }
+      }
+    },
+    "Salvar ahora": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save it now"
           }
         }
       }
@@ -4251,12 +4731,52 @@
         }
       }
     },
+    "Si la música se va a acabar, la batería baja o el sonido se corta, la app avisa y actúa sola. Se ajusta en el engranaje, en A prueba de fiesta.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If the music is about to run out, the battery gets low or the sound drops, the app warns you and acts by itself. Set it up from the gear button, under Party-proof."
+          }
+        }
+      }
+    },
+    "Si la pista que suena se acerca al final y no hay otra sonando, la app avisa 30 segundos antes. Con el rescate automático, a los 10 segundos hace entrar el otro deck; si está vacío, carga una pista que combine o deja la música en bucle.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When the track that is playing nears its end and no other is playing, the app warns you 30 seconds before. With automatic rescue, at 10 seconds it brings in the other deck; if that deck is empty, it loads a track that goes with it or holds the music in a loop."
+          }
+        }
+      }
+    },
+    "Siguiente": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next"
+          }
+        }
+      }
+    },
     "Siguiente: %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Next: %@"
+          }
+        }
+      }
+    },
+    "Silencio: la pista terminó y no suena nada.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silence: the track ended and nothing is playing."
           }
         }
       }
@@ -4361,6 +4881,16 @@
         }
       }
     },
+    "Sin sonido. Lo estoy intentando recuperar: revisa el cable de la controladora.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No sound. Trying to get it back: check the controller's cable."
+          }
+        }
+      }
+    },
     "Sin una interfaz de cuatro salidas, el split cue envía la pre-escucha al canal izquierdo y el máster al derecho, en mono.": {
       "localizations": {
         "en": {
@@ -4461,6 +4991,26 @@
         }
       }
     },
+    "Temperatura del iPad": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPad temperature"
+          }
+        }
+      }
+    },
+    "Templado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warm"
+          }
+        }
+      }
+    },
     "Tempo": {
       "localizations": {
         "en": {
@@ -4531,6 +5081,16 @@
         }
       }
     },
+    "Toca Biblioteca y luego el botón + para traer canciones desde Archivos. La app las analiza sola: tempo, tonalidad y compás.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Library and then the + button to bring songs in from Files. The app analyses them by itself: tempo, key and beat."
+          }
+        }
+      }
+    },
     "Toca para cerrar": {
       "localizations": {
         "en": {
@@ -4557,6 +5117,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "All"
+          }
+        }
+      }
+    },
+    "Todo el manual": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The whole manual"
           }
         }
       }
@@ -4687,6 +5257,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Empty"
+          }
+        }
+      }
+    },
+    "Veces que el sonido se recuperó solo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Times the sound came back by itself"
           }
         }
       }
@@ -5127,6 +5707,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Go!"
+          }
+        }
+      }
+    },
+    "¿Dudas? Pulsa el ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questions? Tap the ?"
           }
         }
       }

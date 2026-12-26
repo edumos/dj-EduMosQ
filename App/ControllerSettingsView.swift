@@ -51,6 +51,7 @@ struct ControllerSettingsView: View {
             }
         }
         .navigationTitle("Controlador MIDI")
+        .manualHelp("controladora")
         .onAppear { controllers.isMonitoring = true }
         .onDisappear {
             controllers.cancelLearning()

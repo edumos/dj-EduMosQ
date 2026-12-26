@@ -8,6 +8,8 @@ public final class AudioSessionManager {
         case interruptionBegan
         case interruptionEnded(shouldResume: Bool)
         case routeChanged
+        /// The system's audio was restarted under the app.
+        case mediaServicesReset
     }
 
     /// Called on the main queue.
@@ -110,6 +112,12 @@ public final class AudioSessionManager {
             forName: AVAudioSession.routeChangeNotification, object: session, queue: .main
         ) { [weak self] _ in
             self?.onEvent?(.routeChanged)
+        })
+
+        observers.append(center.addObserver(
+            forName: AVAudioSession.mediaServicesWereResetNotification, object: session, queue: .main
+        ) { [weak self] _ in
+            self?.onEvent?(.mediaServicesReset)
         })
     }
 }

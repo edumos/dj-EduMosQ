@@ -13,9 +13,11 @@
             "El deck A está a la izquierda (color cian) y el deck B a la derecha (color magenta). Cada uno reproduce una canción.",
             "En el centro está el mezclador: con él decides cuánto se oye de cada deck.",
             "Arriba está el copiloto: una barra que te dice qué hacer y cuándo.",
-            "Abajo está la barra de herramientas: Biblioteca, Sampler, EQ, REC, Automix, Aprender, Coro, Pantalla y el engranaje de ajustes."
+            "Abajo está la barra de herramientas: Biblioteca, Sampler, EQ, REC, Automix, Aprender, Actuación, Coro, Pantalla, el engranaje de ajustes y el botón ? del manual."
           ],
-          "tips": ["Gira el iPad en horizontal: es como mejor se ve todo."]
+          "tips": [
+            "Gira el iPad en horizontal: es como mejor se ve todo."
+          ]
         },
         {
           "title": "Meter tu música en la app",
@@ -27,7 +29,9 @@
             "Espera un momento: la app analiza cada canción para saber su tempo (BPM) y su tonalidad. Mientras tanto verás «Sin analizar»."
           ],
           "example": "Si tienes la música en un pendrive, conéctalo al iPad, abre Archivos y cópiala a «En mi iPad» → Cabina. Aparecerá sola en la biblioteca.",
-          "tips": ["También puedes arrastrar archivos a la carpeta de Cabina desde un ordenador."]
+          "tips": [
+            "También puedes arrastrar archivos a la carpeta de Cabina desde un ordenador."
+          ]
         },
         {
           "title": "Tu primera mezcla",
@@ -41,7 +45,22 @@
             "Ya está: has mezclado. Ahora carga otra canción en el deck A y repite hacia el otro lado."
           ],
           "example": "Para que suene bien desde el primer día, pulsa SYNC en el deck B antes de darle a PLAY: iguala su velocidad a la del deck A.",
-          "tips": ["Si prefieres que la app lo haga sola mientras aprendes, mira el capítulo Automix."]
+          "tips": [
+            "Si prefieres que la app lo haga sola mientras aprendes, mira el capítulo Automix."
+          ]
+        },
+        {
+          "title": "El recorrido de bienvenida y el botón ?",
+          "intro": "La primera vez que abres la app, un recorrido corto te enseña lo imprescindible y hace parpadear el botón del que habla.",
+          "steps": [
+            "Lee cada tarjeta y toca Siguiente. Con Saltar lo cierras.",
+            "Para verlo otra vez, toca el engranaje y, en Ayuda, «Repetir el recorrido de bienvenida».",
+            "El botón ? de la barra de abajo abre este manual desde la pantalla principal.",
+            "En Biblioteca, Pantalla, Invitados, Sesiones, Controlador y Ajustes hay un ? arriba a la derecha: abre directamente el capítulo de esa pantalla."
+          ],
+          "tips": [
+            "Dentro de un capítulo abierto con el ?, «Todo el manual» te lleva al índice y al buscador."
+          ]
         }
       ]
     },
@@ -60,7 +79,9 @@
             "Arrastra el dial con el dedo para mover la canción hacia delante o atrás (scratch).",
             "En las esquinas del dial ves el TONO (tonalidad), el TEMPO (BPM), la SECCIÓN y la ENERGÍA."
           ],
-          "tips": ["La franja de arriba es la canción entera: toca en cualquier punto para saltar ahí."]
+          "tips": [
+            "La franja de arriba es la canción entera: toca en cualquier punto para saltar ahí."
+          ]
         },
         {
           "title": "Igualar la velocidad: SYNC y el fader de tempo",
@@ -83,7 +104,9 @@
             "Para borrar, activa el botón de borrar (la papelera) y toca el hot cue."
           ],
           "example": "Guarda el 1 al empezar la voz y el 2 en el estribillo: podrás repetir el estribillo con un toque.",
-          "tips": ["Los hot cues se guardan con la canción: la próxima vez que la cargues, ahí estarán."]
+          "tips": [
+            "Los hot cues se guardan con la canción: la próxima vez que la cargues, ahí estarán."
+          ]
         },
         {
           "title": "Loops: repetir un trozo",
@@ -105,7 +128,9 @@
             "Sube CANTIDAD para que se note más.",
             "Enciéndelo con ON y apágalo con OFF."
           ],
-          "tips": ["Menos es más: un efecto corto justo antes del cambio luce mucho; dejarlo puesto cansa."]
+          "tips": [
+            "Menos es más: un efecto corto justo antes del cambio luce mucho; dejarlo puesto cansa."
+          ]
         },
         {
           "title": "Stems: batería y melodía por separado",
@@ -195,7 +220,9 @@
             "Toca el título de arriba y elige «Compatibles con A» (o B).",
             "Verás solo las canciones con un tempo y una tonalidad que mezclan bien con ella."
           ],
-          "tips": ["Si no sale ninguna, es que faltan canciones por analizar o no hay ninguna compatible."]
+          "tips": [
+            "Si no sale ninguna, es que faltan canciones por analizar o no hay ninguna compatible."
+          ]
         },
         {
           "title": "Eliminar una canción",
@@ -257,7 +284,9 @@
             "Toca Automix (la varita).",
             "La app carga las canciones, las ordena y hace las mezclas. Tú puedes dedicarte a la fiesta."
           ],
-          "tips": ["En la barra de abajo verás el arco del set: cómo sube y baja la energía de la noche y por dónde vas."]
+          "tips": [
+            "En la barra de abajo verás el arco del set: cómo sube y baja la energía de la noche y por dónde vas."
+          ]
         },
         {
           "title": "Las opciones del menú Automix",
@@ -302,7 +331,9 @@
             "Elige una sesión y toca Repetir: los decks reproducen tu mezcla solos.",
             "En cualquier momento toca «Tomar el control» y sigue tú desde ahí."
           ],
-          "tips": ["Es una buena forma de estudiar tus propias mezclas."]
+          "tips": [
+            "Es una buena forma de estudiar tus propias mezclas."
+          ]
         },
         {
           "title": "Vídeo para redes",
@@ -338,7 +369,9 @@
             "Elige un ajuste ya preparado (Club, Voces, Altavoz pequeño…) o mueve las bandas a mano.",
             "Para que la app lo ajuste sola, para la música, toca «Medir sala» y guarda silencio unos segundos."
           ],
-          "tips": ["El botón EQ se pone ámbar cuando el ecualizador está cambiando el sonido."]
+          "tips": [
+            "El botón EQ se pone ámbar cuando el ecualizador está cambiando el sonido."
+          ]
         },
         {
           "title": "Aprender: ejercicios con nota",
@@ -363,7 +396,9 @@
             "Sin cable: abre el Centro de control del iPad, toca Duplicar pantalla y elige la tele (AirPlay).",
             "La tele mostrará el show y tu iPad seguirá con los decks. El botón Pantalla se pone verde."
           ],
-          "tips": ["Por cable no hay retraso. Por AirPlay la imagen llega algo tarde: mira «Retraso de la tele» más abajo."]
+          "tips": [
+            "Por cable no hay retraso. Por AirPlay la imagen llega algo tarde: mira «Retraso de la tele» más abajo."
+          ]
         },
         {
           "title": "El sonido se va a la tele: cómo arreglarlo",
@@ -384,7 +419,9 @@
             "En Escena elige Visuales, Fotos o Cámara.",
             "En «En pantalla» decide si se ve el título, la canción que suena, la cuenta atrás antes de cada subidón y el confeti."
           ],
-          "tips": ["Arriba tienes una vista previa. «Ver a pantalla completa en este iPad» sirve para ensayar sin tele."]
+          "tips": [
+            "Arriba tienes una vista previa. «Ver a pantalla completa en este iPad» sirve para ensayar sin tele."
+          ]
         },
         {
           "title": "Momentos: pastel, brindis y cuenta atrás",
@@ -410,7 +447,9 @@
             "Si quieres, activa «A las 00:00, arrancar el deck que espera» y deja la canción de medianoche cargada y sin sonar en el otro deck."
           ],
           "example": "A las 23:59:50 la tele empieza 10, 9, 8… y a las 00:00 estalla «¡Feliz año!» mientras arranca tu canción.",
-          "tips": ["Ensáyalo antes adelantando el reloj del iPad a las 23:58 del día 31."]
+          "tips": [
+            "Ensáyalo antes adelantando el reloj del iPad a las 23:58 del día 31."
+          ]
         },
         {
           "title": "Retraso de la tele",
@@ -419,7 +458,9 @@
             "En Pantalla, mueve «Retraso de la tele» poco a poco.",
             "Para cuando los destellos de la tele caigan justo con el golpe."
           ],
-          "tips": ["Por HDMI suele bastar con cero. Si cambias de tele o de wifi, repítelo."]
+          "tips": [
+            "Por HDMI suele bastar con cero. Si cambias de tele o de wifi, repítelo."
+          ]
         }
       ]
     },
@@ -438,7 +479,9 @@
             "En la tele aparece un código QR. Los invitados lo escanean con la cámara de su móvil."
           ],
           "warning": "Los invitados tienen que estar en la misma wifi que el iPad. Solo ven títulos y artistas: no pueden tocar tu mezcla.",
-          "tips": ["Si no hay wifi, activa «Compartir internet» en el iPad y que se conecten a él."]
+          "tips": [
+            "Si no hay wifi, activa «Compartir internet» en el iPad y que se conecten a él."
+          ]
         },
         {
           "title": "Peticiones, mensajes y fotos",
@@ -447,7 +490,9 @@
             "En Peticiones toca Cargar para poner la canción en el deck libre, o Quitar.",
             "En Mensajes y en Fotos toca Mostrar para sacarlo en la tele, o Descartar."
           ],
-          "tips": ["Nada sale en la tele hasta que tú lo apruebas."]
+          "tips": [
+            "Nada sale en la tele hasta que tú lo apruebas."
+          ]
         },
         {
           "title": "Votación: que elijan la siguiente",
@@ -521,7 +566,9 @@
             "Mantén pulsado Coro y elige «Duelo de coros».",
             "Canta un bando, vuelve la música, canta el otro."
           ],
-          "tips": ["Para que haya ganador tienes que activar el medidor (siguiente apartado)."]
+          "tips": [
+            "Para que haya ganador tienes que activar el medidor (siguiente apartado)."
+          ]
         },
         {
           "title": "Medir cuánto canta la sala",
@@ -558,7 +605,9 @@
             "Conecta la controladora al puerto USB del hub.",
             "Conecta los altavoces a la salida de la controladora."
           ],
-          "tips": ["Usa un cargador de 30 W o más. Si la controladora se apaga o se reinicia, le falta corriente."]
+          "tips": [
+            "Usa un cargador de 30 W o más. Si la controladora se apaga o se reinicia, le falta corriente."
+          ]
         },
         {
           "title": "Comprobar que funciona",
@@ -587,6 +636,69 @@
       ]
     },
     {
+      "id": "seguridad",
+      "icon": "lifepreserver",
+      "title": "A prueba de fiesta",
+      "summary": "La app vigila que la música no se corte: silencio, batería, calor y sonido.",
+      "topics": [
+        {
+          "title": "Que la música no se acabe",
+          "intro": "Si la pista que suena se acerca al final y no hay otra sonando, la app te avisa y, si quieres, actúa por ti.",
+          "steps": [
+            "Faltando 30 segundos aparece arriba un aviso rojo: «La música se acaba en… ».",
+            "Si reaccionas tú, haz lo de siempre: PLAY en el otro deck y crossfader. El aviso desaparece solo.",
+            "Si no haces nada, a los 10 segundos entra el rescate automático: arranca el otro deck y mueve el crossfader hacia él en unos 4 segundos.",
+            "Si el otro deck está vacío, la app carga antes una pista de tu biblioteca que combine en tempo y tonalidad.",
+            "Si no hay nada que cargar, deja la pista en un bucle de 8 tiempos para que siga sonando mientras eliges otra."
+          ],
+          "example": "Estás hablando con alguien y se te olvida el deck A, que termina en 20 segundos con el B vacío. La app carga una canción compatible en el B y, a falta de 10 segundos, la hace entrar. Tú solo ves «Rescate: entró el deck B».",
+          "tips": [
+            "«Salvar ahora» hace el rescate en ese momento, sin esperar.",
+            "«Dejar que termine» es para cuando quieres que esa pista sea la última: no habrá aviso ni rescate para ella.",
+            "Con Automix en marcha el vigilante no interviene: Automix ya se encarga."
+          ],
+          "warning": "Si la pista ya terminó y hay silencio, la app no arranca música por su cuenta: te lo avisa y espera a que toques «Salvar ahora». Puede que la fiesta haya acabado."
+        },
+        {
+          "title": "Encender o apagar el rescate",
+          "steps": [
+            "Toca el engranaje.",
+            "En «A prueba de fiesta», «Avisar si la música se va a acabar» enciende o apaga los avisos.",
+            "«Rescate automático» decide si la app actúa sola a los 10 segundos o solo avisa."
+          ],
+          "tips": [
+            "Si te gusta apurar las mezclas hasta el último compás, apaga el rescate automático y deja solo el aviso."
+          ]
+        },
+        {
+          "title": "Batería, calor y espacio",
+          "steps": [
+            "Con la batería al 20 % y sin cargar aparece un aviso amarillo; al 10 %, uno rojo.",
+            "Si el iPad se calienta demasiado, la app te lo dice antes de que el sistema baje el rendimiento o corte el sonido.",
+            "Si estás grabando y queda muy poco espacio, también avisa.",
+            "Cada aviso se cierra con la ✕. Vuelve a salir solo si el problema desaparece y regresa."
+          ],
+          "example": "Fiesta al aire libre al mediodía: sale «El iPad se está calentando». Ponlo a la sombra, baja el brillo y sácalo de la funda.",
+          "tips": [
+            "En el engranaje, «A prueba de fiesta» muestra la batería y la temperatura en cualquier momento."
+          ]
+        },
+        {
+          "title": "Si el sonido se corta",
+          "intro": "Un cable que se mueve, una llamada o una alarma pueden parar el sonido. La app lo recupera sola.",
+          "steps": [
+            "Si se desconecta la controladora o el hub, la app reinicia el sonido por la salida que quede (el altavoz del iPad) y vuelve a la controladora cuando la conectes.",
+            "Si entra una llamada o suena una alarma, verás «Otra app tiene el sonido». Al terminar, la música vuelve sola.",
+            "Si no vuelve, toca «Recuperar el sonido» en el aviso.",
+            "Cuando la app ha tenido que recuperar el sonido, lo dice: «El sonido se cortó y se recuperó solo»."
+          ],
+          "tips": [
+            "Antes de una fiesta, activa un modo de concentración (No molestar) en el iPad: sin llamadas ni alarmas no hay cortes."
+          ]
+        }
+      ]
+    },
+    {
       "id": "ajustes",
       "icon": "gearshape",
       "title": "Ajustes",
@@ -606,7 +718,9 @@
           "steps": [
             "«Mantener la pantalla encendida» viene activado: mientras la app está abierta, el iPad no se bloquea solo."
           ],
-          "tips": ["En sesiones largas ten el iPad enchufado."]
+          "tips": [
+            "En sesiones largas ten el iPad enchufado."
+          ]
         },
         {
           "title": "Modo actuación",
@@ -678,6 +792,18 @@
     {
       "q": "El iPad se queda sin batería a media fiesta.",
       "a": "Usa un hub con entrada de corriente (PD) y un cargador de 30 W o más. Con la pantalla siempre encendida y una controladora conectada, el consumo es alto."
+    },
+    {
+      "q": "Se me olvidó cargar la siguiente canción. ¿Se queda la fiesta en silencio?",
+      "a": "No, si tienes activado el rescate automático (engranaje → A prueba de fiesta). A falta de 10 segundos la app hace entrar el otro deck; si está vacío, carga una canción que combine, y si no hay ninguna deja la música en bucle."
+    },
+    {
+      "q": "La app arrancó sola el otro deck. ¿Por qué?",
+      "a": "Fue el rescate automático: la pista que sonaba estaba a 10 segundos del final y no había otra sonando. Si prefieres que solo avise, apaga «Rescate automático» en el engranaje."
+    },
+    {
+      "q": "¿Dónde está la ayuda de cada pantalla?",
+      "a": "En el botón ? arriba a la derecha de Biblioteca, Pantalla, Invitados, Sesiones, Controlador y Ajustes. El ? de la barra de abajo abre el manual completo."
     }
   ]
 }

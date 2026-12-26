@@ -50,6 +50,10 @@ struct Manual: Decodable {
         return Manual(chapters: [], faq: [])
     }()
 
+    func chapter(_ id: String) -> Chapter? {
+        chapters.first { $0.id == id }
+    }
+
     private static func folded(_ text: String) -> String {
         text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
     }

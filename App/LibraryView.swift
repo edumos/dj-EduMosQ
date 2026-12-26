@@ -42,6 +42,7 @@ struct LibraryView: View {
             .overlay { emptyMessage }
             .searchable(text: $query, prompt: String(localized: "Título, artista, BPM o tonalidad"))
             .navigationTitle(title)
+            .manualHelp("biblioteca")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
             .fileImporter(isPresented: $isImporting, allowedContentTypes: [.audio], allowsMultipleSelection: true) { result in

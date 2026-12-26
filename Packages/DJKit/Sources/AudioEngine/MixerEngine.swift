@@ -16,6 +16,13 @@ public final class MixerEngine {
     public private(set) var bufferDuration: TimeInterval = 0
     public private(set) var outputLatency: TimeInterval = 0
     public private(set) var lastError: String?
+    /// The DJ wants sound: set by `start()`, cleared by `stop()`. While it is
+    /// set, anything that silences the engine is put right without asking.
+    public private(set) var wantsRunning = false
+    /// Something else has the sound for now: a call, an alarm, another app.
+    public private(set) var isInterrupted = false
+    /// How many times the sound was brought back without the DJ doing anything.
+    public private(set) var recoveries = 0
 
     /// Deck A and deck B.
     public let decks: [Deck]
@@ -131,6 +138,7 @@ public final class MixerEngine {
     // MARK: - Lifecycle
 
     public func start() {
+        wantsRunning = true
         do {
             #if os(iOS)
             try session.activate()
@@ -144,8 +152,34 @@ public final class MixerEngine {
     }
 
     public func stop() {
+        wantsRunning = false
+        halt()
+    }
+
+    /// Stops the sound without forgetting that the DJ wants it.
+    private func halt() {
         engine.stop()
         isRunning = false
+    }
+
+    /// Brings the sound back if it stopped by itself: an interface unplugged
+    /// in the middle of a set, a failed restart, the system's audio restarted.
+    /// Meant to be called every few seconds. Returns whether it had to act.
+    @discardableResult
+    public func recoverIfNeeded() -> Bool {
+        guard wantsRunning, !isInterrupted, !engine.isRunning else { return false }
+        start()
+        if isRunning { recoveries += 1 }
+        return true
+    }
+
+    /// Takes the sound back after an interruption the system never said was
+    /// over, which happens: called when the app comes back to the front.
+    public func wake() {
+        guard wantsRunning, !engine.isRunning else { return }
+        isInterrupted = false
+        start()
+        if isRunning { recoveries += 1 }
     }
 
     // MARK: - Controls
@@ -375,7 +409,7 @@ public final class MixerEngine {
     /// The system stops the engine when the output route or its format changes
     /// (headphones, Bluetooth, USB interface), so rebuild at the new rate.
     private func handleConfigurationChange() {
-        guard isRunning else { return }
+        guard wantsRunning, !isInterrupted else { return }
         start()
     }
 
@@ -383,9 +417,20 @@ public final class MixerEngine {
     private func handle(_ event: AudioSessionManager.Event) {
         switch event {
         case .interruptionBegan:
-            stop()
-        case .interruptionEnded(let shouldResume):
-            if shouldResume { start() }
+            guard wantsRunning else { return }
+            isInterrupted = true
+            halt()
+        case .interruptionEnded:
+            // A set goes on whatever the system suggests about resuming.
+            guard isInterrupted else { return }
+            isInterrupted = false
+            if wantsRunning {
+                start()
+                if isRunning { recoveries += 1 }
+            }
+        case .mediaServicesReset:
+            isInterrupted = false
+            if wantsRunning { start() }
         case .routeChanged:
             if session.shouldLeaveAirPlay {
                 // The television took the sound along with the picture: take it back.

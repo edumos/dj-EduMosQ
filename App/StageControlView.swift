@@ -136,6 +136,7 @@ struct StageControlView: View {
                 }
             }
             .navigationTitle("Pantalla del evento")
+            .manualHelp("pantalla")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

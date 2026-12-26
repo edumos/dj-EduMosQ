@@ -7,6 +7,7 @@ import SwiftUI
 struct EngineStatusView: View {
     @Environment(MixerEngine.self) private var mixer
     @AppStorage("keepsScreenAwake") private var keepsScreenAwake = true
+    @AppStorage("hasSeenTour") private var hasSeenTour = true
     @State private var clipURL: URL?
     @State private var clipProgress: Double?
     @State private var clipError: String?
@@ -60,8 +61,19 @@ struct EngineStatusView: View {
                     } label: {
                         Label("Manual: cómo se usa todo, paso a paso", systemImage: "book.fill")
                     }
+                    Button("Repetir el recorrido de bienvenida", systemImage: "sparkles") {
+                        hasSeenTour = false
+                    }
                 } header: {
                     HUDHeader("Ayuda")
+                }
+
+                Section {
+                    SafetySettingsRows()
+                } header: {
+                    HUDHeader("A prueba de fiesta")
+                } footer: {
+                    Text("Si la pista que suena se acerca al final y no hay otra sonando, la app avisa 30 segundos antes. Con el rescate automático, a los 10 segundos hace entrar el otro deck; si está vacío, carga una pista que combine o deja la música en bucle.")
                 }
 
                 Section {
@@ -188,6 +200,7 @@ struct EngineStatusView: View {
                 }
             }
             .navigationTitle("Cabina")
+            .manualHelp("ajustes")
         }
     }
 

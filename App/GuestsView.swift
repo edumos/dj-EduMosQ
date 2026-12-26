@@ -36,6 +36,7 @@ struct GuestsView: View {
             }
         }
         .navigationTitle("Invitados")
+        .manualHelp("invitados")
         .navigationBarTitleDisplayMode(.inline)
     }
 

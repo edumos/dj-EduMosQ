@@ -51,6 +51,7 @@ struct SessionsView: View {
             }
         }
         .navigationTitle("Sesiones")
+        .manualHelp("grabar")
         .onAppear { sessions.reload() }
     }
 
