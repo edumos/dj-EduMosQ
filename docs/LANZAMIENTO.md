@@ -242,7 +242,22 @@ identificador no coincida con el de la ficha.
 6. Enviar a revisión. Si mencionas la Hercules en la ficha, di "compatible
    con", sin usar su logotipo.
 
-## Borrador de la ficha
+## Material de la tienda
+
+En `docs/tienda/` está lo que pide App Store Connect, en borrador:
+
+- `ficha.es.md` y `ficha.en.md`: nombre, subtítulo, texto promocional,
+  descripción, palabras clave y notas para la revisión, dentro de los
+  límites de caracteres.
+- `privacidad.es.md` y `privacy.en.md`: política de privacidad para publicar
+  en una URL.
+- `capturas.md`: qué ocho capturas hacer, en qué tamaños y con qué texto.
+
+El icono se dibuja con `Scripts/make-icon.py` (dos anillos de neón sobre una
+onda). Quedan por decidir: nombre definitivo, precio, identificador de la app
+y las URL de soporte y de privacidad.
+
+## Borrador de la ficha (versión corta, anterior)
 
 > **Cabina — mezcla con dos decks**
 >
