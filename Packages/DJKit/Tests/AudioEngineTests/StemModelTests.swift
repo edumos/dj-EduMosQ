@@ -37,6 +37,8 @@ final class StemModelTests: XCTestCase {
 
         var sums = [Double](repeating: 0, count: 4)
         for index in estimates.indices { sums[(index % 8) / 2] += Double(estimates[index]) }
+        // Shown in the run's notes, to compare by eye.
+        print("::notice::stem model sums \(sums.map { Int($0) }) values \(estimates[(256 * bins + 20) * 8 + 2]) \(estimates[(511 * bins + 1023) * 8 + 7]) \(estimates[(10 * bins + 5) * 8])")
         // vocals, drums, bass, other, as the published network gives them.
         let expected = [1_187_653.25, 209_601.98, 1_048.96, 1_271_514.5]
         for part in [0, 1, 3] {

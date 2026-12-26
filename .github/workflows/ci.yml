@@ -44,8 +44,17 @@ jobs:
       - name: Test audio core
         run: Scripts/test-core.sh
 
+      # What fails is repeated as annotations, so it can be read without
+      # opening the log.
       - name: Test DJKit
-        run: swift test --package-path Packages/DJKit
+        run: |
+          set -o pipefail
+          if ! swift test --package-path Packages/DJKit 2>&1 | tee "$RUNNER_TEMP/djkit.log"; then
+            grep -E "error:|XCTAssert|failed \(|Fatal|::notice::" "$RUNNER_TEMP/djkit.log" | grep -v "^::" | head -20 | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
+            exit 1
+          fi
 
       - name: Generate Xcode project
         run: Scripts/generate-project.sh
