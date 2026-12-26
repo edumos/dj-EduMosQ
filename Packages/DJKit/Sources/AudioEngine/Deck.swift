@@ -99,6 +99,9 @@ public final class Deck {
     public internal(set) var preparesStems = false
     /// Whether the loaded track was split, so the two levels below work.
     public private(set) var hasStems = false
+    /// Whether the trained network split the loaded track, and how long it took.
+    public private(set) var stemsFromModel = false
+    public private(set) var stemSeconds: TimeInterval = 0
     public private(set) var drumsLevel: Float = 1
     /// Everything that is not drums, as one: what mixes made by the app move.
     public private(set) var melodyLevel: Float = 1
@@ -170,6 +173,8 @@ public final class Deck {
             }
             dj_deck_load(core.pointer, deckIndex, loaded.handle)
             hasStems = loaded.hasStems
+            stemsFromModel = loaded.stemsFromModel
+            stemSeconds = loaded.stemSeconds
             resetStems()
             if let bpm = loaded.analysis.bpm {
                 dj_deck_set_beatgrid(core.pointer, deckIndex, bpm, loaded.analysis.firstBeatOffset)

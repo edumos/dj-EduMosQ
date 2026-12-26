@@ -1206,6 +1206,97 @@ int main() {
         CHECK(level(drumsOnly, guitarHz) < 0.1 * level(original, guitarHz));
     });
 
+    test("stems from a model follow what the model says", [] {
+        const double bassHz = 70.0, voiceHz = 1000.0, drumsHz = 6000.0;
+        // A model that knows nothing about music: it gives the low bins to
+        // the bass, the middle ones to the voice and the high ones to the drums.
+        struct Fake {
+            int calls = 0;
+            bool fails = false;
+            static bool estimate(void *context, const float *mix, float *estimates) {
+                auto *self = static_cast<Fake *>(context);
+                ++self->calls;
+                if (self->fails) return false;
+                const double perBin = kRate / 4096.0;
+                for (int t = 0; t < DJ_STEM_MODEL_FRAMES; ++t) {
+                    for (int b = 0; b < DJ_STEM_MODEL_BINS; ++b) {
+                        const double hertz = b * perBin;
+                        const int part = hertz < 300.0 ? 2 : hertz < 3000.0 ? 0 : 1;
+                        for (int c = 0; c < 2; ++c) {
+                            const size_t at = (static_cast<size_t>(t) * DJ_STEM_MODEL_BINS + b) * 2 + c;
+                            for (int p = 0; p < 4; ++p) {
+                                estimates[(static_cast<size_t>(t) * DJ_STEM_MODEL_BINS + b) * 8 + p * 2 + c] =
+                                    p == part ? mix[at] : 0.0f;
+                            }
+                        }
+                    }
+                }
+                return true;
+            }
+        };
+        const auto make = [&] {
+            // Fifteen seconds: more than one stretch for the model.
+            return makeTrack(15.0, kRate, [&](double t) {
+                return static_cast<float>(
+                    0.3 * std::sin(2.0 * kPi * bassHz * t) + 0.2 * std::sin(2.0 * kPi * voiceHz * t)
+                    + 0.1 * std::sin(2.0 * kPi * drumsHz * t));
+            });
+        };
+        const auto level = [](const Output &out, double hertz, double from) {
+            double re = 0.0, im = 0.0;
+            const auto first = static_cast<size_t>(from * kRate), last = static_cast<size_t>((from + 1.0) * kRate);
+            for (size_t i = first; i < last; ++i) {
+                const double phase = 2.0 * kPi * hertz * static_cast<double>(i) / kRate;
+                re += out.left[i] * std::cos(phase);
+                im += out.left[i] * std::sin(phase);
+            }
+            return 2.0 * std::sqrt(re * re + im * im) / static_cast<double>(last - first);
+        };
+        const auto play = [&](int stem, Fake &fake) {
+            DJTrack *track = make();
+            CHECK(dj_track_separate_stems_with_model(track, Fake::estimate, &fake));
+            CHECK(dj_track_has_stems(track));
+            DJEngine *e = dj_engine_create(kRate);
+            dj_engine_set_crossfader(e, -1.0f);
+            dj_deck_load(e, 0, track);
+            dj_deck_set_playing(e, 0, true);
+            if (stem >= 0) dj_deck_set_stem_gain(e, 0, stem, 0.0f);
+            const Output out = render(e, 14.0);
+            dj_engine_destroy(e);
+            return out;
+        };
+
+        Fake fake;
+        const Output original = play(-1, fake);
+        CHECK(fake.calls >= 2); // one call per stretch of 512 frames
+        // At 2 s, and at 12.5 s, which is in the second stretch.
+        for (double from : {2.0, 12.5}) {
+            const Output noVoice = play(DJ_STEM_VOCALS, fake);
+            CHECK(allFinite(noVoice));
+            CHECK(level(noVoice, voiceHz, from) < 0.05 * level(original, voiceHz, from));
+            CHECK(level(noVoice, bassHz, from) > 0.9 * level(original, bassHz, from));
+            CHECK(level(noVoice, drumsHz, from) > 0.9 * level(original, drumsHz, from));
+
+            const Output noBass = play(DJ_STEM_BASS, fake);
+            CHECK(level(noBass, bassHz, from) < 0.05 * level(original, bassHz, from));
+            CHECK(level(noBass, voiceHz, from) > 0.9 * level(original, voiceHz, from));
+
+            const Output noDrums = play(DJ_STEM_DRUMS, fake);
+            CHECK(level(noDrums, drumsHz, from) < 0.05 * level(original, drumsHz, from));
+            CHECK(level(noDrums, voiceHz, from) > 0.9 * level(original, voiceHz, from));
+        }
+
+        // A model that gives up leaves the track as it was.
+        Fake broken;
+        broken.fails = true;
+        DJTrack *track = make();
+        CHECK(!dj_track_separate_stems_with_model(track, Fake::estimate, &broken));
+        CHECK(!dj_track_has_stems(track));
+        CHECK(!dj_track_separate_stems_with_model(track, nullptr, nullptr));
+        CHECK(!dj_track_separate_stems_with_model(nullptr, Fake::estimate, &broken));
+        dj_track_destroy(track);
+    });
+
     test("invalid arguments are ignored", [] {
         DJEngine *e = dj_engine_create(kRate);
         CHECK(dj_track_create(-1, 44100.0) == nullptr);

@@ -88,6 +88,11 @@ jobs:
             echo "::error::The built app has no English translations ($app)"
             exit 1
           fi
+          if [ ! -e "$app/Models/StemSeparator.mlpackage/Manifest.json" ]; then
+            echo "::error::The built app does not carry the stem model ($app)"
+            ls "$app" | head -40
+            exit 1
+          fi
           for manual in manual.es.json manual.en.json; do
             if [ ! -e "$app/$manual" ]; then
               echo "::error::The built app does not carry $manual ($app)"

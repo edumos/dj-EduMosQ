@@ -236,7 +236,14 @@ struct PerformancePanel: View {
                     Button("Solo batería") { deck.setStems(drums: 1, bass: 0, vocals: 0, other: 0) }
                     Button("Sin batería") { deck.setStems(drums: 0, bass: 1, vocals: 1, other: 1) }
                 }
-                Button("Todo") { deck.resetStems() }
+                VStack(spacing: 6) {
+                    Button("Todo") { deck.resetStems() }
+                    // How the track was split and how long it took: worth
+                    // knowing when choosing between the two ways.
+                    Text(stemsNote)
+                        .font(.system(size: 10, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                }
             }
             .buttonStyle(.neon)
             .tint(tint)
@@ -246,14 +253,24 @@ struct PerformancePanel: View {
                     get: { mixer.preparesStems },
                     set: { mixer.setPreparesStems($0) }
                 ))
+                Toggle("Separar con inteligencia artificial", isOn: Binding(
+                    get: { mixer.usesStemModel },
+                    set: { mixer.setUsesStemModel($0) }
+                ))
+                .disabled(!mixer.preparesStems)
                 Text(mixer.preparesStems
-                    ? String(localized: "Vuelve a cargar la pista para separarla. La carga tarda unos segundos más.")
-                    : String(localized: "Separación sin inteligencia artificial: la voz es aproximada. Usa más memoria y alarga la carga."))
+                    ? String(localized: "Vuelve a cargar la pista para separarla. Con inteligencia artificial la carga tarda bastante más.")
+                    : String(localized: "Con inteligencia artificial las voces salen limpias, pero cargar cada pista tarda más y usa más memoria. Sin ella es rápido y la voz es aproximada."))
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+    }
+
+    private var stemsNote: String {
+        let seconds = "\(Int(deck.stemSeconds.rounded())) s"
+        return deck.stemsFromModel ? String(localized: "IA · \(seconds)") : String(localized: "Básica · \(seconds)")
     }
 
     // MARK: - Formatting

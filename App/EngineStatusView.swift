@@ -148,6 +148,23 @@ struct EngineStatusView: View {
                 }
 
                 Section {
+                    Toggle("Separar batería, bajo y voz al cargar", isOn: Binding(
+                        get: { mixer.preparesStems },
+                        set: { mixer.setPreparesStems($0) }
+                    ))
+                    Toggle("Separar con inteligencia artificial", isOn: Binding(
+                        get: { mixer.usesStemModel },
+                        set: { mixer.setUsesStemModel($0) }
+                    ))
+                    .disabled(!mixer.preparesStems)
+                    NavigationLink("Licencias") { LicensesView() }
+                } header: {
+                    HUDHeader("Stems")
+                } footer: {
+                    Text("Con inteligencia artificial las voces salen limpias, pero cargar cada pista tarda más y usa más memoria. Sin ella es rápido y la voz es aproximada. El cambio vale para la próxima pista que cargues.")
+                }
+
+                Section {
                     NavigationLink("Controlador MIDI") { ControllerSettingsView() }
                 } header: {
                     HUDHeader("Controlador")

@@ -17,7 +17,13 @@ targets:
     type: application
     platform: iOS
     sources:
-      - App
+      - path: App
+        excludes:
+          - Models
+      # Copied as it is: the stem model is compiled on the device.
+      - path: App/Models
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: DJKit
         product: AudioEngine

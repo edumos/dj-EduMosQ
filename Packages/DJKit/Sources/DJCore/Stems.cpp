@@ -41,6 +41,10 @@ float medianOf(float *values, int count) {
 
 } // namespace
 
+double dj_track_get_sample_rate(const DJTrack *track) {
+    return track != nullptr ? track->sampleRate : 0.0;
+}
+
 bool dj_track_has_stems(const DJTrack *track) {
     return track != nullptr && track->hasStems();
 }
@@ -200,5 +204,132 @@ bool dj_track_separate_stems(DJTrack *track) {
         track->partStorage[0] = std::move(parts[0]);
         track->partStorage[1] = std::move(parts[1]);
     }
+    return true;
+}
+
+// MARK: - With a trained model
+
+namespace {
+
+constexpr int kModelSize = 4096;
+constexpr int kModelHop = kModelSize / 4;
+constexpr int kModelHalf = kModelSize / 2 + 1;
+constexpr int kModelParts = 4; // vocals, drums, bass, other
+constexpr float kModelEpsilon = 1.0e-10f;
+
+} // namespace
+
+bool dj_track_separate_stems_with_model(DJTrack *track, DJStemEstimator estimate, void *context) {
+    if (track == nullptr || estimate == nullptr) return false;
+    if (track->hasStems()) return true;
+    const int64_t frames = track->frames;
+    const size_t padded = static_cast<size_t>(frames) + DJTrack::kPadBefore + DJTrack::kPadAfter;
+    const int T = DJ_STEM_MODEL_FRAMES, F = DJ_STEM_MODEL_BINS;
+
+    // Drums in stereo, then the bass and the voice in mono.
+    std::unique_ptr<float[]> storage[4];
+    for (auto &channel : storage) {
+        channel.reset(new (std::nothrow) float[padded]());
+        if (!channel) return false;
+    }
+    float *out[4];
+    for (int i = 0; i < 4; ++i) out[i] = storage[i].get() + DJTrack::kPadBefore;
+    const float *in[2] = {track->channel(0), track->channel(1)};
+
+    // One stretch at a time: its spectra, what goes to the model and what comes back.
+    std::unique_ptr<float[]> re[2], im[2], mix, estimates;
+    for (int c = 0; c < 2; ++c) {
+        re[c].reset(new (std::nothrow) float[static_cast<size_t>(T) * kModelHalf]);
+        im[c].reset(new (std::nothrow) float[static_cast<size_t>(T) * kModelHalf]);
+        if (!re[c] || !im[c]) return false;
+    }
+    mix.reset(new (std::nothrow) float[static_cast<size_t>(T) * F * 2]);
+    estimates.reset(new (std::nothrow) float[static_cast<size_t>(T) * F * 2 * kModelParts]);
+    if (!mix || !estimates) return false;
+
+    FFT fft(kModelSize);
+    const std::vector<float> &window = fft.hann();
+    // Hann twice, a quarter apart, adds up to 1.5.
+    const float gain = 1.0f / 1.5f;
+
+    // Frames start before the audio and run past its end, so every sample is
+    // covered by four windows.
+    const int64_t frameCount = (frames + kModelSize) / kModelHop + 1;
+    for (int64_t first = 0; first < frameCount; first += T) {
+        const int count = static_cast<int>(std::min<int64_t>(T, frameCount - first));
+        for (int t = 0; t < T; ++t) {
+            const int64_t start = (first + t) * kModelHop - (kModelSize - kModelHop);
+            for (int c = 0; c < 2; ++c) {
+                float *frameRe = re[c].get() + static_cast<size_t>(t) * kModelHalf;
+                float *frameIm = im[c].get() + static_cast<size_t>(t) * kModelHalf;
+                if (t >= count) { // past the end: silence
+                    std::fill(frameRe, frameRe + kModelHalf, 0.0f);
+                    std::fill(frameIm, frameIm + kModelHalf, 0.0f);
+                } else {
+                    std::vector<float> &r = fft.real();
+                    std::vector<float> &i = fft.imag();
+                    for (int n = 0; n < kModelSize; ++n) {
+                        const int64_t at = start + n;
+                        r[n] = at >= 0 && at < frames ? in[c][at] * window[n] : 0.0f;
+                        i[n] = 0.0f;
+                    }
+                    fft.forward();
+                    std::copy(r.begin(), r.begin() + kModelHalf, frameRe);
+                    std::copy(i.begin(), i.begin() + kModelHalf, frameIm);
+                }
+                float *magnitude = mix.get() + (static_cast<size_t>(t) * F) * 2 + c;
+                for (int b = 0; b < F; ++b) {
+                    magnitude[static_cast<size_t>(b) * 2] = std::sqrt(frameRe[b] * frameRe[b] + frameIm[b] * frameIm[b]);
+                }
+            }
+        }
+
+        if (!estimate(context, mix.get(), estimates.get())) return false;
+
+        for (int t = 0; t < count; ++t) {
+            const int64_t start = (first + t) * kModelHop - (kModelSize - kModelHop);
+            const float *frame = estimates.get() + static_cast<size_t>(t) * F * 2 * kModelParts;
+            // What to rebuild: drums left, drums right, bass, voice.
+            for (int target = 0; target < 4; ++target) {
+                std::vector<float> &r = fft.real();
+                std::vector<float> &i = fft.imag();
+                for (int b = 0; b < kModelHalf; ++b) {
+                    float valueRe = 0.0f, valueIm = 0.0f;
+                    if (b < F) {
+                        // Each part's share of the energy the model sees in the bin.
+                        const float *bin = frame + static_cast<size_t>(b) * 2 * kModelParts;
+                        const int part = target < 2 ? 1 : target == 2 ? 2 : 0;
+                        for (int c = 0; c < 2; ++c) {
+                            if (target < 2 && c != target) continue;
+                            float total = kModelEpsilon;
+                            for (int p = 0; p < kModelParts; ++p) total += bin[p * 2 + c] * bin[p * 2 + c];
+                            const float own = bin[part * 2 + c];
+                            const float share = (own * own + kModelEpsilon / kModelParts) / total;
+                            // Mono parts are the mean of the two channels.
+                            const float weight = target < 2 ? share : 0.5f * share;
+                            valueRe += weight * re[c][static_cast<size_t>(t) * kModelHalf + b];
+                            valueIm += weight * im[c][static_cast<size_t>(t) * kModelHalf + b];
+                        }
+                    }
+                    r[b] = valueRe;
+                    i[b] = valueIm;
+                }
+                for (int b = kModelHalf; b < kModelSize; ++b) { // a real signal: the mirror half
+                    r[b] = r[kModelSize - b];
+                    i[b] = -i[kModelSize - b];
+                }
+                fft.inverse();
+                for (int n = 0; n < kModelSize; ++n) {
+                    const int64_t at = start + n;
+                    if (at >= 0 && at < frames) out[target][at] += r[n] * window[n] * gain;
+                }
+            }
+        }
+    }
+
+    track->percussiveStorage[0] = std::move(storage[0]);
+    track->percussiveStorage[1] = std::move(storage[1]);
+    track->partStorage[0] = std::move(storage[2]);
+    track->partStorage[1] = std::move(storage[3]);
     return true;
 }

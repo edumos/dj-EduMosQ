@@ -242,6 +242,23 @@ identificador no coincida con el de la ficha.
 6. Enviar a revisión. Si mencionas la Hercules en la ficha, di "compatible
    con", sin usar su logotipo.
 
+## Modelo de separación (stems con IA)
+
+`App/Models/StemSeparator.mlpackage` es el modelo «4stems» de Spleeter (Deezer
+Research, licencia MIT) convertido a Core ML con `Scripts/make-stems-model.py`,
+que explica de dónde sale y comprueba que la red reconstruida responde igual
+que la publicada. El aviso de licencia va en la app (engranaje → Stems →
+Licencias). Antes de vender la app, confirma con quien te asesore que la
+licencia MIT cubre también los pesos del modelo: los autores lo afirman en su
+artículo, pero hay una consulta abierta sin responder en su repositorio.
+
+- [ ] Stems con IA: cargar una canción con los dos interruptores activados;
+      bajo «Todo» debe decir «IA» y los segundos que tardó. Apuntar el tiempo
+      de la primera carga (prepara el modelo) y de las siguientes, y escuchar
+      «Solo voz» y «Sin voz».
+- [ ] Stems con IA y memoria: dos canciones largas a la vez sin que la app se
+      cierre.
+
 ## Material de la tienda
 
 En `docs/tienda/` está lo que pide App Store Connect, en borrador:

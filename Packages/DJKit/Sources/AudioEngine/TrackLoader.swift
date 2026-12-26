@@ -60,8 +60,12 @@ struct LoadedTrack: @unchecked Sendable {
     let duration: TimeInterval
     let analysis: AnalysisResult
     let waveform: WaveformData?
-    /// Whether the track was split into drums and melody.
+    /// Whether the track was split into its parts.
     var hasStems = false
+    /// Whether the trained network did the splitting, rather than the plain method.
+    var stemsFromModel = false
+    /// How long the splitting took.
+    var stemSeconds: TimeInterval = 0
 
     func discard() {
         dj_track_destroy(handle)
@@ -82,6 +86,11 @@ struct LoadedSample: @unchecked Sendable {
 /// Decodes audio files (MP3, AAC, WAV, AIFF, FLAC, ALAC) into memory and analyses them.
 enum TrackLoader {
     static let maximumDuration: TimeInterval = 60 * 60
+    static let stemModelKey = "stemsUseModel"
+    /// Split with the trained network when it is there; on until turned off.
+    static var usesStemModel: Bool {
+        UserDefaults.standard.object(forKey: stemModelKey) as? Bool ?? true
+    }
 
     /// Slow: decodes the whole file and, unless `known` already carries the
     /// analysis with its waveform, analyses it. Call it off the main actor.
@@ -92,11 +101,24 @@ enum TrackLoader {
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
 
         let (handle, duration) = try decode(url: url, limit: maximumDuration, tooLong: .tooLong)
-        let hasStems = separatesStems && dj_track_separate_stems(handle)
+        var hasStems = false
+        var stemsFromModel = false
+        let started = Date()
+        if separatesStems {
+            #if canImport(CoreML)
+            let rate = dj_track_get_sample_rate(handle)
+            if usesStemModel, StemModel.sampleRates.contains(rate), let model = await StemModel.shared() {
+                stemsFromModel = model.separate(handle)
+            }
+            #endif
+            hasStems = stemsFromModel || dj_track_separate_stems(handle)
+        }
+        let stemSeconds = hasStems ? Date().timeIntervalSince(started) : 0
         if let known, let waveform = known.waveform {
             return LoadedTrack(
                 handle: handle, title: known.title, artist: known.artist, duration: duration,
-                analysis: known.analysis, waveform: waveform, hasStems: hasStems
+                analysis: known.analysis, waveform: waveform, hasStems: hasStems,
+                stemsFromModel: stemsFromModel, stemSeconds: stemSeconds
             )
         }
         let (analysis, waveform) = analyse(handle)
@@ -108,7 +130,9 @@ enum TrackLoader {
             duration: duration,
             analysis: analysis,
             waveform: waveform,
-            hasStems: hasStems
+            hasStems: hasStems,
+            stemsFromModel: stemsFromModel,
+            stemSeconds: stemSeconds
         )
     }
 

@@ -251,6 +251,15 @@ public final class MixerEngine {
         if isRunning { start() }
     }
 
+    /// Split with the trained network (cleaner, slower) rather than with
+    /// the plain method. Takes effect on the next track loaded.
+    public private(set) var usesStemModel = TrackLoader.usesStemModel
+
+    public func setUsesStemModel(_ enabled: Bool) {
+        usesStemModel = enabled
+        UserDefaults.standard.set(enabled, forKey: TrackLoader.stemModelKey)
+    }
+
     public func setPreparesStems(_ enabled: Bool) {
         preparesStems = enabled
         UserDefaults.standard.set(enabled, forKey: Self.stemsKey)

@@ -116,6 +116,8 @@ float dj_engine_get_peak(DJEngine *engine, int32_t channel);
 // invalid or memory is unavailable. Fill it through dj_track_channel() and
 // then hand it to dj_deck_load().
 DJTrack *dj_track_create(int64_t frame_count, double sample_rate);
+// 0 for a null track.
+double dj_track_get_sample_rate(const DJTrack *track);
 // Writable sample data for channel 0 (left) or 1 (right); NULL otherwise.
 float *dj_track_channel(DJTrack *track, int32_t channel);
 // Shortens the track, e.g. when decoding produced fewer frames than expected.
@@ -133,6 +135,20 @@ void dj_track_destroy(DJTrack *track);
 // background thread before dj_deck_load(). Returns false if there is not
 // enough memory, leaving the track usable without stems.
 bool dj_track_separate_stems(DJTrack *track);
+
+// Stems from a trained model, in place of the signal processing above. The
+// core cuts the track into stretches of DJ_STEM_MODEL_FRAMES spectrogram
+// frames (4096 samples long, 1024 apart) and calls `estimate` once for each,
+// on the calling thread, with the magnitudes of the mix: `mix` holds
+// [frame][bin][channel], DJ_STEM_MODEL_BINS bins and 2 channels. The
+// estimator fills `estimates`, [frame][bin][8], with its estimate of the
+// magnitudes of vocals, drums, bass and other, two channels each, and
+// returns true; false abandons the separation and leaves the track without
+// stems. What is above the model's bins stays with "other".
+#define DJ_STEM_MODEL_FRAMES 512
+#define DJ_STEM_MODEL_BINS 1024
+typedef bool (*DJStemEstimator)(void *context, const float *mix, float *estimates);
+bool dj_track_separate_stems_with_model(DJTrack *track, DJStemEstimator estimate, void *context);
 bool dj_track_has_stems(const DJTrack *track);
 
 // -------------------------------------------------------------- Analysis

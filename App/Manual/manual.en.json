@@ -134,18 +134,18 @@
         },
         {
           "title": "Stems: drums, bass, voice and music separately",
-          "intro": "The app can split the song into four parts so you can turn each one up or down while you mix.",
+          "intro": "The app can split the song into four parts so you can turn each one up or down while you mix. There are two ways of splitting it: with artificial intelligence, cleaner and slower, or the basic one, quick and approximate.",
           "steps": [
-            "Choose the STEMS tab and turn on “Split drums, bass and voice when loading”.",
-            "Load the song again: it will take a few seconds longer.",
-            "With DRUMS, BASS, VOICE and MUSIC you turn each part up or down. MUSIC is what is left: guitars, keyboards and whatever sounds on the sides.",
+            "Choose the STEMS tab and turn on “Split drums, bass and voice when loading”. Leave “Split with artificial intelligence” on if you want clean vocals.",
+            "Load the song again: with artificial intelligence it takes a good deal longer. The first time takes longer still, because the iPad prepares the model.",
+            "With DRUMS, BASS, VOICE and MUSIC you turn each part up or down. MUSIC is what is left: guitars, keyboards and everything else.",
             "The buttons do the usual things in one tap: “No voice”, “Voice only”, “Drums only”, “No drums” and “All” to get the whole song back."
           ],
           "example": "For a clean transition, set “No voice” on the incoming song until the outgoing one stops singing, then tap “All”.",
           "tips": [
-            "Turn down the BASS of the incoming song while both are playing: two basses at once muddy the mix."
+            "Under the “All” button you will see “AI” or “Basic” and the seconds it took: that tells you how that song was split. Both switches are also under the gear button, in Stems."
           ],
-          "warning": "The separation is done without artificial intelligence. Drums and bass come out well; the voice is approximate: the app takes whatever sounds in the middle as the voice, so some instruments slip in, and mono recordings cannot be separated. It uses more memory and makes loading longer."
+          "warning": "Artificial intelligence works with music at 44.1 or 48 kHz; with anything else, or when memory is short, the app falls back by itself to the basic separation, which takes whatever sounds in the middle as the voice. Both use more memory and make loading longer: at a party, load your songs in good time."
         },
         {
           "title": "SLIP and QUANT",

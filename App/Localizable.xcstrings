@@ -931,6 +931,16 @@
         }
       }
     },
+    "Básica · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basic · %@"
+          }
+        }
+      }
+    },
     "Búfer": {
       "localizations": {
         "en": {
@@ -1317,6 +1327,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Check it with the test tone below."
+          }
+        }
+      }
+    },
+    "Con inteligencia artificial las voces salen limpias, pero cargar cada pista tarda más y usa más memoria. Sin ella es rápido y la voz es aproximada.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With artificial intelligence the vocals come out clean, but loading each track takes longer and uses more memory. Without it loading is quick and the voice is approximate."
+          }
+        }
+      }
+    },
+    "Con inteligencia artificial las voces salen limpias, pero cargar cada pista tarda más y usa más memoria. Sin ella es rápido y la voz es aproximada. El cambio vale para la próxima pista que cargues.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With artificial intelligence the vocals come out clean, but loading each track takes longer and uses more memory. Without it loading is quick and the voice is approximate. The change applies to the next track you load."
           }
         }
       }
@@ -3071,6 +3101,16 @@
         }
       }
     },
+    "IA · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI · %@"
+          }
+        }
+      }
+    },
     "IN": {
       "localizations": {
         "en": {
@@ -3401,6 +3441,16 @@
         }
       }
     },
+    "La separación con inteligencia artificial usa el modelo «4stems» de Spleeter, de Deezer Research, convertido a Core ML para esta app.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Separation with artificial intelligence uses the “4stems” model of Spleeter, by Deezer Research, converted to Core ML for this app."
+          }
+        }
+      }
+    },
     "La sesión no coincide con los decks de esta versión.": {
       "localizations": {
         "en": {
@@ -3507,6 +3557,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lyrics on screen for the whole song"
+          }
+        }
+      }
+    },
+    "Licencias": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licenses"
           }
         }
       }
@@ -5921,22 +5981,22 @@
         }
       }
     },
-    "Separación sin inteligencia artificial: la voz es aproximada. Usa más memoria y alarga la carga.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Separation without artificial intelligence: the voice is approximate. It uses more memory and makes loading longer."
-          }
-        }
-      }
-    },
     "Separar batería, bajo y voz al cargar": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Split drums, bass and voice when loading"
+          }
+        }
+      }
+    },
+    "Separar con inteligencia artificial": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Split with artificial intelligence"
           }
         }
       }
@@ -6261,6 +6321,16 @@
         }
       }
     },
+    "Spleeter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spleeter"
+          }
+        }
+      }
+    },
     "Split cue (cable divisor)": {
       "localizations": {
         "en": {
@@ -6277,6 +6347,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Split cue is on: pre-listening goes to one side of the cable."
+          }
+        }
+      }
+    },
+    "Stems": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stems"
           }
         }
       }
@@ -6841,12 +6921,12 @@
         }
       }
     },
-    "Vuelve a cargar la pista para separarla. La carga tarda unos segundos más.": {
+    "Vuelve a cargar la pista para separarla. Con inteligencia artificial la carga tarda bastante más.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Load the track again to split it. Loading takes a few seconds longer."
+            "value": "Load the track again to split it. With artificial intelligence loading takes a good deal longer."
           }
         }
       }
