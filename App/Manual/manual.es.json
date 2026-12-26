@@ -1,0 +1,683 @@
+{
+  "chapters": [
+    {
+      "id": "inicio",
+      "icon": "sparkles",
+      "title": "Primeros pasos",
+      "summary": "De cero a tu primera mezcla en cinco minutos.",
+      "topics": [
+        {
+          "title": "Qué es cada cosa en la pantalla",
+          "intro": "La pantalla principal es una cabina de DJ: dos reproductores (decks) y un mezclador en medio.",
+          "steps": [
+            "El deck A está a la izquierda (color cian) y el deck B a la derecha (color magenta). Cada uno reproduce una canción.",
+            "En el centro está el mezclador: con él decides cuánto se oye de cada deck.",
+            "Arriba está el copiloto: una barra que te dice qué hacer y cuándo.",
+            "Abajo está la barra de herramientas: Biblioteca, Sampler, EQ, REC, Automix, Aprender, Coro, Pantalla y el engranaje de ajustes."
+          ],
+          "tips": ["Gira el iPad en horizontal: es como mejor se ve todo."]
+        },
+        {
+          "title": "Meter tu música en la app",
+          "intro": "La app reproduce archivos de audio que tú le das (MP3, M4A, WAV, AIFF…). No usa servicios de streaming.",
+          "steps": [
+            "Toca Biblioteca en la barra de abajo.",
+            "Toca Importar (el botón +).",
+            "Elige los archivos en la app Archivos del iPad. Puedes seleccionar varios a la vez.",
+            "Espera un momento: la app analiza cada canción para saber su tempo (BPM) y su tonalidad. Mientras tanto verás «Sin analizar»."
+          ],
+          "example": "Si tienes la música en un pendrive, conéctalo al iPad, abre Archivos y cópiala a «En mi iPad» → Cabina. Aparecerá sola en la biblioteca.",
+          "tips": ["También puedes arrastrar archivos a la carpeta de Cabina desde un ordenador."]
+        },
+        {
+          "title": "Tu primera mezcla",
+          "intro": "Mezclar es pasar de una canción a otra sin que la música se detenga.",
+          "steps": [
+            "En el deck A toca Cargar y elige una canción. Pulsa el botón grande de PLAY.",
+            "En el deck B toca Cargar y elige otra canción. Todavía no pulses PLAY.",
+            "Mira el copiloto arriba: te dirá cuántos tiempos faltan para la próxima frase.",
+            "Cuando diga «¡Entra ahora!», pulsa PLAY en el deck B.",
+            "Mueve el crossfader (la barra horizontal del centro) poco a poco hacia la derecha. La canción A se va y la B se queda.",
+            "Ya está: has mezclado. Ahora carga otra canción en el deck A y repite hacia el otro lado."
+          ],
+          "example": "Para que suene bien desde el primer día, pulsa SYNC en el deck B antes de darle a PLAY: iguala su velocidad a la del deck A.",
+          "tips": ["Si prefieres que la app lo haga sola mientras aprendes, mira el capítulo Automix."]
+        }
+      ]
+    },
+    {
+      "id": "decks",
+      "icon": "opticaldisc",
+      "title": "Los decks",
+      "summary": "Reproducir, buscar el punto, sincronizar, loops, hot cues y efectos.",
+      "topics": [
+        {
+          "title": "El dial y los botones principales",
+          "steps": [
+            "El círculo grande es el dial. Muestra la canción girando, sus secciones y los tiempos.",
+            "PLAY arranca y detiene la canción. Cuando suena, dice «EN EL AIRE».",
+            "CUE marca un punto de partida. Con la canción parada, mantén CUE para escuchar desde ese punto; al soltar, vuelve.",
+            "Arrastra el dial con el dedo para mover la canción hacia delante o atrás (scratch).",
+            "En las esquinas del dial ves el TONO (tonalidad), el TEMPO (BPM), la SECCIÓN y la ENERGÍA."
+          ],
+          "tips": ["La franja de arriba es la canción entera: toca en cualquier punto para saltar ahí."]
+        },
+        {
+          "title": "Igualar la velocidad: SYNC y el fader de tempo",
+          "intro": "Dos canciones solo se mezclan bien si van a la misma velocidad.",
+          "steps": [
+            "Con una canción sonando en un deck, carga otra en el otro deck.",
+            "Pulsa SYNC en el deck que va a entrar. Su tempo se iguala y sus golpes se alinean con los del otro.",
+            "Si prefieres hacerlo a mano, mueve el fader de tempo (la barra vertical junto al dial) hasta que los dos BPM coincidan.",
+            "El candado (bloqueo de tono) mantiene la canción en su tonalidad aunque cambies la velocidad."
+          ],
+          "example": "Canción A a 124 BPM y canción B a 128. Pulsas SYNC en B: baja a 124 y entra a compás.",
+          "warning": "SYNC solo funciona si las dos canciones están analizadas. Si el botón sale apagado, espera a que termine el análisis."
+        },
+        {
+          "title": "Hot cues: saltar a tus puntos favoritos",
+          "steps": [
+            "Debajo del dial elige la pestaña HOT CUES. Verás ocho botones.",
+            "Lleva la canción al punto que quieras y toca un botón vacío: queda guardado.",
+            "Toca ese botón en cualquier momento para saltar a ese punto.",
+            "Para borrar, activa el botón de borrar (la papelera) y toca el hot cue."
+          ],
+          "example": "Guarda el 1 al empezar la voz y el 2 en el estribillo: podrás repetir el estribillo con un toque.",
+          "tips": ["Los hot cues se guardan con la canción: la próxima vez que la cargues, ahí estarán."]
+        },
+        {
+          "title": "Loops: repetir un trozo",
+          "steps": [
+            "Elige la pestaña LOOP.",
+            "Toca el botón del centro (el de las flechas en círculo) para repetir automáticamente los tiempos que indica.",
+            "Con ½ y ×2 haces el loop más corto o más largo.",
+            "IN y OUT te dejan marcar a mano dónde empieza y dónde acaba.",
+            "Las flechas saltan hacia atrás o hacia delante el número de tiempos elegido.",
+            "Toca otra vez el botón del centro para salir del loop."
+          ],
+          "example": "La canción se acaba y aún no tienes lista la siguiente: pon un loop de 4 tiempos y ganas tiempo sin que se note."
+        },
+        {
+          "title": "Efectos (FX)",
+          "steps": [
+            "Elige la pestaña FX.",
+            "Escoge el efecto en el menú y su duración en tiempos.",
+            "Sube CANTIDAD para que se note más.",
+            "Enciéndelo con ON y apágalo con OFF."
+          ],
+          "tips": ["Menos es más: un efecto corto justo antes del cambio luce mucho; dejarlo puesto cansa."]
+        },
+        {
+          "title": "Stems: batería y melodía por separado",
+          "intro": "La app puede separar la batería del resto para mezclar solo una parte.",
+          "steps": [
+            "Elige la pestaña STEMS y activa «Separar batería y melodía al cargar».",
+            "Vuelve a cargar la canción: tardará unos segundos más.",
+            "Con BATERÍA y MELODÍA subes o bajas cada parte."
+          ],
+          "warning": "Es una separación básica: no distingue las voces. Usa más memoria y alarga la carga."
+        },
+        {
+          "title": "SLIP y QUANT",
+          "steps": [
+            "QUANT hace que los hot cues y los loops caigan justo en el golpe, aunque toques un poco antes o después. Déjalo encendido.",
+            "SLIP deja que la canción «siga por debajo» mientras haces un loop o un scratch: al soltar, continúa donde habría estado."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mezclador",
+      "icon": "slider.vertical.3",
+      "title": "El mezclador",
+      "summary": "Volumen, ecualizador, filtro, crossfader y auriculares.",
+      "topics": [
+        {
+          "title": "Los controles de cada canal",
+          "steps": [
+            "GAIN ajusta lo fuerte que entra la canción. Úsalo para que las dos suenen igual de fuerte.",
+            "HI, MID y LOW son el ecualizador: agudos, medios y graves.",
+            "FILTER quita graves hacia un lado y agudos hacia el otro. En el centro no hace nada.",
+            "El fader vertical es el volumen de ese deck.",
+            "Las barras de luces muestran el nivel: si llegan al rojo, baja el GAIN."
+          ],
+          "example": "El truco clásico: al mezclar, baja LOW de la canción que entra, y a mitad de la mezcla súbelo mientras bajas el de la que sale. Nunca dos bajos a la vez."
+        },
+        {
+          "title": "El crossfader",
+          "steps": [
+            "A la izquierda suena solo el deck A; a la derecha, solo el B; en el centro, los dos.",
+            "Muévelo despacio para una mezcla suave o de golpe para un corte."
+          ]
+        },
+        {
+          "title": "Escuchar por auriculares sin que lo oiga el público",
+          "intro": "Se llama pre-escucha y sirve para preparar la siguiente canción en privado.",
+          "steps": [
+            "Toca el botón de auriculares del deck que quieres escuchar en privado.",
+            "CUE MIX decide qué oyes en los auriculares: la pre-escucha, lo que oye el público o una mezcla.",
+            "PHONES es el volumen de los auriculares.",
+            "MÁSTER es el volumen general de lo que oye el público."
+          ],
+          "warning": "Para tener auriculares aparte necesitas una controladora o interfaz con salida de auriculares, o un cable divisor con la opción Split cue (en el engranaje)."
+        }
+      ]
+    },
+    {
+      "id": "biblioteca",
+      "icon": "music.note.list",
+      "title": "Biblioteca y playlists",
+      "summary": "Buscar, ordenar, crear listas y encontrar canciones que combinan.",
+      "topics": [
+        {
+          "title": "Buscar y ordenar",
+          "steps": [
+            "Abre Biblioteca.",
+            "Escribe en el buscador un título, un artista, un BPM o una tonalidad.",
+            "Toca Ordenar para verlas por título, artista, BPM, tonalidad o las añadidas recientemente.",
+            "Toca una canción para cargarla, o mantenla pulsada para ver más opciones."
+          ]
+        },
+        {
+          "title": "Crear una playlist",
+          "steps": [
+            "En Biblioteca toca el título de arriba (el que tiene una flecha).",
+            "Elige «Nueva playlist…» y ponle nombre.",
+            "Vuelve a la biblioteca, mantén pulsada una canción y elige «Añadir a playlist».",
+            "Para ver la playlist, toca otra vez el título de arriba y elígela."
+          ],
+          "example": "Crea «Cumple de Ana» con 30 canciones la víspera: en la fiesta solo tendrás que abrirla."
+        },
+        {
+          "title": "Canciones que combinan con la que suena",
+          "steps": [
+            "Con una canción sonando, abre Biblioteca.",
+            "Toca el título de arriba y elige «Compatibles con A» (o B).",
+            "Verás solo las canciones con un tempo y una tonalidad que mezclan bien con ella."
+          ],
+          "tips": ["Si no sale ninguna, es que faltan canciones por analizar o no hay ninguna compatible."]
+        },
+        {
+          "title": "Eliminar una canción",
+          "steps": [
+            "Mantén pulsada la canción.",
+            "Elige «Eliminar de la biblioteca…» y confirma."
+          ],
+          "warning": "Se borra también el archivo dentro de la app y no se puede deshacer."
+        }
+      ]
+    },
+    {
+      "id": "copiloto",
+      "icon": "bubble.left.and.text.bubble.right",
+      "title": "El copiloto",
+      "summary": "El ayudante que te dice cuándo y cómo mezclar.",
+      "topics": [
+        {
+          "title": "Qué te dice",
+          "steps": [
+            "Con un deck sonando y otra canción cargada, el copiloto cuenta los tiempos hasta la próxima frase.",
+            "Te avisa si las tonalidades combinan o chocan, y cuánto hay que cambiar el tempo.",
+            "Cuando dice «¡Entra ahora!» es el momento de darle a PLAY en la otra canción.",
+            "Tócalo para ver los detalles de la transición."
+          ],
+          "example": "«Frase en 8 tiempos. Tonalidades compatibles (8A → 9A). Tempo +1,5 %.» Significa: en 8 golpes entra, van a sonar bien juntas y casi no hay que tocar la velocidad."
+        },
+        {
+          "title": "Los botones del copiloto",
+          "steps": [
+            "ENTRAR EN LA FRASE: la app arranca sola la otra canción justo cuando empieza la frase. El botón pasa a decir «ENTRARÁ SOLA».",
+            "PASAR YA: con Automix en marcha, pasa a la siguiente canción ahora.",
+            "OTRA PISTA: abre la biblioteca para cambiar la canción que iba a entrar.",
+            "BIBLIOTECA: abre la biblioteca para cargar algo."
+          ]
+        },
+        {
+          "title": "El copiloto te habla por los auriculares",
+          "steps": [
+            "Abre el engranaje.",
+            "Activa «Voz del copiloto en los auriculares».",
+            "Oirás avisos como «Entra en ocho» solo tú, nunca el público."
+          ],
+          "warning": "Solo funciona con una salida de auriculares aparte o con Split cue. Así la voz no sale nunca por los altavoces."
+        }
+      ]
+    },
+    {
+      "id": "automix",
+      "icon": "wand.and.stars",
+      "title": "Automix",
+      "summary": "La app mezcla sola una playlist como lo haría un DJ.",
+      "topics": [
+        {
+          "title": "Poner una playlist a mezclarse sola",
+          "steps": [
+            "Abre Biblioteca.",
+            "Elige la lista que quieres: toda la biblioteca o una playlist (toca el título de arriba).",
+            "Toca Automix (la varita).",
+            "La app carga las canciones, las ordena y hace las mezclas. Tú puedes dedicarte a la fiesta."
+          ],
+          "tips": ["En la barra de abajo verás el arco del set: cómo sube y baja la energía de la noche y por dónde vas."]
+        },
+        {
+          "title": "Las opciones del menú Automix",
+          "steps": [
+            "«Mezclar como un DJ»: mezcla en la frase, con la duración y la técnica que mejor va a cada par de canciones.",
+            "«Ordenar por tempo, tonalidad y energía»: reordena la lista para que la noche tenga sentido.",
+            "«Pasar a la siguiente»: salta a la próxima canción.",
+            "«Detener automix»: vuelves a mandar tú."
+          ]
+        },
+        {
+          "title": "Mezclar como yo",
+          "intro": "La app puede aprender tu forma de mezclar y copiarla.",
+          "steps": [
+            "Graba con REC al menos tres mezclas hechas por ti, a mano.",
+            "Abre el menú Automix. En «Tu estilo» verás lo que aprendió: cuánto duran tus mezclas, si cambias los graves y si usas el filtro.",
+            "Activa «Mezclar como yo»."
+          ],
+          "warning": "Las sesiones en las que mezcló el Automix no cuentan: la app no aprende de sí misma."
+        }
+      ]
+    },
+    {
+      "id": "grabar",
+      "icon": "record.circle",
+      "title": "Grabar y sesiones",
+      "summary": "Graba tu mezcla, repítela y haz un vídeo para redes.",
+      "topics": [
+        {
+          "title": "Grabar una mezcla",
+          "steps": [
+            "Toca REC en la barra de abajo. El botón muestra el tiempo que llevas.",
+            "Mezcla con normalidad.",
+            "Toca otra vez para parar. El audio se guarda en la carpeta Grabaciones de la app, visible en Archivos."
+          ]
+        },
+        {
+          "title": "Repetir una sesión",
+          "intro": "Además del audio, la app guarda cada movimiento que hiciste.",
+          "steps": [
+            "Abre el engranaje y entra en «Sesiones grabadas».",
+            "Elige una sesión y toca Repetir: los decks reproducen tu mezcla solos.",
+            "En cualquier momento toca «Tomar el control» y sigue tú desde ahí."
+          ],
+          "tips": ["Es una buena forma de estudiar tus propias mezclas."]
+        },
+        {
+          "title": "Vídeo para redes",
+          "steps": [
+            "Abre el engranaje y baja hasta Grabación.",
+            "Toca «Crear vídeo para redes (1 minuto)».",
+            "La app elige el minuto con más energía de tu última grabación y crea un vídeo vertical.",
+            "Toca «Compartir el vídeo»."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extras",
+      "icon": "square.grid.3x3.fill",
+      "title": "Sampler, ecualizador y Aprender",
+      "summary": "Sonidos al instante, ajuste del sonido de la sala y ejercicios.",
+      "topics": [
+        {
+          "title": "Sampler: bocinas y efectos de sonido",
+          "steps": [
+            "Toca Sampler en la barra de abajo.",
+            "Toca un botón para lanzar su sonido.",
+            "Toca los tres puntos de un botón para cargar tu propio archivo o restaurar el sonido original.",
+            "«Parar» corta todos los sonidos."
+          ],
+          "example": "La bocina justo antes de un subidón nunca falla en un cumpleaños."
+        },
+        {
+          "title": "Ecualizador gráfico y medir la sala",
+          "steps": [
+            "Toca EQ en la barra de abajo.",
+            "Elige un ajuste ya preparado (Club, Voces, Altavoz pequeño…) o mueve las bandas a mano.",
+            "Para que la app lo ajuste sola, para la música, toca «Medir sala» y guarda silencio unos segundos."
+          ],
+          "tips": ["El botón EQ se pone ámbar cuando el ecualizador está cambiando el sonido."]
+        },
+        {
+          "title": "Aprender: ejercicios con nota",
+          "steps": [
+            "Toca Aprender en la barra de abajo.",
+            "Elige un ejercicio: igualar el tempo, mantener el compás, entrar en la frase o una mezcla completa.",
+            "Haz lo que pide con los decks de verdad. La app te pone nota."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pantalla",
+      "icon": "tv",
+      "title": "La pantalla del evento",
+      "summary": "Un show en la tele o el proyector, sincronizado con la música.",
+      "topics": [
+        {
+          "title": "Conectar la tele o el proyector",
+          "steps": [
+            "Por cable: conecta un adaptador o hub USB-C con HDMI al iPad y el cable HDMI a la tele.",
+            "Sin cable: abre el Centro de control del iPad, toca Duplicar pantalla y elige la tele (AirPlay).",
+            "La tele mostrará el show y tu iPad seguirá con los decks. El botón Pantalla se pone verde."
+          ],
+          "tips": ["Por cable no hay retraso. Por AirPlay la imagen llega algo tarde: mira «Retraso de la tele» más abajo."]
+        },
+        {
+          "title": "El sonido se va a la tele: cómo arreglarlo",
+          "intro": "Al duplicar la pantalla por AirPlay, el iPad suele mandar también el sonido a la tele.",
+          "steps": [
+            "Conecta primero la tele.",
+            "Después desconecta del iPad el cable de la controladora (o del hub) y vuelve a conectarlo.",
+            "Abre el engranaje y comprueba que «El sonido sale por» dice tu controladora o tu altavoz."
+          ],
+          "example": "Orden recomendado antes de cada evento: 1) tele, 2) controladora, 3) comprobar el sonido, 4) empezar.",
+          "warning": "El iPad manda el sonido a lo último que se conecta. Si la tele se desconecta y se vuelve a conectar a media fiesta, repite estos pasos."
+        },
+        {
+          "title": "Elegir qué se ve",
+          "steps": [
+            "Toca Pantalla en la barra de abajo.",
+            "En Evento elige el tipo (Fiesta, Cumpleaños, Fin de año, Graduación, Boda), el título y los nombres.",
+            "En Escena elige Visuales, Fotos o Cámara.",
+            "En «En pantalla» decide si se ve el título, la canción que suena, la cuenta atrás antes de cada subidón y el confeti."
+          ],
+          "tips": ["Arriba tienes una vista previa. «Ver a pantalla completa en este iPad» sirve para ensayar sin tele."]
+        },
+        {
+          "title": "Momentos: pastel, brindis y cuenta atrás",
+          "steps": [
+            "En Pantalla, toca Pastel, Brindis o Cuenta atrás.",
+            "La tele muestra el momento durante unos segundos, con confeti.",
+            "Si activas «Con sonido de bocina», suena la bocina."
+          ],
+          "example": "Llega el pastel: tocas Pastel y la tele dice «¡Feliz cumpleaños, Ana!» mientras todos cantan."
+        },
+        {
+          "title": "Muro de fotos y cámara",
+          "steps": [
+            "En Escena elige Fotos y toca «Elegir fotos» para escoger las del iPad. Cambian con cada frase de la música.",
+            "En Escena elige Cámara para mostrar la pista de baile en vivo. La primera vez el iPad pedirá permiso."
+          ]
+        },
+        {
+          "title": "Fin de año",
+          "steps": [
+            "En Evento elige «Fin de año».",
+            "Activa «Cuenta atrás hasta medianoche».",
+            "Si quieres, activa «A las 00:00, arrancar el deck que espera» y deja la canción de medianoche cargada y sin sonar en el otro deck."
+          ],
+          "example": "A las 23:59:50 la tele empieza 10, 9, 8… y a las 00:00 estalla «¡Feliz año!» mientras arranca tu canción.",
+          "tips": ["Ensáyalo antes adelantando el reloj del iPad a las 23:58 del día 31."]
+        },
+        {
+          "title": "Retraso de la tele",
+          "steps": [
+            "Con la tele conectada, pon una canción con el bombo bien marcado.",
+            "En Pantalla, mueve «Retraso de la tele» poco a poco.",
+            "Para cuando los destellos de la tele caigan justo con el golpe."
+          ],
+          "tips": ["Por HDMI suele bastar con cero. Si cambias de tele o de wifi, repítelo."]
+        }
+      ]
+    },
+    {
+      "id": "invitados",
+      "icon": "qrcode",
+      "title": "Los invitados participan",
+      "summary": "Piden canciones, votan, mandan fotos y juegan desde su móvil.",
+      "topics": [
+        {
+          "title": "Activar la página para los invitados",
+          "steps": [
+            "Conecta el iPad a la wifi del lugar.",
+            "Toca Pantalla y entra en «Invitados: pedir, votar y mensajes».",
+            "Activa «Página para los invitados».",
+            "En la tele aparece un código QR. Los invitados lo escanean con la cámara de su móvil."
+          ],
+          "warning": "Los invitados tienen que estar en la misma wifi que el iPad. Solo ven títulos y artistas: no pueden tocar tu mezcla.",
+          "tips": ["Si no hay wifi, activa «Compartir internet» en el iPad y que se conecten a él."]
+        },
+        {
+          "title": "Peticiones, mensajes y fotos",
+          "steps": [
+            "Cuando llega algo, el botón Pantalla muestra un número en ámbar.",
+            "En Peticiones toca Cargar para poner la canción en el deck libre, o Quitar.",
+            "En Mensajes y en Fotos toca Mostrar para sacarlo en la tele, o Descartar."
+          ],
+          "tips": ["Nada sale en la tele hasta que tú lo apruebas."]
+        },
+        {
+          "title": "Votación: que elijan la siguiente",
+          "steps": [
+            "En Invitados toca «Abrir una votación».",
+            "La app propone tres canciones que mezclan bien con la que suena.",
+            "Las barras se mueven en la tele mientras votan.",
+            "Toca «Cerrar la votación» y luego «Cargarla en el deck libre»."
+          ]
+        },
+        {
+          "title": "Adivina la canción",
+          "steps": [
+            "Justo al entrar una canción nueva, toca «Adivina la canción: empezar ronda».",
+            "Durante 20 segundos la tele esconde el título y muestra cuatro opciones.",
+            "Los invitados responden desde el móvil: quien acierta antes gana más puntos.",
+            "Después sale la respuesta y el marcador."
+          ],
+          "warning": "Hacen falta al menos cuatro canciones distintas en la biblioteca."
+        },
+        {
+          "title": "Batalla de baile",
+          "steps": [
+            "Escribe los nombres de los dos bandos.",
+            "Toca «Abrir la votación de la batalla».",
+            "Cuando terminen de bailar, cierra la votación: la tele anuncia quién gana."
+          ],
+          "example": "«Novios» contra «Padrinos» en una boda."
+        },
+        {
+          "title": "Mar de luces",
+          "steps": [
+            "Activa «Mar de luces».",
+            "Pide a los invitados que toquen «Encender mi móvil con la música» en su página y lo levanten.",
+            "Los móviles cambian de color con el ritmo y estallan en blanco en los subidones."
+          ],
+          "warning": "Son luces que cambian con la música: avisa antes, por si a alguien le molestan."
+        },
+        {
+          "title": "Recuerdo de la fiesta",
+          "steps": [
+            "Al final, activa «Página de recuerdo».",
+            "Activa «Mostrar su código en la pantalla».",
+            "Los invitados escanean el código y ven lo que sonó, lo más pedido, los mensajes y las fotos."
+          ],
+          "warning": "Solo funciona mientras sigan en la wifi y la app esté abierta. Diles que guarden las fotos antes de irse."
+        }
+      ]
+    },
+    {
+      "id": "coro",
+      "icon": "music.mic",
+      "title": "El coro es tuyo",
+      "summary": "Baja la música para que cante toda la sala.",
+      "topics": [
+        {
+          "title": "Lanzar un coro",
+          "steps": [
+            "Con una canción sonando, toca Coro en la barra de abajo justo antes del estribillo.",
+            "La tele avisa «¡PREPÁRENSE PARA CANTAR!» y cuenta 4, 3, 2, 1.",
+            "La música se hunde durante dos compases (queda el ritmo) y la gente canta.",
+            "La música vuelve de golpe.",
+            "Para cancelarlo a medias, toca Coro otra vez."
+          ],
+          "example": "En el estribillo de la canción que todos se saben: tocas Coro un par de compases antes y la sala hace el resto."
+        },
+        {
+          "title": "Duelo de coros",
+          "steps": [
+            "En Pantalla → El coro es tuyo, escribe los nombres de los dos bandos.",
+            "Mantén pulsado Coro y elige «Duelo de coros».",
+            "Canta un bando, vuelve la música, canta el otro."
+          ],
+          "tips": ["Para que haya ganador tienes que activar el medidor (siguiente apartado)."]
+        },
+        {
+          "title": "Medir cuánto canta la sala",
+          "steps": [
+            "Antes de empezar la fiesta, abre Pantalla → El coro es tuyo.",
+            "Activa «Medir a la sala con el micrófono» y acepta el permiso.",
+            "Durante cada coro la tele muestra una barra con lo fuerte que cantan y, al final, la puntuación y el récord de la noche."
+          ],
+          "warning": "Al activarlo el sonido se corta un instante. Hazlo con la música parada y comprueba después que el sonido sigue saliendo por donde debe."
+        },
+        {
+          "title": "Mostrar la letra",
+          "steps": [
+            "Consigue la letra de la canción en un archivo .lrc (letra con tiempos).",
+            "Ponle el mismo nombre que la canción y guárdalo en la misma carpeta.",
+            "Durante el coro la letra sale gigante en la tele. Con «Letra en pantalla durante toda la canción» se ve siempre."
+          ],
+          "example": "«Vivir mi vida.mp3» y «Vivir mi vida.lrc», juntos en la carpeta de Cabina."
+        }
+      ]
+    },
+    {
+      "id": "controladora",
+      "icon": "dial.medium",
+      "title": "Usar una controladora",
+      "summary": "Conectar una Hercules Inpulse 300 y otros controladores MIDI.",
+      "topics": [
+        {
+          "title": "Conectarla",
+          "steps": [
+            "Usa un hub USB-C que tenga puerto USB, HDMI (si usas tele) y entrada de corriente (PD).",
+            "Conecta el cargador al puerto PD del hub.",
+            "Conecta el hub al iPad.",
+            "Conecta la controladora al puerto USB del hub.",
+            "Conecta los altavoces a la salida de la controladora."
+          ],
+          "tips": ["Usa un cargador de 30 W o más. Si la controladora se apaga o se reinicia, le falta corriente."]
+        },
+        {
+          "title": "Comprobar que funciona",
+          "steps": [
+            "Abre el engranaje y entra en «Controlador MIDI».",
+            "En Dispositivos debe aparecer tu controladora.",
+            "Pulsa un botón: arriba verás qué mandó y a qué función va."
+          ]
+        },
+        {
+          "title": "Cambiar lo que hace un botón",
+          "steps": [
+            "En «Controlador MIDI», toca la función que quieres asignar.",
+            "Pulsa o mueve el control de la controladora.",
+            "Queda asignado. Para volver a como estaba, toca «Restaurar el mapeo de la Hercules Inpulse 300»."
+          ]
+        },
+        {
+          "title": "Cargar canciones desde la controladora",
+          "steps": [
+            "Gira la perilla de exploración: en pantalla aparece la canción elegida.",
+            "Pulsa LOAD del deck donde la quieres."
+          ],
+          "warning": "LOAD no carga sobre un deck que está sonando, para que una pulsación sin querer no corte la música."
+        }
+      ]
+    },
+    {
+      "id": "ajustes",
+      "icon": "gearshape",
+      "title": "Ajustes",
+      "summary": "Lo que hay detrás del engranaje.",
+      "topics": [
+        {
+          "title": "Sonido",
+          "steps": [
+            "«El sonido sale por» te dice por dónde está saliendo la música.",
+            "«Elegir la salida» abre la lista de salidas del iPad.",
+            "«Usar la salida de auriculares de la interfaz» manda la pre-escucha a los auriculares de la controladora.",
+            "«Split cue (cable divisor)» manda la pre-escucha al canal izquierdo y la música al derecho, para usar auriculares con un cable divisor."
+          ]
+        },
+        {
+          "title": "Que el iPad no se apague",
+          "steps": [
+            "«Mantener la pantalla encendida» viene activado: mientras la app está abierta, el iPad no se bloquea solo."
+          ],
+          "tips": ["En sesiones largas ten el iPad enchufado."]
+        },
+        {
+          "title": "Modo actuación",
+          "steps": [
+            "Toca Actuación en la barra de abajo.",
+            "La pantalla se queda con lo imprescindible, más grande, para tocar con comodidad en directo."
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "¿Puedo usar música de Spotify o Apple Music?",
+      "a": "No. La app reproduce archivos de audio que tengas en el iPad. Los servicios de streaming no permiten que una app de DJ mezcle su música."
+    },
+    {
+      "q": "Cargo una canción y dice «Sin analizar». ¿Qué pasa?",
+      "a": "La app está calculando su tempo y su tonalidad. Tarda unos segundos por canción. Puedes reproducirla ya, pero SYNC y el copiloto necesitan que termine."
+    },
+    {
+      "q": "El botón SYNC sale apagado.",
+      "a": "Falta analizar una de las dos canciones, o a alguna no se le pudo detectar el tempo. Espera a que termine el análisis o iguala el tempo a mano con el fader."
+    },
+    {
+      "q": "No se oye nada.",
+      "a": "Abre el engranaje. Mira que el motor de audio diga «En marcha» y por dónde dice que sale el sonido. Sube MÁSTER, el fader del deck y revisa que el crossfader no esté en el lado contrario."
+    },
+    {
+      "q": "La tele muestra lo mismo que el iPad, no el show.",
+      "a": "Cierra la app del todo, vuelve a abrirla y conecta la tele de nuevo. Si tu iPad tiene Organizador visual, desactívalo. El botón Pantalla se pone verde cuando la app detecta la tele."
+    },
+    {
+      "q": "La música sale por la tele y no por mis altavoces.",
+      "a": "Con la tele ya conectada, desconecta del iPad el cable de la controladora y vuelve a conectarlo. El iPad manda el sonido a lo último que se conecta."
+    },
+    {
+      "q": "Los efectos de la tele van tarde respecto a la música.",
+      "a": "Es el retraso de AirPlay. En Pantalla, sube «Retraso de la tele» hasta que coincidan. Por cable HDMI casi no hay retraso."
+    },
+    {
+      "q": "Los invitados escanean el código y no les abre nada.",
+      "a": "Tienen que estar en la misma wifi que el iPad. Comprueba también que aceptaste el permiso de red local la primera vez (Ajustes del iPad → Cabina)."
+    },
+    {
+      "q": "¿Los invitados pueden cambiar mi música?",
+      "a": "No. Solo pueden pedir, votar, mandar mensajes y fotos. Tú decides qué se carga y qué sale en la tele."
+    },
+    {
+      "q": "La controladora no hace nada.",
+      "a": "Abre el engranaje → Controlador MIDI. Si no aparece en Dispositivos, revisa el cable y la corriente del hub. Si aparece, pulsa un botón y mira qué llega."
+    },
+    {
+      "q": "¿Dónde están mis grabaciones?",
+      "a": "En la app Archivos → En mi iPad → Cabina → Grabaciones. También puedes compartir la última desde el engranaje."
+    },
+    {
+      "q": "¿Cómo veo la letra de las canciones?",
+      "a": "Guarda junto a la canción un archivo .lrc con el mismo nombre. La app no trae letras propias: tienes que conseguir el archivo tú."
+    },
+    {
+      "q": "El coro no da puntuación.",
+      "a": "Tienes que activar «Medir a la sala con el micrófono» en Pantalla → El coro es tuyo. Hazlo antes de empezar la fiesta."
+    },
+    {
+      "q": "«Mezclar como yo» sale apagado.",
+      "a": "Necesita al menos tres mezclas tuyas grabadas con REC y hechas a mano, y que «Mezclar como un DJ» esté activado."
+    },
+    {
+      "q": "El iPad se queda sin batería a media fiesta.",
+      "a": "Usa un hub con entrada de corriente (PD) y un cargador de 30 W o más. Con la pantalla siempre encendida y una controladora conectada, el consumo es alto."
+    }
+  ]
+}

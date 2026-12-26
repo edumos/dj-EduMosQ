@@ -111,6 +111,8 @@ Cada punto es algo que las pruebas automáticas no cubren. Anota lo que falle.
       opción activada, las mezclas automáticas duran lo mismo que las tuyas.
 - [ ] Inglés: con el iPad en inglés, los textos traducidos salen en inglés y el
       resto sigue en español (la traducción está a medias).
+- [ ] Manual: engranaje → Manual; se abren los capítulos, el buscador encuentra
+      temas y preguntas, y lo que dice coincide con lo que hace la app.
 - [ ] Retraso de la tele: por AirPlay, ajustarlo hasta que los destellos y la
       cuenta atrás caigan con la música; el iPad no cambia.
 - [ ] Fotos de invitados: mandar una foto desde iPhone y desde Android; llega a

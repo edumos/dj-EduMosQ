@@ -88,4 +88,8 @@ jobs:
             echo "::error::The built app has no English translations ($app)"
             exit 1
           fi
+          if [ ! -e "$app/manual.es.json" ]; then
+            echo "::error::The built app does not carry the manual ($app)"
+            exit 1
+          fi
 

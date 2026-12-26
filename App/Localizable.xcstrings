@@ -421,6 +421,16 @@
         }
       }
     },
+    "Ayuda": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help"
+          }
+        }
+      }
+    },
     "Añadidas recientemente": {
       "localizations": {
         "en": {
@@ -587,6 +597,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Toast"
+          }
+        }
+      }
+    },
+    "Buscar en el manual": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search the manual"
           }
         }
       }
@@ -937,6 +957,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Confetti on the drops (birthday)"
+          }
+        }
+      }
+    },
+    "Consejo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tip"
           }
         }
       }
@@ -1487,6 +1517,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Effect, deck %@"
+          }
+        }
+      }
+    },
+    "Ejemplo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Example"
           }
         }
       }
@@ -2591,6 +2631,26 @@
         }
       }
     },
+    "Manual": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual"
+          }
+        }
+      }
+    },
+    "Manual: cómo se usa todo, paso a paso": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual: how everything works, step by step"
+          }
+        }
+      }
+    },
     "Mapeo": {
       "localizations": {
         "en": {
@@ -2941,6 +3001,16 @@
         }
       }
     },
+    "No hay nada con esas palabras.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing matches those words."
+          }
+        }
+      }
+    },
     "No hay ningún controlador conectado.": {
       "localizations": {
         "en": {
@@ -3171,6 +3241,16 @@
         }
       }
     },
+    "Ojo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch out"
+          }
+        }
+      }
+    },
     "Opciones del sampler %lld": {
       "localizations": {
         "en": {
@@ -3387,6 +3467,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mix into the next track now"
+          }
+        }
+      }
+    },
+    "Paso a paso": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step by step"
           }
         }
       }
@@ -3637,6 +3727,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Headphone cue, deck %@"
+          }
+        }
+      }
+    },
+    "Preguntas frecuentes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frequently asked questions"
           }
         }
       }

@@ -25,6 +25,8 @@ LOOKED_UP = {
     "ProgressView", "NavigationLink", "HUDHeader", "navigationTitle", "accessibilityLabel",
     "accessibilityValue", "accessibilityHint", "confirmationDialog", "alert", "Stepper", "Slider",
     "Link", "ShareLink", "DisclosureGroup", "Tab", "help", "PhotosPicker", "Gauge", "ControlGroup",
+    # The app's own helpers that take a text to look up.
+    "note",
 }
 # Texts the code marks for translation explicitly.
 MARKED = {"localized", "LocalizedStringResource", "L"}
@@ -146,6 +148,37 @@ def scan():
     return found
 
 
+def check_manuals():
+    """The manual's files must be complete: a broken one would leave the
+    manual empty without anybody noticing."""
+    problems = 0
+    files = sorted((ROOT / "App" / "Manual").glob("manual.*.json"))
+    if not any(path.name == "manual.es.json" for path in files):
+        print("falta App/Manual/manual.es.json")
+        problems += 1
+    for path in files:
+        try:
+            manual = json.loads(path.read_text())
+            assert manual["chapters"] and manual["faq"], "sin capítulos o sin preguntas"
+            ids = [chapter["id"] for chapter in manual["chapters"]]
+            assert len(ids) == len(set(ids)), "capítulos con el mismo id"
+            for chapter in manual["chapters"]:
+                for field in ("icon", "title", "summary"):
+                    assert isinstance(chapter[field], str) and chapter[field], f"{chapter['id']}: falta {field}"
+                assert chapter["topics"], f"{chapter['id']}: sin temas"
+                for topic in chapter["topics"]:
+                    assert topic["title"] and topic["steps"], f"{chapter['id']}: tema sin título o sin pasos"
+                    extra = set(topic) - {"title", "intro", "steps", "example", "tips", "warning"}
+                    assert not extra, f"{topic['title']}: campos desconocidos {extra}"
+                    assert all(isinstance(step, str) and step for step in topic["steps"]), topic["title"]
+            for question in manual["faq"]:
+                assert question["q"] and question["a"], "pregunta sin respuesta"
+        except (AssertionError, KeyError, TypeError, ValueError) as error:
+            print(f"{path.name}: {error!r}")
+            problems += 1
+    return problems
+
+
 def main():
     command = sys.argv[1] if len(sys.argv) > 1 else "check"
     found = scan()
@@ -163,7 +196,7 @@ def main():
         for key in sorted(needed):
             print(key)
         return 0
-    problems = 0
+    problems = check_manuals()
     for key, use in sorted(needed.items()):
         for language in LANGUAGES:
             unit = catalogue.get(key, {}).get("localizations", {}).get(language, {}).get("stringUnit", {})

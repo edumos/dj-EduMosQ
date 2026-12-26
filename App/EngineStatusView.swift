@@ -55,6 +55,16 @@ struct EngineStatusView: View {
         NavigationStack {
             HUDForm {
                 Section {
+                    NavigationLink {
+                        ManualView()
+                    } label: {
+                        Label("Manual: cómo se usa todo, paso a paso", systemImage: "book.fill")
+                    }
+                } header: {
+                    HUDHeader("Ayuda")
+                }
+
+                Section {
                     LabeledContent("Estado", value: mixer.isRunning ? String(localized: "En marcha") : String(localized: "Detenido"))
                     LabeledContent("Frecuencia de muestreo", value: "\(Int(mixer.sampleRate)) Hz")
                     LabeledContent("Búfer", value: milliseconds(mixer.bufferDuration))
