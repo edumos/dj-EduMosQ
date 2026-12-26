@@ -248,9 +248,8 @@ identificador no coincida con el de la ficha.
 Research, licencia MIT) convertido a Core ML con `Scripts/make-stems-model.py`,
 que explica de dónde sale y comprueba que la red reconstruida responde igual
 que la publicada. El aviso de licencia va en la app (engranaje → Stems →
-Licencias). Antes de vender la app, confirma con quien te asesore que la
-licencia MIT cubre también los pesos del modelo: los autores lo afirman en su
-artículo, pero hay una consulta abierta sin responder en su repositorio.
+Licencias). El 26-12-2026 el titular de la app comunicó que sus abogados
+revisaron el uso del modelo y no ven problema.
 
 - [ ] Stems con IA: cargar una canción con los dos interruptores activados;
       bajo «Todo» debe decir «IA» y los segundos que tardó. Apuntar el tiempo
