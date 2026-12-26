@@ -19,6 +19,15 @@ public final class CopilotVoice {
         self.core = core
     }
 
+    /// The language the app is showing, with the device's region when it is
+    /// the same language: announcements are written in it.
+    public static var appLanguage: String {
+        let app = String((Bundle.main.preferredLocalizations.first ?? "es").prefix(2))
+        let device = Locale.current.identifier.replacingOccurrences(of: "_", with: "-")
+        if device.hasPrefix(app + "-") { return device }
+        return app == "en" ? "en-US" : app == "es" ? "es-ES" : app
+    }
+
     public var isSpeaking: Bool { dj_voice_is_playing(core.pointer) }
 
     public func stop() {
@@ -27,7 +36,7 @@ public final class CopilotVoice {
     }
 
     /// Says `text`, replacing whatever is being said.
-    public func speak(_ text: String, language: String = "es-ES") {
+    public func speak(_ text: String, language: String = CopilotVoice.appLanguage) {
         generation += 1
         let request = generation
         let utterance = AVSpeechUtterance(string: text)

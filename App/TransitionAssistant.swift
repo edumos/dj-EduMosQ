@@ -97,9 +97,9 @@ final class TransitionAssistant {
               previous > 8, beats <= 8
         else { return }
         if isArmed {
-            mixer.announce("Entra en ocho")
+            mixer.announce(String(localized: "Entra en ocho"))
         } else if let next = current.nextPhraseTime, let last = current.lastEntryTime, abs(next - last) < 0.01 {
-            mixer.announce("Última frase en ocho")
+            mixer.announce(String(localized: "Última frase en ocho"))
         }
     }
 

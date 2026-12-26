@@ -53,7 +53,7 @@ public final class Recorder {
             lastError = nil
             isRecording = true
         } catch {
-            lastError = "No se pudo iniciar la grabación: \(error.localizedDescription)"
+            lastError = String(localized: "No se pudo iniciar la grabación: \(error.localizedDescription)")
         }
     }
 
@@ -66,9 +66,9 @@ public final class Recorder {
         isRecording = false
         lastFileURL = writer.url
         if let failure {
-            lastError = "La grabación quedó incompleta: \(failure)"
+            lastError = String(localized: "La grabación quedó incompleta: \(failure)")
         } else if lostSeconds > 0 {
-            lastError = String(format: "La grabación perdió %.1f s de audio.", lostSeconds)
+            lastError = String(localized: "La grabación perdió \(String(format: "%.1f", lostSeconds)) s de audio.")
         }
     }
 

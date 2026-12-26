@@ -35,10 +35,11 @@ public final class AudioSessionManager {
     /// why the sound goes where it goes.
     public var routeDetail: String {
         let outputs = session.currentRoute.outputs.map { "\($0.portName) [\($0.portType.rawValue)]" }
-        let category = session.category == .playAndRecord ? "reproducir y escuchar" : "solo reproducir"
+        let category = session.category == .playAndRecord ? String(localized: "reproducir y escuchar") : String(localized: "solo reproducir")
         let airPlay = session.categoryOptions.contains(.allowAirPlay) || session.category == .playback
-        return (outputs.isEmpty ? "sin salida" : outputs.joined(separator: " + "))
-            + " · \(category) · AirPlay \(airPlay ? "permitido" : "bloqueado")"
+        let state = airPlay ? String(localized: "permitido") : String(localized: "bloqueado")
+        return (outputs.isEmpty ? String(localized: "sin salida") : outputs.joined(separator: " + "))
+            + " · \(category) · AirPlay \(state)"
     }
 
     /// The sound has just gone to AirPlay and should be taken back.

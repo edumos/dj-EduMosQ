@@ -10,10 +10,10 @@ public enum TrackLoadError: LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .empty: "El archivo no contiene audio."
-        case .tooLong: "La pista supera la duración máxima de 60 minutos."
-        case .outOfMemory: "No hay memoria suficiente para cargar la pista."
-        case .sampleTooLong: "Los sonidos del sampler pueden durar como máximo un minuto."
+        case .empty: String(localized: "El archivo no contiene audio.")
+        case .tooLong: String(localized: "La pista supera la duración máxima de 60 minutos.")
+        case .outOfMemory: String(localized: "No hay memoria suficiente para cargar la pista.")
+        case .sampleTooLong: String(localized: "Los sonidos del sampler pueden durar como máximo un minuto.")
         }
     }
 }

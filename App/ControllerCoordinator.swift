@@ -106,10 +106,12 @@ final class ControllerCoordinator {
             if isMonitoring {
                 let id = ControlID(message)
                 let function = mapping.bindings[id].map { binding in
-                    binding.deck.map { "\(binding.function.rawValue), deck \($0 == 0 ? "A" : "B")" }
+                    binding.deck.map { "\(binding.function.rawValue), deck \($0 == 0 ? "A" : "B")" } // names of functions as the mapping stores them
                         ?? binding.function.rawValue
                 }
-                lastInput = "\(id.label), valor \(message.value) → \(function ?? "sin asignar")"
+                let value = String(message.value)
+                let action = function ?? String(localized: "sin asignar")
+                lastInput = String(localized: "\(id.label), valor \(value) → \(action)")
             }
             if let binding = learning {
                 // Learn from a press or a movement, not from a button's release.

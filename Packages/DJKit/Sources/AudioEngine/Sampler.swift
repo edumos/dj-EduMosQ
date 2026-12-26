@@ -21,7 +21,10 @@ public final class Sampler {
     public private(set) var volume: Float = 0.8
     public private(set) var loadError: String?
 
-    private static let builtInNames = ["Bombo", "Caja", "Palmas", "Hi-hat", "Bocina", "Sirena", "Láser", "Subida"]
+    private static let builtInNames = [
+        String(localized: "Bombo"), String(localized: "Caja"), String(localized: "Palmas"), "Hi-hat",
+        String(localized: "Bocina"), String(localized: "Sirena"), String(localized: "Láser"), String(localized: "Subida"),
+    ]
 
     private let core: CoreHandle
     @ObservationIgnored private var loadGenerations = Array(repeating: 0, count: Int(DJ_SAMPLER_SLOT_COUNT))

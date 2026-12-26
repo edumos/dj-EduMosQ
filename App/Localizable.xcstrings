@@ -1,6 +1,16 @@
 {
   "sourceLanguage": "es",
   "strings": {
+    "%@ pulsos por minuto, ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ beats per minute, "
+          }
+        }
+      }
+    },
     "%@ · %lld movimientos": {
       "localizations": {
         "en": {
@@ -27,6 +37,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@, not charging"
+          }
+        }
+      }
+    },
+    "%@, valor %@ → %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, value %@ → %@"
           }
         }
       }
@@ -671,12 +691,32 @@
         }
       }
     },
+    "Bocina": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horn"
+          }
+        }
+      }
+    },
     "Boda": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Wedding"
+          }
+        }
+      }
+    },
+    "Bombo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kick"
           }
         }
       }
@@ -807,6 +847,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Each big circle is a deck: A on the left and B on the right. In the library, tap a song to load it on the free deck and press PLAY to hear it."
+          }
+        }
+      }
+    },
+    "Caja": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snare"
           }
         }
       }
@@ -1481,6 +1531,16 @@
         }
       }
     },
+    "Detén la música y la grabación antes de medir.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop the music and the recording before measuring."
+          }
+        }
+      }
+    },
     "Diferencia entre los decks": {
       "localizations": {
         "en": {
@@ -1711,6 +1771,16 @@
         }
       }
     },
+    "El archivo no contiene audio.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file has no audio in it."
+          }
+        }
+      }
+    },
     "El botón ? abre el manual: cada función explicada paso a paso, con ejemplos. Y en cada pantalla hay otro ? que va directo a su capítulo.": {
       "localizations": {
         "en": {
@@ -1761,12 +1831,32 @@
         }
       }
     },
+    "El motor de audio está detenido.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The audio engine is stopped."
+          }
+        }
+      }
+    },
     "El muro de fotos está lleno.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "The photo wall is full."
+          }
+        }
+      }
+    },
+    "El ruido de prueba casi no se oyó. Sube el volumen de los altavoces y repite.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The test noise could hardly be heard. Turn the loudspeakers up and try again."
           }
         }
       }
@@ -1941,6 +2031,16 @@
         }
       }
     },
+    "Entra en ocho": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come in in eight"
+          }
+        }
+      }
+    },
     "Entra sola en %@": {
       "localizations": {
         "en": {
@@ -1967,6 +2067,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enter by itself on the next phrase"
+          }
+        }
+      }
+    },
+    "Entraste a %@ beats de la frase.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You came in %@ beats away from the phrase."
+          }
+        }
+      }
+    },
+    "Equipo A": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Team A"
+          }
+        }
+      }
+    },
+    "Equipo B": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Team B"
           }
         }
       }
@@ -2541,6 +2671,36 @@
         }
       }
     },
+    "La grabación perdió %@ s de audio.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The recording lost %@ s of audio."
+          }
+        }
+      }
+    },
+    "La grabación quedó incompleta: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The recording was left incomplete: %@"
+          }
+        }
+      }
+    },
+    "La medición falló: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The measurement failed: %@"
+          }
+        }
+      }
+    },
     "La música se acaba en %@ y no hay otra pista sonando.": {
       "localizations": {
         "en": {
@@ -2597,6 +2757,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "The incoming track is faster."
+          }
+        }
+      }
+    },
+    "La pista supera la duración máxima de 60 minutos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The track is longer than the 60-minute limit."
           }
         }
       }
@@ -2851,6 +3021,26 @@
         }
       }
     },
+    "Los sonidos del sampler pueden durar como máximo un minuto.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sampler sounds can be one minute long at most."
+          }
+        }
+      }
+    },
+    "Láser": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laser"
+          }
+        }
+      }
+    },
     "MELODÍA": {
       "localizations": {
         "en": {
@@ -3007,6 +3197,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mixer"
+          }
+        }
+      }
+    },
+    "Mezclando. Cambio de graves.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mixing. Bass swap."
+          }
+        }
+      }
+    },
+    "Mezclando. Cambio de melodías.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mixing. Melody swap."
+          }
+        }
+      }
+    },
+    "Mezclando. Fundido.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mixing. Fade."
           }
         }
       }
@@ -3291,6 +3511,16 @@
         }
       }
     },
+    "No hay memoria suficiente para cargar la pista.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not enough memory to load the track."
+          }
+        }
+      }
+    },
     "No hay mensajes esperando.": {
       "localizations": {
         "en": {
@@ -3317,6 +3547,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "No controller connected."
+          }
+        }
+      }
+    },
+    "No hay ningún micrófono disponible.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No microphone is available."
           }
         }
       }
@@ -3391,6 +3631,16 @@
         }
       }
     },
+    "No se pudo abrir el micrófono.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The microphone could not be opened."
+          }
+        }
+      }
+    },
     "No se pudo abrir la cámara.": {
       "localizations": {
         "en": {
@@ -3437,6 +3687,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "The session could not be saved: %@"
+          }
+        }
+      }
+    },
+    "No se pudo iniciar la grabación: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The recording could not be started: %@"
           }
         }
       }
@@ -3697,6 +3957,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sampler pad"
+          }
+        }
+      }
+    },
+    "Palmas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clap"
           }
         }
       }
@@ -4911,6 +5181,16 @@
         }
       }
     },
+    "Sirena": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siren"
+          }
+        }
+      }
+    },
     "Sirve para comprobar que un botón llega a la app y a qué función va.": {
       "localizations": {
         "en": {
@@ -4947,6 +5227,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Split cue (splitter cable)"
+          }
+        }
+      }
+    },
+    "Subida": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riser"
           }
         }
       }
@@ -5021,6 +5311,16 @@
         }
       }
     },
+    "Tempo %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo %@."
+          }
+        }
+      }
+    },
     "Tempo desconocido": {
       "localizations": {
         "en": {
@@ -5047,6 +5347,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tempo, deck %@"
+          }
+        }
+      }
+    },
+    "Tempo: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo: %@"
           }
         }
       }
@@ -5411,6 +5721,16 @@
         }
       }
     },
+    "bloqueado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "blocked"
+          }
+        }
+      }
+    },
     "cambio de graves, %lld tiempos": {
       "localizations": {
         "en": {
@@ -5451,6 +5771,16 @@
         }
       }
     },
+    "permitido": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "allowed"
+          }
+        }
+      }
+    },
     "pista %lld de %lld": {
       "localizations": {
         "en": {
@@ -5471,6 +5801,26 @@
         }
       }
     },
+    "reproducir y escuchar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "play and record"
+          }
+        }
+      }
+    },
+    "sin asignar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "not assigned"
+          }
+        }
+      }
+    },
     "sin datos": {
       "localizations": {
         "en": {
@@ -5487,6 +5837,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "no track"
+          }
+        }
+      }
+    },
+    "sin salida": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no output"
+          }
+        }
+      }
+    },
+    "solo reproducir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "playback only"
           }
         }
       }
@@ -5757,6 +6127,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Last"
+          }
+        }
+      }
+    },
+    "Última frase en ocho": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last phrase in eight"
           }
         }
       }

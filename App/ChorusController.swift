@@ -84,8 +84,8 @@ final class ChorusController {
         if duel {
             let defaults = UserDefaults.standard
             show.sides = [
-                defaults.string(forKey: "battleFirst") ?? "Equipo A",
-                defaults.string(forKey: "battleSecond") ?? "Equipo B",
+                defaults.string(forKey: "battleFirst") ?? String(localized: "Equipo A"),
+                defaults.string(forKey: "battleSecond") ?? String(localized: "Equipo B"),
             ]
         }
         show.measures = measuresCrowd

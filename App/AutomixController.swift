@@ -210,9 +210,9 @@ final class AutomixController {
         apply(TransitionPlanner.controls(style: plan.style, progress: 0, taste: taste), to: mix, mixer: mixer)
         if !incoming.isPlaying { incoming.togglePlay() }
         switch plan.style {
-        case .stemSwap: mixer.announce("Mezclando. Cambio de melodías.")
-        case .bassSwap: mixer.announce("Mezclando. Cambio de graves.")
-        case .filterFade: mixer.announce("Mezclando. Fundido.")
+        case .stemSwap: mixer.announce(String(localized: "Mezclando. Cambio de melodías."))
+        case .bassSwap: mixer.announce(String(localized: "Mezclando. Cambio de graves."))
+        case .filterFade: mixer.announce(String(localized: "Mezclando. Fundido."))
         }
         return true
     }

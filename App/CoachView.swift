@@ -103,7 +103,7 @@ struct CoachView: View {
     private static func text(_ failure: CoachStatus.Failure) -> String {
         switch failure {
         case .offPhrase(let beats):
-            String(format: "Entraste a %.1f beats de la frase.", beats)
+            String(localized: "Entraste a \(String(format: "%.1f", beats)) beats de la frase.")
         case .tooShort(let beats):
             String(localized: "Mezcla demasiado corta: \(beats) beats juntos.")
         }
@@ -155,6 +155,6 @@ struct BeatOffsetMeter: View {
         guard let offset = status.beatOffsetMilliseconds, let tempo = status.tempoDifferencePercent else {
             return String(localized: "sin datos")
         }
-        return String(format: "%+.0f ms · tempo %+.2f %%", offset, tempo)
+        return String(format: "%+.0f ms · tempo %+.2f %%", offset, tempo) // the same in every language
     }
 }

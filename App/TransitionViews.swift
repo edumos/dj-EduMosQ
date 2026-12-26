@@ -126,7 +126,7 @@ struct TransitionDetail: View {
                 HStack(alignment: .top) {
                     row(
                         "metronome.fill", .orange,
-                        String(format: "Tempo: %+.1f %%", difference),
+                        String(localized: "Tempo: \(String(format: "%+.1f %%", difference))"),
                         difference > 0
                             ? String(localized: "La pista que entra va más rápida.")
                             : String(localized: "La pista que entra va más lenta.")

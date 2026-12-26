@@ -29,7 +29,7 @@ public final class CrowdMeter: @unchecked Sendable {
         let format = input.outputFormat(forBus: 0)
         guard format.sampleRate > 0, format.channelCount > 0 else {
             throw NSError(domain: "CrowdMeter", code: 1, userInfo: [
-                NSLocalizedDescriptionKey: "No hay ningún micrófono disponible.",
+                NSLocalizedDescriptionKey: String(localized: "No hay ningún micrófono disponible."),
             ])
         }
         let rate = format.sampleRate

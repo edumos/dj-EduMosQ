@@ -2,7 +2,9 @@
 /// libraries, nothing loaded from the internet. Everything that comes from
 /// other people (titles, the event's name) is written as text, never as HTML.
 enum GuestPage {
-    static let html = #"""
+    static let html = template.replacingOccurrences(of: "/*WORDS*/", with: GuestWords.script)
+
+    private static let template = #"""
 <!doctype html>
 <html lang="es">
 <head>
@@ -98,6 +100,7 @@ a{color:var(--line)}
 <div id="sea">Toca para salir</div>
 <div id="note" role="status"></div>
 <script>
+/*WORDS*/
 (function () {
   var id = null;
   try { id = localStorage.getItem('guest'); } catch (e) {}
@@ -119,7 +122,7 @@ a{color:var(--line)}
 
   function note(text, bad) {
     var box = $('note');
-    box.textContent = text;
+    box.textContent = t(text);
     box.className = bad ? 'bad' : '';
     box.style.display = 'block';
     clearTimeout(note.timer);
@@ -131,9 +134,9 @@ a{color:var(--line)}
     fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
       .then(function (r) { return r.json(); })
       .then(function (r) {
-        if (r.ok) { done(); } else { note(r.error || 'No se pudo.', true); }
+        if (r.ok) { done(); } else { note(r.error || t('No se pudo.'), true); }
       })
-      .catch(function () { note('Sin conexión con la cabina.', true); });
+      .catch(function () { note(t('Sin conexión con la cabina.'), true); });
   }
 
   function element(tag, className, text) {
@@ -151,22 +154,22 @@ a{color:var(--line)}
       var words = element('div', 't');
       words.appendChild(element('b', '', track.title));
       words.appendChild(element('span', '', track.artist));
-      var button = element('button', '', requested.indexOf(track.id) >= 0 ? 'Pedida' : 'Pedir');
+      var button = element('button', '', requested.indexOf(track.id) >= 0 ? t('Pedida') : t('Pedir'));
       button.type = 'button';
       button.disabled = requested.indexOf(track.id) >= 0;
       button.onclick = function () {
         send('/api/request', { track: track.id }, function () {
           requested.push(track.id);
-          button.textContent = 'Pedida';
+          button.textContent = t('Pedida');
           button.disabled = true;
-          note('¡Pedida! El DJ la verá.');
+          note(t('¡Pedida! El DJ la verá.'));
         });
       };
       row.appendChild(words);
       row.appendChild(button);
       box.appendChild(row);
     });
-    if (!tracks.length) { box.appendChild(element('div', 'row', 'No hay nada con ese nombre.')); }
+    if (!tracks.length) { box.appendChild(element('div', 'row', t('No hay nada con ese nombre.'))); }
   }
 
   function search() {
@@ -179,7 +182,7 @@ a{color:var(--line)}
   function showPoll(options, voted) {
     $('pollbox').hidden = !options;
     if (!options) { return; }
-    $('polltitle').textContent = showPoll.battle ? '¿Quién gana?' : 'Vota la siguiente';
+    $('polltitle').textContent = showPoll.battle ? t('¿Quién gana?') : t('Vota la siguiente');
     var total = options.reduce(function (sum, o) { return sum + o.votes; }, 0);
     var box = $('poll');
     box.textContent = '';
@@ -224,10 +227,10 @@ a{color:var(--line)}
       box.appendChild(button);
     });
     var words = '';
-    if (open) { words = answered ? 'Respuesta enviada. ¡Suerte!' : 'Cuanto antes aciertes, más puntos.'; }
-    else if (answered && quiz.picked === quiz.correct) { words = '¡Correcto! +' + (quiz.points || 0) + ' puntos'; }
-    else if (answered) { words = 'No era esa.'; }
-    else { words = 'Se acabó el tiempo.'; }
+    if (open) { words = answered ? t('Respuesta enviada. ¡Suerte!') : t('Cuanto antes aciertes, más puntos.'); }
+    else if (answered && quiz.picked === quiz.correct) { words = t('¡Correcto! +' + (quiz.points || 0) + ' puntos'); }
+    else if (answered) { words = t('No era esa.'); }
+    else { words = t('Se acabó el tiempo.'); }
     $('quiznote').textContent = words;
     var scores = $('scores');
     scores.textContent = '';
@@ -314,16 +317,16 @@ a{color:var(--line)}
     shrink(file, 0.75, function (blob) {
       if (!blob || blob.size > 590000) {
         $('pick').disabled = false;
-        note('Esa foto no se puede usar.', true);
+        note(t('Esa foto no se puede usar.'), true);
         return;
       }
       fetch('/api/photo?c=' + id + '&name=' + encodeURIComponent(myName()),
         { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob })
         .then(function (r) { return r.json(); })
         .then(function (r) {
-          if (r.ok) { note('Foto enviada. Saldrá cuando el DJ la apruebe.'); } else { note(r.error || 'No se pudo.', true); }
+          if (r.ok) { note(t('Foto enviada. Saldrá cuando el DJ la apruebe.')); } else { note(r.error || t('No se pudo.'), true); }
         })
-        .catch(function () { note('Sin conexión con la cabina.', true); })
+        .catch(function () { note(t('Sin conexión con la cabina.'), true); })
         .then(function () { $('pick').disabled = false; });
     });
   };
@@ -339,8 +342,8 @@ a{color:var(--line)}
           best = { trip: trip, at: back };
           offset = state.clock - (asked + back) / 2;
         }
-        $('title').textContent = state.title || 'La fiesta';
-        $('now').textContent = state.now ? 'Ahora suena: ' + state.now : '';
+        $('title').textContent = state.title || t('La fiesta');
+        $('now').textContent = state.now ? t('Ahora suena: ') + state.now : '';
         requested = state.requested || [];
         showPoll.battle = !!state.battle;
         showPoll(state.poll || null, state.voted);
@@ -368,7 +371,7 @@ a{color:var(--line)}
   $('send').onclick = function () {
     send('/api/message', { text: $('text').value, name: myName() }, function () {
       $('text').value = '';
-      note('Enviado. Saldrá en pantalla cuando el DJ lo apruebe.');
+      note(t('Enviado. Saldrá en pantalla cuando el DJ lo apruebe.'));
     });
   };
   loop();

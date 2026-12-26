@@ -2,7 +2,9 @@
 /// for, the messages and the photos. Self-contained like the party page, and
 /// everything that comes from people is written as text, never as HTML.
 enum MemoryPage {
-    static let html = #"""
+    static let html = template.replacingOccurrences(of: "/*WORDS*/", with: GuestWords.script)
+
+    private static let template = #"""
 <!doctype html>
 <html lang="es">
 <head>
@@ -57,6 +59,7 @@ a{color:var(--line)}
 
 <p><a href="/">Volver a la fiesta</a></p>
 <script>
+/*WORDS*/
 (function () {
   var $ = function (x) { return document.getElementById(x); };
 
@@ -79,23 +82,23 @@ a{color:var(--line)}
   fetch('/api/memory')
     .then(function (r) { return r.json(); })
     .then(function (memory) {
-      $('title').textContent = memory.title || 'Recuerdo de la fiesta';
+      $('title').textContent = memory.title || t('Recuerdo de la fiesta');
       fill('playedbox', 'played', memory.played || []);
       fill('requestedbox', 'requested', memory.requested || [], function (n) { return '×' + n; });
-      fill('scorebox', 'scores', memory.scores || [], function (n) { return n + ' puntos'; });
+      fill('scorebox', 'scores', memory.scores || [], function (n) { return n + t(' puntos'); });
       fill('messagebox', 'messages', memory.messages || []);
       var count = Math.min(memory.photos || 0, 200);
       $('photobox').hidden = !count;
       for (var index = 0; index < count; index += 1) {
         var picture = document.createElement('img');
         picture.loading = 'lazy';
-        picture.alt = 'Foto ' + (index + 1);
+        picture.alt = t('Foto ') + (index + 1);
         picture.src = '/photo/' + index;
         $('photos').appendChild(picture);
       }
     })
     .catch(function () {
-      $('title').textContent = 'No se pudo cargar el recuerdo';
+      $('title').textContent = t('No se pudo cargar el recuerdo');
     });
 })();
 </script>

@@ -100,7 +100,7 @@ struct DeckRing: View {
 
     private var accessibilityValue: String {
         guard deck.hasTrack else { return String(localized: "sin pista") }
-        let tempo = deck.bpm.map { String(format: "%.0f pulsos por minuto, ", $0) } ?? ""
+        let tempo = deck.bpm.map { String(localized: "\(String(format: "%.0f", $0)) pulsos por minuto, ") } ?? ""
         return tempo + String(localized: "quedan \(Int(max(deck.duration - deck.position, 0))) segundos")
     }
 

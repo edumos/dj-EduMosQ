@@ -1,0 +1,809 @@
+{
+  "chapters": [
+    {
+      "id": "inicio",
+      "icon": "sparkles",
+      "title": "Getting started",
+      "summary": "From zero to your first mix in five minutes.",
+      "topics": [
+        {
+          "title": "What everything on the screen is",
+          "intro": "The main screen is a DJ booth: two players (decks) and a mixer in the middle.",
+          "steps": [
+            "Deck A is on the left (cyan) and deck B is on the right (magenta). Each one plays a song.",
+            "The mixer is in the middle: with it you decide how much of each deck is heard.",
+            "The copilot is at the top: a bar that tells you what to do and when.",
+            "The toolbar is at the bottom: Library, Sampler, EQ, REC, Automix, Learn, Performance, Chorus, Screen, the settings gear button and the manual's ? button."
+          ],
+          "tips": [
+            "Turn the iPad sideways: everything looks best in landscape."
+          ]
+        },
+        {
+          "title": "Getting your music into the app",
+          "intro": "The app plays audio files that you give it (MP3, M4A, WAV, AIFF…). It does not use streaming services.",
+          "steps": [
+            "Tap Library in the bar at the bottom.",
+            "Tap Import (the + button).",
+            "Choose the files in the iPad's Files app. You can select several at once.",
+            "Wait a moment: the app analyzes each song to find its tempo (BPM) and its key. Meanwhile you will see “Not analyzed”."
+          ],
+          "example": "If your music is on a USB stick, plug it into the iPad, open Files and copy it to “On My iPad” → Cabina. It will show up in the library by itself.",
+          "tips": [
+            "You can also drag files into the Cabina folder from a computer."
+          ]
+        },
+        {
+          "title": "Your first mix",
+          "intro": "Mixing means going from one song to another without the music stopping.",
+          "steps": [
+            "On deck A tap Load and choose a song. Press the big PLAY button.",
+            "On deck B tap Load and choose another song. Do not press PLAY yet.",
+            "Look at the copilot at the top: it tells you how many beats are left until the next phrase.",
+            "When it says “Come in now!”, press PLAY on deck B.",
+            "Move the crossfader (the horizontal bar in the middle) little by little to the right. Song A goes away and song B stays.",
+            "That's it: you have mixed. Now load another song on deck A and do the same towards the other side."
+          ],
+          "example": "To sound good from day one, press SYNC on deck B before you press PLAY: it matches its speed to deck A's.",
+          "tips": [
+            "If you would rather let the app do it by itself while you learn, see the Automix chapter."
+          ]
+        },
+        {
+          "title": "The welcome tour and the ? button",
+          "intro": "The first time you open the app, a short tour shows you the essentials and makes the button it is talking about blink.",
+          "steps": [
+            "Read each card and tap Next. Skip closes it.",
+            "To see it again, tap the gear button and, under Help, “Repeat the welcome tour”.",
+            "The ? button in the bar at the bottom opens this manual from the main screen.",
+            "In Library, Screen, Guests, Sessions, Controller and Settings there is a ? at the top right: it opens that screen's chapter directly."
+          ],
+          "tips": [
+            "Inside a chapter opened with the ?, “The whole manual” takes you to the contents and the search."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "decks",
+      "icon": "opticaldisc",
+      "title": "The decks",
+      "summary": "Play, find the spot, sync, loops, hot cues and effects.",
+      "topics": [
+        {
+          "title": "The dial and the main buttons",
+          "steps": [
+            "The big circle is the dial. It shows the song spinning, its sections and the beats.",
+            "PLAY starts and stops the song. While it plays, it says “ON AIR”.",
+            "CUE marks a starting point. With the song stopped, hold CUE to listen from that point; when you let go, it goes back.",
+            "Drag the dial with your finger to move the song forwards or backwards (scratch).",
+            "In the corners of the dial you see the KEY, the TEMPO (BPM), the SECTION and the ENERGY."
+          ],
+          "tips": [
+            "The strip at the top is the whole song: tap anywhere on it to jump there."
+          ]
+        },
+        {
+          "title": "Matching the speed: SYNC and the tempo fader",
+          "intro": "Two songs only mix well if they run at the same speed.",
+          "steps": [
+            "With a song playing on one deck, load another on the other deck.",
+            "Press SYNC on the deck that is about to come in. Its tempo is matched and its beats line up with the other deck's.",
+            "If you prefer to do it by hand, move the tempo fader (the vertical bar next to the dial) until the two BPM values match.",
+            "The padlock (key lock) keeps the song in its key even if you change the speed."
+          ],
+          "example": "Song A is at 124 BPM and song B at 128. You press SYNC on B: it drops to 124 and comes in on the beat.",
+          "warning": "SYNC only works if both songs have been analyzed. If the button is dimmed, wait for the analysis to finish."
+        },
+        {
+          "title": "Hot cues: jump to your favorite spots",
+          "steps": [
+            "Below the dial choose the HOT CUES tab. You will see eight buttons.",
+            "Take the song to the spot you want and tap an empty button: it is saved.",
+            "Tap that button at any time to jump to that spot.",
+            "To clear one, turn on the clear button (the trash can) and tap the hot cue."
+          ],
+          "example": "Save 1 where the vocals start and 2 on the chorus: you can repeat the chorus with one tap.",
+          "tips": [
+            "Hot cues are saved with the song: the next time you load it, they will be there."
+          ]
+        },
+        {
+          "title": "Loops: repeat a bit of the song",
+          "steps": [
+            "Choose the LOOP tab.",
+            "Tap the button in the middle (the one with the arrows in a circle) to automatically repeat the number of beats it shows.",
+            "With ½ and ×2 you make the loop shorter or longer.",
+            "IN and OUT let you mark by hand where it starts and where it ends.",
+            "The arrows jump back or forward by the chosen number of beats.",
+            "Tap the button in the middle again to leave the loop."
+          ],
+          "example": "The song is ending and the next one is not ready yet: set a 4-beat loop and you buy time without anyone noticing."
+        },
+        {
+          "title": "Effects (FX)",
+          "steps": [
+            "Choose the FX tab.",
+            "Pick the effect in the menu and its length in beats.",
+            "Turn AMOUNT up to make it more noticeable.",
+            "Turn it on with ON and off with OFF."
+          ],
+          "tips": [
+            "Less is more: a short effect right before the change sounds great; leaving it on gets tiring."
+          ]
+        },
+        {
+          "title": "Stems: drums and melody separately",
+          "intro": "The app can separate the drums from the rest so you can mix just one part.",
+          "steps": [
+            "Choose the STEMS tab and turn on “Split drums and melody when loading”.",
+            "Load the song again: it will take a few seconds longer.",
+            "With DRUMS and MELODY you turn each part up or down."
+          ],
+          "warning": "It is a basic separation: it does not tell vocals apart. It uses more memory and makes loading longer."
+        },
+        {
+          "title": "SLIP and QUANT",
+          "steps": [
+            "QUANT makes hot cues and loops land right on the beat, even if you tap a little early or late. Leave it on.",
+            "SLIP lets the song “keep running underneath” while you do a loop or a scratch: when you let go, it carries on where it would have been."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mezclador",
+      "icon": "slider.vertical.3",
+      "title": "The mixer",
+      "summary": "Volume, equalizer, filter, crossfader and headphones.",
+      "topics": [
+        {
+          "title": "The controls on each channel",
+          "steps": [
+            "GAIN sets how loud the song comes in. Use it so both songs sound equally loud.",
+            "HI, MID and LOW are the equalizer: treble, mids and bass.",
+            "FILTER removes bass towards one side and treble towards the other. In the middle it does nothing.",
+            "The vertical fader is that deck's volume.",
+            "The light bars show the level: if they reach the red, turn GAIN down."
+          ],
+          "example": "The classic trick: when you mix, turn down LOW on the song coming in, and halfway through the mix turn it up while you turn down LOW on the song going out. Never two basses at once."
+        },
+        {
+          "title": "The crossfader",
+          "steps": [
+            "On the left only deck A plays; on the right, only B; in the middle, both.",
+            "Move it slowly for a smooth mix or all at once for a cut."
+          ]
+        },
+        {
+          "title": "Listening on headphones without the audience hearing",
+          "intro": "This is called cueing, and it lets you prepare the next song in private.",
+          "steps": [
+            "Tap the headphones button on the deck you want to listen to in private.",
+            "CUE MIX decides what you hear in the headphones: the cue, what the audience hears, or a mix of both.",
+            "PHONES is the headphone volume.",
+            "MASTER is the overall volume of what the audience hears."
+          ],
+          "warning": "To have separate headphones you need a controller or interface with a headphone output, or a splitter cable with the Split cue option (under the gear button)."
+        }
+      ]
+    },
+    {
+      "id": "biblioteca",
+      "icon": "music.note.list",
+      "title": "Library and playlists",
+      "summary": "Search, sort, make lists and find songs that go together.",
+      "topics": [
+        {
+          "title": "Searching and sorting",
+          "steps": [
+            "Open Library.",
+            "Type a title, an artist, a BPM or a key in the search field.",
+            "Tap Sort to see them by title, artist, BPM, key or recently added.",
+            "Tap a song to load it, or touch and hold it to see more options."
+          ]
+        },
+        {
+          "title": "Creating a playlist",
+          "steps": [
+            "In Library tap the title at the top (the one with an arrow).",
+            "Choose “New playlist…” and give it a name.",
+            "Go back to the library, touch and hold a song and choose “Add to playlist”.",
+            "To see the playlist, tap the title at the top again and choose it."
+          ],
+          "example": "Create “Ana's birthday” with 30 songs the day before: at the party you will only have to open it."
+        },
+        {
+          "title": "Songs that go with the one playing",
+          "steps": [
+            "With a song playing, open Library.",
+            "Tap the title at the top and choose “Compatible with A” (or B).",
+            "You will only see the songs with a tempo and a key that mix well with it."
+          ],
+          "tips": [
+            "If none show up, some songs still need to be analyzed or there is no compatible one."
+          ]
+        },
+        {
+          "title": "Deleting a song",
+          "steps": [
+            "Touch and hold the song.",
+            "Choose “Delete from the library…” and confirm."
+          ],
+          "warning": "The file inside the app is deleted too, and this cannot be undone."
+        }
+      ]
+    },
+    {
+      "id": "copiloto",
+      "icon": "bubble.left.and.text.bubble.right",
+      "title": "The copilot",
+      "summary": "The helper that tells you when and how to mix.",
+      "topics": [
+        {
+          "title": "What it tells you",
+          "steps": [
+            "With one deck playing and another song loaded, the copilot counts the beats until the next phrase.",
+            "It tells you whether the keys match or clash, and how much the tempo needs to change.",
+            "When it says “Come in now!” it is time to press PLAY on the other song.",
+            "Tap it to see the details of the transition."
+          ],
+          "example": "“Phrase in 8 beats. Compatible keys (8A → 9A). Tempo +1.5%.” This means: come in after 8 beats, they will sound good together and you barely need to touch the speed."
+        },
+        {
+          "title": "The copilot's buttons",
+          "steps": [
+            "ENTER ON THE PHRASE: the app starts the other song by itself right when the phrase begins. The button changes to “WILL ENTER BY ITSELF”.",
+            "MIX NOW: with Automix running, it moves on to the next song now.",
+            "ANOTHER TRACK: opens the library to change the song that was about to come in.",
+            "LIBRARY: opens the library to load something."
+          ]
+        },
+        {
+          "title": "The copilot talks to you through the headphones",
+          "steps": [
+            "Open the gear button.",
+            "Turn on “Copilot voice in the headphones”.",
+            "You will hear cues such as “Come in in eight”. Only you hear them, never the audience."
+          ],
+          "warning": "It only works with a separate headphone output or with Split cue. That way the voice never comes out of the speakers."
+        }
+      ]
+    },
+    {
+      "id": "automix",
+      "icon": "wand.and.stars",
+      "title": "Automix",
+      "summary": "The app mixes a playlist by itself, the way a DJ would.",
+      "topics": [
+        {
+          "title": "Letting a playlist mix itself",
+          "steps": [
+            "Open Library.",
+            "Choose the list you want: the whole library or a playlist (tap the title at the top).",
+            "Tap Automix (the wand).",
+            "The app loads the songs, puts them in order and does the mixes. You can get on with the party."
+          ],
+          "tips": [
+            "In the bar at the bottom you will see the set arc: how the energy of the night rises and falls, and where you are."
+          ]
+        },
+        {
+          "title": "The options in the Automix menu",
+          "steps": [
+            "“Mix like a DJ”: mixes on the phrase, with the length and the technique that best suits each pair of songs.",
+            "“Order by tempo, key and energy”: reorders the list so the night makes sense.",
+            "“Skip to the next”: jumps to the next song.",
+            "“Stop automix”: you are in charge again."
+          ]
+        },
+        {
+          "title": "Mix like me",
+          "intro": "The app can learn the way you mix and copy it.",
+          "steps": [
+            "Record with REC at least three mixes done by you, by hand.",
+            "Open the Automix menu. Under “Your style” you will see what it learned: how long your mixes last, whether you swap the bass and whether you use the filter.",
+            "Turn on “Mix like me”."
+          ],
+          "warning": "Sessions mixed by Automix do not count: the app does not learn from itself."
+        }
+      ]
+    },
+    {
+      "id": "grabar",
+      "icon": "record.circle",
+      "title": "Recording and sessions",
+      "summary": "Record your mix, replay it and make a video for social media.",
+      "topics": [
+        {
+          "title": "Recording a mix",
+          "steps": [
+            "Tap REC in the bar at the bottom. The button shows how long you have been recording.",
+            "Mix as usual.",
+            "Tap it again to stop. The audio is saved in the app's Grabaciones folder, visible in Files."
+          ]
+        },
+        {
+          "title": "Replaying a session",
+          "intro": "Besides the audio, the app saves every move you made.",
+          "steps": [
+            "Open the gear button and go into “Recorded sessions”.",
+            "Choose a session and tap Replay: the decks play your mix by themselves.",
+            "At any moment tap “Take over” and carry on from there yourself."
+          ],
+          "tips": [
+            "It is a good way to study your own mixes."
+          ]
+        },
+        {
+          "title": "Video for social media",
+          "steps": [
+            "Open the gear button and scroll down to Recording.",
+            "Tap “Create a video for social media (1 minute)”.",
+            "The app picks the minute with the most energy from your last recording and creates a vertical video.",
+            "Tap “Share the video”."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extras",
+      "icon": "square.grid.3x3.fill",
+      "title": "Sampler, equalizer and Learn",
+      "summary": "Instant sounds, tuning the sound to the room, and exercises.",
+      "topics": [
+        {
+          "title": "Sampler: air horns and sound effects",
+          "steps": [
+            "Tap Sampler in the bar at the bottom.",
+            "Tap a button to fire its sound.",
+            "Tap the three dots on a button to load your own file or restore the original sound.",
+            "“Stop” cuts all the sounds."
+          ],
+          "example": "The air horn right before a drop never fails at a birthday party."
+        },
+        {
+          "title": "Graphic equalizer and measuring the room",
+          "steps": [
+            "Tap EQ in the bar at the bottom.",
+            "Choose a ready-made setting (Club, Vocals, Small speaker…) or move the bands by hand.",
+            "To let the app set it by itself, stop the music, tap “Measure room” and keep quiet for a few seconds."
+          ],
+          "tips": [
+            "The EQ button turns amber when the equalizer is changing the sound."
+          ]
+        },
+        {
+          "title": "Learn: exercises with a score",
+          "steps": [
+            "Tap Learn in the bar at the bottom.",
+            "Choose an exercise: match the tempo, hold the beat, come in on the phrase or a full mix.",
+            "Do what it asks with the real decks. The app gives you a score."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pantalla",
+      "icon": "tv",
+      "title": "The event screen",
+      "summary": "A show on the TV or projector, in sync with the music.",
+      "topics": [
+        {
+          "title": "Connecting the TV or projector",
+          "steps": [
+            "By cable: connect a USB-C adapter or hub with HDMI to the iPad, and the HDMI cable to the TV.",
+            "Wireless: open Control Center on the iPad, tap Screen Mirroring and choose the TV (AirPlay).",
+            "The TV will show the show and your iPad will keep the decks. The Screen button turns green."
+          ],
+          "tips": [
+            "By cable there is no delay. Over AirPlay the picture arrives a little late: see “TV delay” further down."
+          ]
+        },
+        {
+          "title": "The sound goes to the TV: how to fix it",
+          "intro": "When you mirror the screen over AirPlay, the iPad usually sends the sound to the TV as well.",
+          "steps": [
+            "Connect the TV first.",
+            "Then unplug the controller's (or the hub's) cable from the iPad and plug it back in.",
+            "Open the gear button and check that “Sound goes out through” names your controller or your speaker."
+          ],
+          "example": "Recommended order before every event: 1) TV, 2) controller, 3) check the sound, 4) start.",
+          "warning": "The iPad sends the sound to whatever was connected last. If the TV disconnects and reconnects in the middle of the party, repeat these steps."
+        },
+        {
+          "title": "Choosing what is shown",
+          "steps": [
+            "Tap Screen in the bar at the bottom.",
+            "Under Event choose the type (Party, Birthday, New Year's Eve, Graduation, Wedding), the title and the names.",
+            "Under Scene choose Visuals, Photos or Camera.",
+            "Under “On screen” decide whether to show the title, the song playing, the countdown before every drop and the confetti."
+          ],
+          "tips": [
+            "There is a preview at the top. “View full screen on this iPad” lets you rehearse without a TV."
+          ]
+        },
+        {
+          "title": "Moments: cake, toast and countdown",
+          "steps": [
+            "In Screen, tap Cake, Toast or Countdown.",
+            "The TV shows the moment for a few seconds, with confetti.",
+            "If you turn on “With an air horn”, the air horn sounds."
+          ],
+          "example": "The cake arrives: you tap Cake and the TV says “Happy birthday, Ana!” while everyone sings."
+        },
+        {
+          "title": "Photo wall and camera",
+          "steps": [
+            "Under Scene choose Photos and tap “Choose photos” to pick the ones on the iPad. They change with every phrase of the music.",
+            "Under Scene choose Camera to show the dance floor live. The first time, the iPad will ask for permission."
+          ]
+        },
+        {
+          "title": "New Year's Eve",
+          "steps": [
+            "Under Event choose “New Year's Eve”.",
+            "Turn on “Countdown to midnight”.",
+            "If you like, turn on “At 00:00, start the deck that is waiting” and leave the midnight song loaded and not playing on the other deck."
+          ],
+          "example": "At 23:59:50 the TV starts 10, 9, 8… and at 00:00 “Happy New Year!” bursts onto the screen while your song starts.",
+          "tips": [
+            "Rehearse it beforehand by setting the iPad's clock forward to 23:58 on the 31st."
+          ]
+        },
+        {
+          "title": "TV delay",
+          "steps": [
+            "With the TV connected, play a song with a strong kick drum.",
+            "In Screen, move “TV delay” little by little.",
+            "Stop when the flashes on the TV land right on the beat."
+          ],
+          "tips": [
+            "Over HDMI zero is usually enough. If you change the TV or the Wi-Fi, do it again."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "invitados",
+      "icon": "qrcode",
+      "title": "The guests join in",
+      "summary": "They request songs, vote, send photos and play from their phones.",
+      "topics": [
+        {
+          "title": "Turning on the page for the guests",
+          "steps": [
+            "Connect the iPad to the venue's Wi-Fi.",
+            "Tap Screen and go into “Guests: requests, votes and messages”.",
+            "Turn on “Page for the guests”.",
+            "A QR code appears on the TV. The guests scan it with their phone's camera."
+          ],
+          "warning": "The guests must be on the same Wi-Fi as the iPad. They only see titles and artists: they cannot touch your mix.",
+          "tips": [
+            "If there is no Wi-Fi, turn on “Personal Hotspot” on the iPad and have them connect to it."
+          ]
+        },
+        {
+          "title": "Requests, messages and photos",
+          "steps": [
+            "When something arrives, the Screen button shows a number in amber.",
+            "Under Requests tap Load to put the song on the free deck, or Remove.",
+            "Under Messages and under Photos tap Show to put it on the TV, or Discard."
+          ],
+          "tips": [
+            "Nothing goes on the TV until you approve it."
+          ]
+        },
+        {
+          "title": "Vote: let them choose the next one",
+          "steps": [
+            "In Guests tap “Open a vote”.",
+            "The app proposes three songs that mix well with the one playing.",
+            "The bars move on the TV while they vote.",
+            "Tap “Close the vote” and then “Load it on the free deck”."
+          ]
+        },
+        {
+          "title": "Name that tune",
+          "steps": [
+            "Right as a new song comes in, tap “Name that tune: start a round”.",
+            "For 20 seconds the TV hides the title and shows four options.",
+            "The guests answer on their phones: the faster a right answer, the more points.",
+            "Then the answer and the scoreboard appear."
+          ],
+          "warning": "You need at least four different songs in the library."
+        },
+        {
+          "title": "Dance battle",
+          "steps": [
+            "Type the names of the two sides.",
+            "Tap “Open the battle vote”.",
+            "When they finish dancing, close the vote: the TV announces who wins."
+          ],
+          "example": "“Newlyweds” against “Wedding party” at a wedding."
+        },
+        {
+          "title": "Sea of lights",
+          "steps": [
+            "Turn on “Sea of lights”.",
+            "Ask the guests to tap “Light up my phone with the music” on their page and hold it up.",
+            "The phones change color with the rhythm and burst into white on the drops."
+          ],
+          "warning": "These are lights that change with the music: give a warning first, in case they bother anyone."
+        },
+        {
+          "title": "Party memories",
+          "steps": [
+            "At the end, turn on “Memory page”.",
+            "Turn on “Show its code on the screen”.",
+            "The guests scan the code and see what was played, the most requested songs, the messages and the photos."
+          ],
+          "warning": "It only works while they are still on the Wi-Fi and the app is open. Tell them to save the photos before they leave."
+        }
+      ]
+    },
+    {
+      "id": "coro",
+      "icon": "music.mic",
+      "title": "The chorus is yours",
+      "summary": "Pull the music back so the whole room sings.",
+      "topics": [
+        {
+          "title": "Starting a chorus",
+          "steps": [
+            "With a song playing, tap Chorus in the bar at the bottom right before the chorus.",
+            "The TV announces “GET READY TO SING!” and counts 4, 3, 2, 1.",
+            "The music drops away for two bars (the rhythm stays) and people sing.",
+            "The music slams back in.",
+            "To cancel it halfway, tap Chorus again."
+          ],
+          "example": "On the chorus of the song everybody knows: you tap Chorus a couple of bars before and the room does the rest."
+        },
+        {
+          "title": "Chorus duel",
+          "steps": [
+            "In Screen → The chorus is yours, type the names of the two sides.",
+            "Touch and hold Chorus and choose “Chorus duel”.",
+            "One side sings, the music comes back, the other side sings."
+          ],
+          "tips": [
+            "To have a winner you need to turn on the meter (next section)."
+          ]
+        },
+        {
+          "title": "Measuring how loud the room sings",
+          "steps": [
+            "Before the party starts, open Screen → The chorus is yours.",
+            "Turn on “Measure the room with the microphone” and accept the permission.",
+            "During each chorus the TV shows a bar with how loud they sing and, at the end, the score and the record of the night."
+          ],
+          "warning": "When you turn it on, the sound cuts out for an instant. Do it with the music stopped, and check afterwards that the sound still comes out where it should."
+        },
+        {
+          "title": "Showing the lyrics",
+          "steps": [
+            "Get the song's lyrics in an .lrc file (lyrics with timings).",
+            "Give it the same name as the song and save it in the same folder.",
+            "During the chorus the lyrics appear huge on the TV. With “Lyrics on screen for the whole song” they are always shown."
+          ],
+          "example": "“Vivir mi vida.mp3” and “Vivir mi vida.lrc”, together in the Cabina folder."
+        }
+      ]
+    },
+    {
+      "id": "controladora",
+      "icon": "dial.medium",
+      "title": "Using a controller",
+      "summary": "Connecting a Hercules Inpulse 300 and other MIDI controllers.",
+      "topics": [
+        {
+          "title": "Connecting it",
+          "steps": [
+            "Use a USB-C hub that has a USB port, HDMI (if you use a TV) and a power input (PD).",
+            "Connect the charger to the hub's PD port.",
+            "Connect the hub to the iPad.",
+            "Connect the controller to the hub's USB port.",
+            "Connect the speakers to the controller's output."
+          ],
+          "tips": [
+            "Use a charger of 30 W or more. If the controller turns off or restarts, it is not getting enough power."
+          ]
+        },
+        {
+          "title": "Checking that it works",
+          "steps": [
+            "Open the gear button and go into “MIDI controller”.",
+            "Your controller should appear under Devices.",
+            "Press a button: at the top you will see what it sent and which function it goes to."
+          ]
+        },
+        {
+          "title": "Changing what a button does",
+          "steps": [
+            "In “MIDI controller”, tap the function you want to assign.",
+            "Press or move the control on the controller.",
+            "It is now assigned. To go back to how it was, tap “Restore the Hercules Inpulse 300 mapping”."
+          ]
+        },
+        {
+          "title": "Loading songs from the controller",
+          "steps": [
+            "Turn the browse knob: the chosen song appears on screen.",
+            "Press LOAD on the deck where you want it."
+          ],
+          "warning": "LOAD does not load onto a deck that is playing, so an accidental press does not cut the music."
+        }
+      ]
+    },
+    {
+      "id": "seguridad",
+      "icon": "lifepreserver",
+      "title": "Party-proof",
+      "summary": "The app makes sure the music does not stop: silence, battery, heat and sound.",
+      "topics": [
+        {
+          "title": "Keeping the music from running out",
+          "intro": "If the track that is playing nears its end and no other is playing, the app warns you and, if you like, acts for you.",
+          "steps": [
+            "With 30 seconds to go, a red warning appears at the top: “The music ends in…”.",
+            "If you react yourself, do the usual: PLAY on the other deck and crossfader. The warning goes away by itself.",
+            "If you do nothing, at 10 seconds the automatic rescue kicks in: it starts the other deck and moves the crossfader towards it in about 4 seconds.",
+            "If the other deck is empty, the app first loads a track from your library that matches in tempo and key.",
+            "If there is nothing to load, it leaves the track in an 8-beat loop so it keeps playing while you choose another."
+          ],
+          "example": "You are talking to someone and forget about deck A, which ends in 20 seconds with B empty. The app loads a compatible song on B and, with 10 seconds to go, brings it in. All you see is “Rescue: deck B came in”.",
+          "tips": [
+            "“Save it now” does the rescue right then, without waiting.",
+            "“Let it end” is for when you want that track to be the last one: there will be no warning or rescue for it.",
+            "With Automix running the watchdog does not step in: Automix already takes care of it."
+          ],
+          "warning": "If the track has already ended and there is silence, the app does not start music on its own: it warns you and waits for you to tap “Save it now”. The party may be over."
+        },
+        {
+          "title": "Turning the rescue on or off",
+          "steps": [
+            "Tap the gear button.",
+            "Under “Party-proof”, “Warn when the music is about to run out” turns the warnings on or off.",
+            "“Automatic rescue” decides whether the app acts by itself at 10 seconds or only warns you."
+          ],
+          "tips": [
+            "If you like to stretch your mixes to the very last bar, turn off the automatic rescue and keep just the warning."
+          ]
+        },
+        {
+          "title": "Battery, heat and storage",
+          "steps": [
+            "With the battery at 20% and not charging, a yellow warning appears; at 10%, a red one.",
+            "If the iPad gets too hot, the app tells you before the system slows down or cuts the sound.",
+            "If you are recording and there is very little space left, it warns you too.",
+            "Each warning is closed with the ✕. It only comes back if the problem goes away and returns."
+          ],
+          "example": "An outdoor party at midday: “The iPad is getting hot” appears. Move it into the shade, lower the brightness and take it out of its case.",
+          "tips": [
+            "Under the gear button, “Party-proof” shows the battery and the temperature at any time."
+          ]
+        },
+        {
+          "title": "If the sound drops",
+          "intro": "A cable that moves, a call or an alarm can stop the sound. The app gets it back by itself.",
+          "steps": [
+            "If the controller or the hub is unplugged, the app restarts the sound on whatever output is left (the iPad's speaker) and goes back to the controller when you plug it in.",
+            "If a call comes in or an alarm goes off, you will see “Another app has the sound”. When it is over, the music comes back by itself.",
+            "If it does not come back, tap “Get the sound back” on the warning.",
+            "When the app has had to get the sound back, it says so: “The sound dropped and came back by itself”."
+          ],
+          "tips": [
+            "Before a party, turn on a Focus (Do Not Disturb) on the iPad: with no calls or alarms there are no dropouts."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ajustes",
+      "icon": "gearshape",
+      "title": "Settings",
+      "summary": "What is behind the gear button.",
+      "topics": [
+        {
+          "title": "Sound",
+          "steps": [
+            "“Sound goes out through” tells you where the music is coming out.",
+            "“Choose the output” opens the iPad's list of outputs.",
+            "“Use the interface's headphone output” sends the cue to the controller's headphones.",
+            "“Split cue (splitter cable)” sends the cue to the left channel and the music to the right, so you can use headphones with a splitter cable."
+          ]
+        },
+        {
+          "title": "Keeping the iPad awake",
+          "steps": [
+            "“Keep the screen on” comes turned on: while the app is open, the iPad does not lock by itself."
+          ],
+          "tips": [
+            "Keep the iPad plugged in for long sessions."
+          ]
+        },
+        {
+          "title": "Performance mode",
+          "steps": [
+            "Tap Performance in the bar at the bottom.",
+            "The screen keeps only the essentials, bigger, so you can play comfortably live."
+          ]
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Can I use music from Spotify or Apple Music?",
+      "a": "No. The app plays audio files that you have on the iPad. Streaming services do not allow a DJ app to mix their music."
+    },
+    {
+      "q": "I load a song and it says “Not analyzed”. What is going on?",
+      "a": "The app is working out its tempo and its key. It takes a few seconds per song. You can play it right away, but SYNC and the copilot need the analysis to finish."
+    },
+    {
+      "q": "The SYNC button is dimmed.",
+      "a": "One of the two songs still needs to be analyzed, or the tempo of one of them could not be detected. Wait for the analysis to finish or match the tempo by hand with the fader."
+    },
+    {
+      "q": "I can't hear anything.",
+      "a": "Open the gear button. Check that the audio engine says “Running” and where it says the sound is going out. Turn up MASTER and the deck's fader, and check that the crossfader is not on the opposite side."
+    },
+    {
+      "q": "The TV shows the same as the iPad, not the show.",
+      "a": "Close the app completely, open it again and reconnect the TV. If your iPad has Stage Manager, turn it off. The Screen button turns green when the app detects the TV."
+    },
+    {
+      "q": "The music comes out of the TV and not my speakers.",
+      "a": "With the TV already connected, unplug the controller's cable from the iPad and plug it back in. The iPad sends the sound to whatever was connected last."
+    },
+    {
+      "q": "The effects on the TV are late compared with the music.",
+      "a": "That is the AirPlay delay. In Screen, raise “TV delay” until they match. Over an HDMI cable there is almost no delay."
+    },
+    {
+      "q": "The guests scan the code and nothing opens.",
+      "a": "They must be on the same Wi-Fi as the iPad. Also check that you accepted the local network permission the first time (iPad Settings → Cabina)."
+    },
+    {
+      "q": "Can the guests change my music?",
+      "a": "No. They can only request, vote, and send messages and photos. You decide what gets loaded and what goes on the TV."
+    },
+    {
+      "q": "The controller does nothing.",
+      "a": "Open the gear button → MIDI controller. If it does not appear under Devices, check the cable and the hub's power. If it does appear, press a button and see what arrives."
+    },
+    {
+      "q": "Where are my recordings?",
+      "a": "In the Files app → On My iPad → Cabina → Grabaciones. You can also share the last one from the gear button."
+    },
+    {
+      "q": "How do I see the song lyrics?",
+      "a": "Save an .lrc file with the same name next to the song. The app does not come with lyrics of its own: you have to get the file yourself."
+    },
+    {
+      "q": "The chorus gives no score.",
+      "a": "You need to turn on “Measure the room with the microphone” in Screen → The chorus is yours. Do it before the party starts."
+    },
+    {
+      "q": "“Mix like me” is dimmed.",
+      "a": "It needs at least three mixes of yours recorded with REC and done by hand, and “Mix like a DJ” has to be turned on."
+    },
+    {
+      "q": "The iPad runs out of battery in the middle of the party.",
+      "a": "Use a hub with a power input (PD) and a charger of 30 W or more. With the screen always on and a controller connected, power use is high."
+    },
+    {
+      "q": "I forgot to load the next song. Will the party go silent?",
+      "a": "No, if you have the automatic rescue turned on (gear button → Party-proof). With 10 seconds to go the app brings in the other deck; if it is empty, it loads a song that matches, and if there is none it leaves the music in a loop."
+    },
+    {
+      "q": "The app started the other deck by itself. Why?",
+      "a": "That was the automatic rescue: the track that was playing was 10 seconds from the end and no other was playing. If you would rather it only warned you, turn off “Automatic rescue” under the gear button."
+    },
+    {
+      "q": "Where is the help for each screen?",
+      "a": "On the ? button at the top right of Library, Screen, Guests, Sessions, Controller and Settings. The ? in the bar at the bottom opens the full manual."
+    }
+  ]
+}

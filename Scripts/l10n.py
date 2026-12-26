@@ -141,10 +141,16 @@ def scan():
     found = {}
     for path in sorted((ROOT / "App").glob("**/*.swift")):
         for line, text, call, _, _ in literals(path.read_text()):
-            if not is_words(text):
+            if not is_words(text) and not (call in MARKED and re.search(r"[A-Za-zÁÉÍÓÚÑáéíóúñ]{2,}", text)):
                 continue
             kind = "auto" if call in LOOKED_UP else "marked" if call in MARKED else "plain"
             found.setdefault(text, []).append((path.name, line, kind, call))
+    # The packages have no interface of their own: only what they mark is
+    # looked up, in the app's catalogue.
+    for path in sorted((ROOT / "Packages" / "DJKit" / "Sources").glob("**/*.swift")):
+        for line, text, call, _, _ in literals(path.read_text()):
+            if call in MARKED and re.search(r"[A-Za-zÁÉÍÓÚÑáéíóúñ]{2,}", text):
+                found.setdefault(text, []).append((path.name, line, "marked", call))
     return found
 
 
@@ -176,6 +182,18 @@ def check_manuals():
         except (AssertionError, KeyError, TypeError, ValueError) as error:
             print(f"{path.name}: {error!r}")
             problems += 1
+    # A translation must follow the Spanish manual chapter by chapter.
+    def shape(path):
+        manual = json.loads(path.read_text())
+        return [(c["id"], c["icon"], [(len(t["steps"]), sorted(t)) for t in c["topics"]]) for c in manual["chapters"]], len(manual["faq"])
+    try:
+        original = shape(ROOT / "App" / "Manual" / "manual.es.json")
+        for path in files:
+            if path.name != "manual.es.json" and shape(path) != original:
+                print(f"{path.name}: no sigue al manual en español (capítulos, temas, pasos o preguntas distintos)")
+                problems += 1
+    except (OSError, KeyError, TypeError, ValueError):
+        pass
     return problems
 
 

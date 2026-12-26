@@ -29,15 +29,15 @@ public final class RoomTuner {
     public func measure(with mixer: MixerEngine) async {
         guard state != .measuring else { return }
         guard mixer.isRunning else {
-            state = .failed("El motor de audio está detenido.")
+            state = .failed(String(localized: "El motor de audio está detenido."))
             return
         }
         guard !mixer.decks.contains(where: \.isPlaying), !mixer.recorder.isRecording else {
-            state = .failed("Detén la música y la grabación antes de medir.")
+            state = .failed(String(localized: "Detén la música y la grabación antes de medir."))
             return
         }
         guard await AVAudioApplication.requestRecordPermission() else {
-            state = .failed("Sin permiso para usar el micrófono. Actívalo en Ajustes → Cabina.")
+            state = .failed(String(localized: "Sin permiso para usar el micrófono. Actívalo en Ajustes → Cabina."))
             return
         }
 
@@ -62,7 +62,7 @@ public final class RoomTuner {
                 AVLinearPCMIsBigEndianKey: false,
             ])
             guard recorder.record() else {
-                state = .failed("No se pudo abrir el micrófono.")
+                state = .failed(String(localized: "No se pudo abrir el micrófono."))
                 return
             }
             // First the room by itself, then with the noise.
@@ -73,14 +73,14 @@ public final class RoomTuner {
             mixer.setTestNoise(false)
 
             guard let curve = try Self.analyse(url) else {
-                state = .failed("El ruido de prueba casi no se oyó. Sube el volumen de los altavoces y repite.")
+                state = .failed(String(localized: "El ruido de prueba casi no se oyó. Sube el volumen de los altavoces y repite."))
                 return
             }
             mixer.setGraphicEQ(curve)
             mixer.setGraphicEQEnabled(true)
             state = .done(curve)
         } catch {
-            state = .failed("La medición falló: \(error.localizedDescription)")
+            state = .failed(String(localized: "La medición falló: \(error.localizedDescription)"))
         }
     }
 

@@ -209,4 +209,20 @@ final class GuestsTests: XCTestCase {
         XCTAssertEqual(board.handle(HTTPRequest(method: "GET", path: "/api/request"), now: now).status, 405)
         XCTAssertEqual(board.handle(HTTPRequest(method: "GET", path: "/../secret"), now: now).status, 404)
     }
+
+    func testPagesCarryTheirEnglish() {
+        var board = board()
+        board.sharesMemory = true
+        for path in ["/", "/recuerdo"] {
+            let page = String(decoding: board.handle(HTTPRequest(method: "GET", path: path), now: Date()).body, as: UTF8.self)
+            XCTAssertFalse(page.contains("/*WORDS*/"), path)
+            XCTAssertTrue(page.contains("var EN = {"), path)
+            XCTAssertTrue(page.contains("function t(text)"), path)
+            // Nothing in the words may close the script early.
+            XCTAssertEqual(page.components(separatedBy: "</script>").count, 2, path)
+        }
+        // What the booth answers has its English too.
+        XCTAssertNotNil(GuestWords.english["Ahora no hay votación."])
+        XCTAssertNotNil(GuestWords.english["Pide una canción"])
+    }
 }

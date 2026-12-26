@@ -62,7 +62,8 @@ struct CopilotMessage: Equatable {
             }
         }
         if let difference = advice.tempoDifferencePercent, !advice.tempoMatched {
-            parts.append(String(format: "Tempo %+.1f %%.", difference))
+            let change = String(format: "%+.1f %%", difference)
+            parts.append(String(localized: "Tempo \(change)."))
         }
         return CopilotMessage(text: parts.joined(separator: " "), tone: tone)
     }
