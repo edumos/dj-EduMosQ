@@ -2851,6 +2851,16 @@
         }
       }
     },
+    "Forzar el sonido por cable (en pruebas)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Force the sound through the cable (being tested)"
+          }
+        }
+      }
+    },
     "Fotos": {
       "localizations": {
         "en": {
@@ -7167,6 +7177,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "play and record"
+          }
+        }
+      }
+    },
+    "salidas por cable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "wired outputs"
           }
         }
       }

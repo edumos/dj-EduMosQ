@@ -116,6 +116,10 @@ struct EngineStatusView: View {
                         get: { mixer.keepsSoundLocal },
                         set: { mixer.setKeepsSoundLocal($0) }
                     ))
+                    Toggle("Forzar el sonido por cable (en pruebas)", isOn: Binding(
+                        get: { mixer.forcesWiredOutput },
+                        set: { mixer.setForcesWiredOutput($0) }
+                    ))
                     Toggle("Usar la salida de auriculares de la interfaz", isOn: Binding(
                         get: { mixer.usesHeadphoneOutput },
                         set: { mixer.setUsesHeadphoneOutput($0) }

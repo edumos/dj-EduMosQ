@@ -105,8 +105,10 @@ public final class MixerEngine {
         setPreparesStems(UserDefaults.standard.bool(forKey: Self.stemsKey))
         // On unless the user turned it off.
         keepsSoundLocal = UserDefaults.standard.object(forKey: Self.soundLocalKey) as? Bool ?? true
+        forcesWiredOutput = UserDefaults.standard.bool(forKey: Self.wiredOutputKey)
         #if os(iOS)
         session.keepsSoundLocal = keepsSoundLocal
+        session.forcesWiredOutput = forcesWiredOutput
         #endif
         if let saved = UserDefaults.standard.array(forKey: Self.graphicEQKey) as? [Double] {
             setGraphicEQ(saved.map { Float($0) })
@@ -307,6 +309,20 @@ public final class MixerEngine {
         UserDefaults.standard.set(enabled, forKey: Self.soundLocalKey)
         #if os(iOS)
         session.keepsSoundLocal = enabled
+        if isRunning { start() }
+        #endif
+    }
+
+    /// When on, the sound can only leave through something with a cable:
+    /// the stronger way of keeping it out of a television on AirPlay.
+    public private(set) var forcesWiredOutput = false
+    private static let wiredOutputKey = "forcesWiredOutput"
+
+    public func setForcesWiredOutput(_ enabled: Bool) {
+        forcesWiredOutput = enabled
+        UserDefaults.standard.set(enabled, forKey: Self.wiredOutputKey)
+        #if os(iOS)
+        session.forcesWiredOutput = enabled
         if isRunning { start() }
         #endif
     }

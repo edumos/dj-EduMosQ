@@ -23,6 +23,11 @@ public final class AudioSessionManager {
     /// AirPlay: a DJ's sound belongs in the loudspeakers, and AirPlay would
     /// also make it late. Takes effect on the next `activate()`.
     public var keepsSoundLocal = true
+    /// A stronger way of doing the same, for when the first is not enough:
+    /// a session that only knows outputs with a cable (a controller, an
+    /// audio interface, headphones), which AirPlay is not one of. Takes
+    /// effect on the next `activate()`.
+    public var forcesWiredOutput = false
     /// Set once the sound was found going to AirPlay and was taken back.
     public private(set) var blocksAirPlay = false
 
@@ -35,7 +40,8 @@ public final class AudioSessionManager {
     /// why the sound goes where it goes.
     public var routeDetail: String {
         let outputs = session.currentRoute.outputs.map { "\($0.portName) [\($0.portType.rawValue)]" }
-        let category = session.category == .playAndRecord ? String(localized: "reproducir y escuchar") : String(localized: "solo reproducir")
+        var category = session.category == .playAndRecord ? String(localized: "reproducir y escuchar") : String(localized: "solo reproducir")
+        if session.category == .multiRoute { category = String(localized: "salidas por cable") }
         let airPlay = session.categoryOptions.contains(.allowAirPlay) || session.category == .playback
         let state = airPlay ? String(localized: "permitido") : String(localized: "bloqueado")
         return (outputs.isEmpty ? String(localized: "sin salida") : outputs.joined(separator: " + "))
@@ -68,7 +74,14 @@ public final class AudioSessionManager {
         } else if isOnAirPlay {
             blocksAirPlay = true
         }
-        if recordsInput || blocksAirPlay {
+        var forced = false
+        if forcesWiredOutput, !recordsInput {
+            // Not fatal if the system refuses: the usual way follows.
+            forced = (try? session.setCategory(.multiRoute, mode: .default, options: [])) != nil
+        }
+        if forced {
+            // Nothing more to choose.
+        } else if recordsInput || blocksAirPlay {
             // Plain playback always follows AirPlay. This category only does
             // when asked to, which is how the sound is kept in the
             // loudspeakers while the television shows the picture.
