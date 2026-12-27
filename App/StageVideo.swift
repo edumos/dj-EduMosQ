@@ -19,6 +19,7 @@ final class VideoFollower {
         player.isMuted = true
         // The television shows the app's own window, not this player.
         player.allowsExternalPlayback = false
+        player.usesExternalPlaybackWhileExternalScreenIsActive = false
         player.automaticallyWaitsToMinimizeStalling = false
         player.actionAtItemEnd = .pause
         player.preventsDisplaySleepDuringVideoPlayback = false
@@ -99,7 +100,9 @@ final class VideoController {
     /// One place where the show is drawn: the television, or a preview.
     @MainActor
     final class Screen {
-        let followers = [VideoFollower(), VideoFollower()]
+        /// One per deck, made only when that deck gets a video: a screen
+        /// that shows none carries no player at all.
+        fileprivate(set) var followers: [VideoFollower?] = [nil, nil]
         /// Seconds this screen shows its picture late.
         var ahead: TimeInterval = 0
     }
@@ -137,7 +140,8 @@ final class VideoController {
     }
 
     func close(_ screen: Screen) {
-        screen.followers.forEach { $0.show(nil) }
+        screen.followers.forEach { $0?.show(nil) }
+        screen.followers = [nil, nil]
         screens.removeAll { $0 === screen }
         if screens.isEmpty {
             timer?.invalidate()
@@ -152,8 +156,16 @@ final class VideoController {
             let rate = Double(deck.tempoRatio)
             let position = deck.livePosition()
             for screen in screens {
-                let follower = screen.followers[deck.index]
+                if screen.followers[deck.index] == nil, url != nil {
+                    screen.followers[deck.index] = VideoFollower()
+                }
+                guard let follower = screen.followers[deck.index] else { continue }
                 follower.show(url)
+                if url == nil {
+                    // The video left the deck: its player goes with it.
+                    screen.followers[deck.index] = nil
+                    continue
+                }
                 follower.follow(
                     position: position + screen.ahead * rate, rate: rate,
                     moving: deck.isPlaying && !deck.isScratching
@@ -173,7 +185,7 @@ final class VideoController {
             let side = deck.index == 0 ? mixer.crossfader : -mixer.crossfader
             return VideoController.weight(fader: Double(deck.faderPosition), crossfaderAway: Double(side))
         }
-        return VideoController.shares(weights: weights, ready: screen.followers.map(\.isReady))
+        return VideoController.shares(weights: weights, ready: screen.followers.map { $0?.isReady ?? false })
     }
 
     /// How much a deck counts: its fader, and the crossfader once it moves
@@ -209,8 +221,10 @@ struct VideoMix: View {
 
     private func layer(_ index: Int) -> some View {
         ZStack {
-            Color.black
-            PlayerPicture(player: screen.followers[index].player)
+            if let follower = screen.followers[index] {
+                Color.black
+                PlayerPicture(player: follower.player)
+            }
         }
     }
 }
