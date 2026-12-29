@@ -18,12 +18,17 @@ public struct Track: Identifiable, Codable, Equatable, Sendable {
     public var hotCues: [TimeInterval?]
     public var playCount: Int
     public var lastPlayed: Date?
+    /// From the file or typed by the user. `nil` until the file has been
+    /// looked at; empty when it has none.
+    public var genre: String?
+    /// The user's own labels, such as "boda" or "para abrir".
+    public var tags: [String]
 
     public init(
         id: UUID = UUID(), fileName: String, title: String, artist: String? = nil,
         duration: TimeInterval = 0, dateAdded: Date = Date(), analysis: AnalysisResult? = nil,
         cuePoint: TimeInterval? = nil, hotCues: [TimeInterval?] = [], playCount: Int = 0,
-        lastPlayed: Date? = nil
+        lastPlayed: Date? = nil, genre: String? = nil, tags: [String] = []
     ) {
         self.id = id
         self.fileName = fileName
@@ -36,6 +41,26 @@ public struct Track: Identifiable, Codable, Equatable, Sendable {
         self.hotCues = hotCues
         self.playCount = playCount
         self.lastPlayed = lastPlayed
+        self.genre = genre
+        self.tags = tags
+    }
+
+    /// Libraries saved before there were genres and tags do not have them.
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(UUID.self, forKey: .id)
+        fileName = try values.decode(String.self, forKey: .fileName)
+        title = try values.decode(String.self, forKey: .title)
+        artist = try values.decodeIfPresent(String.self, forKey: .artist)
+        duration = try values.decode(TimeInterval.self, forKey: .duration)
+        dateAdded = try values.decode(Date.self, forKey: .dateAdded)
+        analysis = try values.decodeIfPresent(AnalysisResult.self, forKey: .analysis)
+        cuePoint = try values.decodeIfPresent(TimeInterval.self, forKey: .cuePoint)
+        hotCues = try values.decode([TimeInterval?].self, forKey: .hotCues)
+        playCount = try values.decode(Int.self, forKey: .playCount)
+        lastPlayed = try values.decodeIfPresent(Date.self, forKey: .lastPlayed)
+        genre = try values.decodeIfPresent(String.self, forKey: .genre)
+        tags = try values.decodeIfPresent([String].self, forKey: .tags) ?? []
     }
 
     public var isAnalysed: Bool { analysis != nil }

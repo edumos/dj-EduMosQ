@@ -6,8 +6,17 @@ import Foundation
 public struct Library: Codable, Equatable, Sendable {
     public private(set) var tracks: [Track] = []
     public private(set) var playlists: [Playlist] = []
+    public private(set) var smartLists: [SmartList] = []
 
     public init() {}
+
+    /// Libraries saved before there were smart lists do not have them.
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        tracks = try values.decode([Track].self, forKey: .tracks)
+        playlists = try values.decode([Playlist].self, forKey: .playlists)
+        smartLists = try values.decodeIfPresent([SmartList].self, forKey: .smartLists) ?? []
+    }
 
     // MARK: - Tracks
 
@@ -106,22 +115,81 @@ public struct Library: Codable, Equatable, Sendable {
         return playlist.trackIDs.compactMap { byID[$0] }
     }
 
-    private static func cleaned(_ name: String) -> String {
+    private static func cleaned(_ name: String, or fallback: String = "Playlist") -> String {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? "Playlist" : trimmed
+        return trimmed.isEmpty ? fallback : trimmed
+    }
+
+    // MARK: - Genres, tags and smart lists
+
+    /// Sets the genre and the tags of a track. Tags lose their #, blanks and repeats.
+    public mutating func label(_ id: UUID, genre: String, tags: [String]) {
+        update(id) { track in
+            track.genre = TrackFilter.cleaned(genre)
+            track.tags = Self.distinct(tags.map(TrackFilter.cleaned))
+        }
+    }
+
+    /// Every genre in the library, in alphabetical order.
+    public var genres: [String] {
+        Self.distinct(tracks.compactMap(\.genre)).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+    }
+
+    /// Every tag in use, in alphabetical order.
+    public var tags: [String] {
+        Self.distinct(tracks.flatMap(\.tags)).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+    }
+
+    /// Without blanks, and without what differs only in case or accents.
+    private static func distinct(_ labels: [String]) -> [String] {
+        var seen: Set<String> = []
+        return labels.filter { !$0.isEmpty && seen.insert(folded($0)).inserted }
+    }
+
+    public func smartList(_ id: UUID) -> SmartList? {
+        smartLists.first { $0.id == id }
+    }
+
+    @discardableResult
+    public mutating func createSmartList(name: String, filter: TrackFilter) -> SmartList {
+        let list = SmartList(name: Self.cleaned(name, or: "Lista"), filter: filter)
+        smartLists.append(list)
+        return list
+    }
+
+    public mutating func deleteSmartList(_ id: UUID) {
+        smartLists.removeAll { $0.id == id }
     }
 
     // MARK: - Search and sort
 
-    /// Tracks from `candidates` (the whole library by default) that contain
-    /// every word of `query` in their title, artist, key or tempo, ignoring
-    /// case and accents. `sort: nil` keeps the order of `candidates`.
-    public func search(_ query: String, in candidates: [Track]? = nil, sort: TrackSort?) -> [Track] {
-        let words = Self.folded(query).split(whereSeparator: \.isWhitespace)
+    /// Tracks from `candidates` (the whole library by default) that meet
+    /// `filter` and contain every word of `query` in their title, artist,
+    /// genre, tags, key or tempo, ignoring case and accents. In the query,
+    /// "120-128" asks for a tempo between those two and "#boda" for that tag.
+    /// `sort: nil` keeps the order of `candidates`.
+    public func search(
+        _ query: String, in candidates: [Track]? = nil, sort: TrackSort?,
+        filter: TrackFilter = TrackFilter(), index: SearchIndex? = nil
+    ) -> [Track] {
+        var filter = filter
+        var words: [String] = []
+        for word in Self.folded(query).split(whereSeparator: \.isWhitespace) {
+            if let range = Self.tempoRange(word) {
+                filter.minimumBPM = max(filter.minimumBPM ?? range.lowerBound, range.lowerBound)
+                filter.maximumBPM = min(filter.maximumBPM ?? range.upperBound, range.upperBound)
+            } else {
+                // "#bo" finds every tag that starts like it: tags are kept with their #.
+                words.append(String(word))
+            }
+        }
         var result = candidates ?? tracks
+        if !filter.hasNoConditions {
+            result = result.filter(filter.matches)
+        }
         if !words.isEmpty {
             result = result.filter { track in
-                let haystack = Self.searchText(of: track)
+                let haystack = index?.text(of: track) ?? Self.searchText(of: track)
                 return words.allSatisfy { haystack.contains($0) }
             }
         }
@@ -129,12 +197,22 @@ public struct Library: Codable, Equatable, Sendable {
         return result.sorted { Self.precedes($0, $1, by: sort) }
     }
 
-    private static func folded(_ text: String) -> String {
+    /// "120-128" as a range of tempos; `nil` for anything else.
+    private static func tempoRange(_ word: Substring) -> ClosedRange<Double>? {
+        let ends = word.split(separator: "-", omittingEmptySubsequences: false)
+        guard ends.count == 2, let low = Double(ends[0]), let high = Double(ends[1]),
+              low >= 30, high <= 300, low <= high
+        else { return nil }
+        return low...high
+    }
+
+    static func folded(_ text: String) -> String {
         text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
     }
 
-    private static func searchText(of track: Track) -> String {
-        var parts = [track.title, track.artist ?? ""]
+    static func searchText(of track: Track) -> String {
+        var parts = [track.title, track.artist ?? "", track.genre ?? ""]
+        parts += track.tags.map { "#" + $0 }
         if let key = track.analysis?.key { parts += [key.camelot, key.name] }
         if let bpm = track.analysis?.bpm { parts.append(String(Int(bpm.rounded()))) }
         return folded(parts.joined(separator: " "))

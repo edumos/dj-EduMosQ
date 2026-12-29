@@ -229,9 +229,14 @@
           "title": "Buscar y ordenar",
           "steps": [
             "Abre Biblioteca.",
-            "Escribe en el buscador un título, un artista, un BPM o una tonalidad.",
+            "Escribe en el buscador un título, un artista, un género, un BPM o una tonalidad. Puedes juntar varias palabras: «house 8A».",
             "Toca Ordenar para verlas por título, artista, BPM, tonalidad o las añadidas recientemente.",
             "Toca una canción para cargarla, o mantenla pulsada para ver más opciones."
+          ],
+          "tips": [
+            "Escribe dos tempos con un guion para pedir un rango: «120-128».",
+            "Escribe # y una etiqueta para ver solo las que la llevan: «#boda».",
+            "La búsqueda no distingue mayúsculas ni tildes."
           ]
         },
         {
@@ -243,6 +248,51 @@
             "Para ver la playlist, toca otra vez el título de arriba y elígela."
           ],
           "example": "Crea «Cumple de Ana» con 30 canciones la víspera: en la fiesta solo tendrás que abrirla."
+        },
+        {
+          "title": "Filtros: tempo, tonalidad, género y etiquetas a la vez",
+          "intro": "Debajo del buscador hay cuatro botones. Cada uno estrecha la lista, y se pueden combinar entre sí y con lo que escribas.",
+          "steps": [
+            "BPM: elige un tramo de tempo, o «Cerca del tempo del deck A» para ver lo que encaja con lo que suena.",
+            "Tonalidad: elige una o varias, o «Compatibles con el deck A» para las que mezclan bien con esa canción.",
+            "Género: marca uno o varios. Vale con que la canción sea de uno de ellos.",
+            "Etiquetas: marca una o varias. La canción tiene que llevarlas todas.",
+            "A la derecha ves cuántas pistas quedan. «Quitar filtros» lo deja como estaba."
+          ],
+          "example": "BPM 115–125, género House y etiqueta #boda: solo el house de tempo medio que marcaste para bodas.",
+          "tips": [
+            "Un botón encendido significa que ese filtro está puesto.",
+            "Los filtros también valen dentro de una playlist y en «Compatibles con»."
+          ]
+        },
+        {
+          "title": "Género y etiquetas de una canción",
+          "steps": [
+            "Mantén pulsada una canción y toca «Género y etiquetas…».",
+            "Escribe el género, o toca uno de los que ya usas.",
+            "Activa las etiquetas que quieras, o escribe una nueva y toca Añadir.",
+            "Toca Guardar. El género y las etiquetas aparecen bajo el título, junto al artista."
+          ],
+          "tips": [
+            "Si el archivo trae el género escrito, la app lo lee sola la primera vez.",
+            "Las etiquetas son tuyas: «boda», «para abrir», «cierre», «pedidas»…",
+            "Se guardan en la copia de seguridad junto con la biblioteca."
+          ]
+        },
+        {
+          "title": "Listas inteligentes",
+          "intro": "Una lista inteligente es una búsqueda guardada. No le metes canciones a mano: se llena sola con todo lo que cumpla sus condiciones, también con la música que añadas después.",
+          "steps": [
+            "Escribe una búsqueda, pon filtros, o las dos cosas.",
+            "Toca «Guardar como lista» y ponle nombre.",
+            "Para abrirla, toca el título de arriba y elígela en «Listas inteligentes».",
+            "Dentro puedes seguir buscando, filtrando y ordenando.",
+            "Para borrarla, ábrela y toca la papelera. Las canciones no se borran."
+          ],
+          "example": "«Boda · house suave»: género House, hasta 125 BPM y etiqueta #boda. Cada canción nueva que etiquetes así entra sola.",
+          "tips": [
+            "El botón Automix mezcla lo que la lista tenga en ese momento."
+          ]
         },
         {
           "title": "Canciones que combinan con la que suena",

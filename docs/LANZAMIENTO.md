@@ -275,6 +275,11 @@ revisaron el uso del modelo y no ven problema.
 - [ ] Aspectos (engranaje → Aspecto): los cinco se leen bien en todas las
       pantallas, los decks A y B se distinguen entre sí y de los avisos, la
       ventana se cierra al elegir y la música no se corta.
+- [ ] Biblioteca: buscar «120-128», «#etiqueta» y un género; combinar los
+      cuatro filtros; poner género y etiquetas a una pista; guardar una lista
+      inteligente, cerrarla y abrirla, y ver que una pista nueva entra sola.
+      Mirar si los géneros de los archivos se leen solos y si la barra de
+      filtros cabe y no tapa la primera pista.
 
 ## Material de la tienda
 

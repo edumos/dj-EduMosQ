@@ -1,5 +1,6 @@
 import Analysis
 import AudioEngine
+import AVFoundation
 import Foundation
 import MusicLibrary
 import Observation
@@ -10,6 +11,8 @@ import Observation
 @Observable
 final class LibraryModel {
     private(set) var library = Library()
+    /// What can be searched of each track, ready for the search field.
+    private(set) var searchIndex = SearchIndex()
     private(set) var lastError: String?
     /// The track being analysed in the background right now.
     private(set) var analysingTrackID: UUID?
@@ -25,11 +28,16 @@ final class LibraryModel {
     @ObservationIgnored private weak var mixer: MixerEngine?
     /// Tracks whose analysis failed in this session; not retried until relaunch.
     @ObservationIgnored private var failedAnalysis: Set<UUID> = []
+    @ObservationIgnored private var genreTask: Task<Void, Never>?
+    /// Tracks whose genre cannot be read in this session.
+    @ObservationIgnored private var genreless: Set<UUID> = []
 
     init(store: LibraryStore = .standard(excludedFolders: [Recorder.folderName])) {
         self.store = store
         library = store.load()
+        searchIndex = SearchIndex(library)
         rescan()
+        readGenres()
     }
 
     var pendingAnalysisCount: Int {
@@ -40,6 +48,7 @@ final class LibraryModel {
 
     private func mutate(_ change: (inout Library) -> Void) {
         change(&library)
+        searchIndex = SearchIndex(library)
         do {
             try store.save(library)
         } catch {
@@ -63,6 +72,7 @@ final class LibraryModel {
         guard !added.isEmpty else { return }
         mutate { library in added.forEach { library.add($0) } }
         startAnalysis()
+        readGenres()
     }
 
     /// Replaces the whole library with one from a backup. Songs whose files
@@ -79,6 +89,7 @@ final class LibraryModel {
             mutate { library in names.forEach { library.add(Self.newTrack(fileName: $0)) } }
         }
         startAnalysis()
+        readGenres()
     }
 
     private static func newTrack(fileName: String) -> Track {
@@ -110,6 +121,68 @@ final class LibraryModel {
 
     func moveTracks(inPlaylist id: UUID, fromOffsets offsets: IndexSet, toOffset destination: Int) {
         mutate { $0.moveTracks(inPlaylist: id, fromOffsets: offsets, toOffset: destination) }
+    }
+
+    // MARK: - Genres, tags and smart lists
+
+    func label(_ track: Track, genre: String, tags: [String]) {
+        mutate { $0.label(track.id, genre: genre, tags: tags) }
+    }
+
+    func createSmartList(name: String, filter: TrackFilter) -> UUID {
+        var id = UUID()
+        mutate { id = $0.createSmartList(name: name, filter: filter).id }
+        return id
+    }
+
+    func deleteSmartList(_ id: UUID) {
+        mutate { $0.deleteSmartList(id) }
+    }
+
+    /// Reads the genre written in each file that has not been looked at yet.
+    /// Saves them a few at a time: each save writes the whole catalogue.
+    private func readGenres() {
+        guard genreTask == nil else { return }
+        let pending = library.tracks.filter { $0.genre == nil && !genreless.contains($0.id) }
+        guard !pending.isEmpty else { return }
+        genreTask = Task { [weak self] in
+            var found: [UUID: String] = [:]
+            for (position, track) in pending.enumerated() {
+                guard let self else { return }
+                if self.store.fileExists(for: track) {
+                    found[track.id] = await Self.genre(of: self.store.url(for: track)) ?? ""
+                } else {
+                    self.genreless.insert(track.id)
+                }
+                if found.count >= 50 || position == pending.count - 1, !found.isEmpty {
+                    let batch = found
+                    found = [:]
+                    self.mutate { library in
+                        for (id, genre) in batch {
+                            // The user may have typed one meanwhile.
+                            library.update(id) { if $0.genre == nil { $0.genre = genre } }
+                        }
+                    }
+                }
+            }
+            self?.genreTask = nil
+        }
+    }
+
+    private static func genre(of url: URL) async -> String? {
+        guard let items = try? await AVURLAsset(url: url).load(.metadata) else { return nil }
+        let places: [AVMetadataIdentifier] = [
+            .id3MetadataContentType, .iTunesMetadataUserGenre, .quickTimeMetadataGenre, .quickTimeUserDataGenre,
+        ]
+        for place in places {
+            guard let item = AVMetadataItem.metadataItems(from: items, filteredByIdentifier: place).first,
+                  let text = try? await item.load(.stringValue)
+            else { continue }
+            let genre = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            // Old files carry a number in brackets instead of a name.
+            if !genre.isEmpty, !genre.hasPrefix("("), Int(genre) == nil { return genre }
+        }
+        return nil
     }
 
     // MARK: - Browsing from a controller

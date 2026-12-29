@@ -229,9 +229,14 @@
           "title": "Searching and sorting",
           "steps": [
             "Open Library.",
-            "Type a title, an artist, a BPM or a key in the search field.",
+            "Type a title, an artist, a genre, a BPM or a key in the search field. You can combine words: “house 8A”.",
             "Tap Sort to see them by title, artist, BPM, key or recently added.",
             "Tap a song to load it, or touch and hold it to see more options."
+          ],
+          "tips": [
+            "Type two tempos with a hyphen to ask for a range: “120-128”.",
+            "Type # and a tag to see only the tracks that carry it: “#wedding”.",
+            "Searching ignores capitals and accents."
           ]
         },
         {
@@ -243,6 +248,51 @@
             "To see the playlist, tap the title at the top again and choose it."
           ],
           "example": "Create “Ana's birthday” with 30 songs the day before: at the party you will only have to open it."
+        },
+        {
+          "title": "Filters: tempo, key, genre and tags at once",
+          "intro": "Under the search field there are four buttons. Each one narrows the list, and they combine with each other and with what you type.",
+          "steps": [
+            "BPM: pick a band of tempos, or “Near the tempo of deck A” to see what fits what is playing.",
+            "Key: pick one or several, or “Compatible with deck A” for those that mix well with that song.",
+            "Genre: tick one or several. The song needs to be in one of them.",
+            "Tags: tick one or several. The song must carry all of them.",
+            "On the right you see how many tracks are left. “Clear filters” puts it back as it was."
+          ],
+          "example": "BPM 115–125, genre House and tag #wedding: only the mid-tempo house you marked for weddings.",
+          "tips": [
+            "A lit button means that filter is on.",
+            "Filters also work inside a playlist and in “Compatible with”."
+          ]
+        },
+        {
+          "title": "A song's genre and tags",
+          "steps": [
+            "Touch and hold a song and tap “Genre and tags…”.",
+            "Type the genre, or tap one you already use.",
+            "Turn on the tags you want, or type a new one and tap Add.",
+            "Tap Save. The genre and the tags appear under the title, next to the artist."
+          ],
+          "tips": [
+            "If the file has its genre written in it, the app reads it by itself the first time.",
+            "Tags are your own: “wedding”, “opener”, “closer”, “requests”…",
+            "They are saved in the backup together with the library."
+          ]
+        },
+        {
+          "title": "Smart lists",
+          "intro": "A smart list is a saved search. You do not put songs in it by hand: it fills itself with everything that meets its conditions, including music you add later.",
+          "steps": [
+            "Type a search, set filters, or both.",
+            "Tap “Save as list” and give it a name.",
+            "To open it, tap the title at the top and pick it under “Smart lists”.",
+            "Inside it you can keep searching, filtering and sorting.",
+            "To delete it, open it and tap the bin. The songs are not deleted."
+          ],
+          "example": "“Wedding · soft house”: genre House, up to 125 BPM and tag #wedding. Every new song you tag like that joins by itself.",
+          "tips": [
+            "The Automix button mixes whatever the list holds at that moment."
+          ]
         },
         {
           "title": "Songs that go with the one playing",

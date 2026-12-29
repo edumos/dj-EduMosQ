@@ -18,6 +18,8 @@ struct LibraryView: View {
     private enum Source: Hashable {
         case all
         case playlist(UUID)
+        /// A list that fills itself with whatever meets its filter.
+        case smart(UUID)
         /// Tracks that mix well with the deck of this index.
         case compatible(Int)
     }
@@ -29,6 +31,11 @@ struct LibraryView: View {
     @State private var isNamingPlaylist = false
     @State private var playlistName = ""
     @State private var trackToDelete: Track?
+    /// What the chips under the search field ask for.
+    @State private var filter = TrackFilter()
+    @State private var isNamingSmartList = false
+    @State private var smartListName = ""
+    @State private var trackToLabel: Track?
 
     var body: some View {
         NavigationStack {
@@ -40,7 +47,8 @@ struct LibraryView: View {
             }
             .listStyle(.plain)
             .overlay { emptyMessage }
-            .searchable(text: $query, prompt: String(localized: "Título, artista, BPM o tonalidad"))
+            .safeAreaInset(edge: .top, spacing: 0) { filterBar }
+            .searchable(text: $query, prompt: String(localized: "Título, artista, género, #etiqueta, 120-128…"))
             .navigationTitle(title)
             .manualHelp("biblioteca")
             .navigationBarTitleDisplayMode(.inline)
@@ -55,6 +63,23 @@ struct LibraryView: View {
                     playlistName = ""
                 }
                 Button("Cancelar", role: .cancel) { playlistName = "" }
+            }
+            .alert("Nueva lista inteligente", isPresented: $isNamingSmartList) {
+                TextField("Nombre", text: $smartListName)
+                Button("Guardar") {
+                    var saved = filter
+                    saved.text = query
+                    source = .smart(model.createSmartList(name: smartListName, filter: saved))
+                    filter = TrackFilter()
+                    query = ""
+                    smartListName = ""
+                }
+                Button("Cancelar", role: .cancel) { smartListName = "" }
+            } message: {
+                Text("Guarda esta búsqueda y estos filtros. La lista se llena sola con todo lo que los cumpla, también con la música que añadas después.")
+            }
+            .sheet(item: $trackToLabel) { track in
+                TrackLabelEditor(track: track)
             }
             .confirmationDialog(
                 "¿Eliminar «\(trackToDelete?.title ?? "")»?",
@@ -80,6 +105,7 @@ struct LibraryView: View {
         switch source {
         case .all: String(localized: "Biblioteca")
         case .playlist(let id): model.library.playlist(id)?.name ?? String(localized: "Playlist")
+        case .smart(let id): model.library.smartList(id)?.name ?? String(localized: "Lista inteligente")
         case .compatible(let index): String(localized: "Compatibles con \(mixer.decks[index].name)")
         }
     }
@@ -92,20 +118,175 @@ struct LibraryView: View {
     }
 
     private var entries: [Entry] {
+        let library = model.library
+        let prepared = model.searchIndex
         switch source {
         case .all:
-            return model.library.search(query, sort: sort).map { Entry(track: $0) }
+            return library.search(query, sort: sort, filter: filter, index: prepared).map { Entry(track: $0) }
+        case .smart(let id):
+            guard let list = library.smartList(id) else { return [] }
+            let listed = library.search(list.filter.text, sort: sort, filter: list.filter, index: prepared)
+            return library.search(query, in: listed, sort: nil, filter: filter, index: prepared).map { Entry(track: $0) }
         case .playlist(let id):
-            let tracks = model.library.tracks(inPlaylist: id)
-            return model.library.search(query, in: tracks, sort: nil).map { Entry(track: $0) }
+            let tracks = library.tracks(inPlaylist: id)
+            return library.search(query, in: tracks, sort: nil, filter: filter, index: prepared).map { Entry(track: $0) }
         case .compatible(let index):
             let deck = mixer.decks[index]
             guard let bpm = deck.bpm else { return [] }
             let excluded = Set(model.deckTrackIDs.values)
-            let found = model.library.suggestions(bpm: bpm, key: deck.analysis?.key, excluding: excluded)
-            let allowed = Set(model.library.search(query, in: found.map(\.track), sort: nil).map(\.id))
+            let found = library.suggestions(bpm: bpm, key: deck.analysis?.key, excluding: excluded)
+            let allowed = Set(
+                library.search(query, in: found.map(\.track), sort: nil, filter: filter, index: prepared).map(\.id)
+            )
             return found.filter { allowed.contains($0.id) }.map { Entry(track: $0.track, tempoChange: $0.tempoChange) }
         }
+    }
+
+    // MARK: - Filters
+
+    private static let tempoBands: [(low: Double?, high: Double?)] = [
+        (nil, 99.9), (100, 114.9), (115, 124.9), (125, 134.9), (135, nil),
+    ]
+
+    private static func name(low: Double?, high: Double?) -> String {
+        func whole(_ value: Double) -> String { String(Int(value.rounded())) }
+        switch (low, high) {
+        case let (low?, high?): return "\(whole(low))–\(whole(high)) BPM"
+        case let (low?, nil): return String(localized: "Desde \(whole(low)) BPM")
+        case let (nil, high?): return String(localized: "Hasta \(whole(high)) BPM")
+        case (nil, nil): return "BPM"
+        }
+    }
+
+    private func summary(of chosen: Set<String>, or nothing: String) -> String {
+        switch chosen.count {
+        case 0: nothing
+        case 1: chosen.first ?? nothing
+        default: "\(nothing) · \(chosen.count)"
+        }
+    }
+
+    private func toggle(_ label: String, in set: WritableKeyPath<TrackFilter, Set<String>>) {
+        if filter[keyPath: set].contains(label) {
+            filter[keyPath: set].remove(label)
+        } else {
+            filter[keyPath: set].insert(label)
+        }
+    }
+
+    @ViewBuilder
+    private func choice(_ label: String, in set: WritableKeyPath<TrackFilter, Set<String>>) -> some View {
+        Button {
+            toggle(label, in: set)
+        } label: {
+            if filter[keyPath: set].contains(label) {
+                Label(label, systemImage: "checkmark")
+            } else {
+                Text(label)
+            }
+        }
+    }
+
+    /// The chips under the search field: tempo, key, genre and tags, all at once.
+    private var filterBar: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                Menu {
+                    Button("Cualquier tempo") {
+                        filter.minimumBPM = nil
+                        filter.maximumBPM = nil
+                    }
+                    ForEach(Self.tempoBands.indices, id: \.self) { band in
+                        let (low, high) = Self.tempoBands[band]
+                        Button(Self.name(low: low, high: high)) {
+                            filter.minimumBPM = low
+                            filter.maximumBPM = high
+                        }
+                    }
+                    ForEach(mixer.decks, id: \.index) { deck in
+                        if let bpm = deck.bpm {
+                            Button("Cerca del tempo del deck \(deck.name)") {
+                                filter.minimumBPM = (bpm * 0.94 * 10).rounded() / 10
+                                filter.maximumBPM = (bpm * 1.06 * 10).rounded() / 10
+                            }
+                        }
+                    }
+                } label: {
+                    let isOn = filter.minimumBPM != nil || filter.maximumBPM != nil
+                    Label(Self.name(low: filter.minimumBPM, high: filter.maximumBPM), systemImage: "metronome")
+                        .neonChip(isOn: isOn)
+                }
+                .tint(Neon.cyan)
+
+                Menu {
+                    Button("Cualquier tonalidad") { filter.keys = [] }
+                    ForEach(mixer.decks, id: \.index) { deck in
+                        if let key = deck.analysis?.key {
+                            Button("Compatibles con el deck \(deck.name) (\(key.camelot))") {
+                                filter.keys = TrackFilter.compatibleKeys(with: key)
+                            }
+                        }
+                    }
+                    Menu("Menores (A)") {
+                        ForEach(1...12, id: \.self) { number in choice("\(number)A", in: \.keys) }
+                    }
+                    Menu("Mayores (B)") {
+                        ForEach(1...12, id: \.self) { number in choice("\(number)B", in: \.keys) }
+                    }
+                } label: {
+                    Label(summary(of: filter.keys, or: String(localized: "Tonalidad")), systemImage: "music.note")
+                        .neonChip(isOn: !filter.keys.isEmpty)
+                }
+                .tint(Neon.magenta)
+
+                Menu {
+                    let genres = model.library.genres
+                    if genres.isEmpty {
+                        Text("Ninguna pista tiene género todavía. Mantén pulsada una pista para ponérselo.")
+                    } else {
+                        Button("Cualquier género") { filter.genres = [] }
+                        ForEach(genres, id: \.self) { genre in choice(genre, in: \.genres) }
+                    }
+                } label: {
+                    Label(summary(of: filter.genres, or: String(localized: "Género")), systemImage: "guitars")
+                        .neonChip(isOn: !filter.genres.isEmpty)
+                }
+                .tint(Neon.amber)
+
+                Menu {
+                    let tags = model.library.tags
+                    if tags.isEmpty {
+                        Text("Todavía no hay etiquetas. Mantén pulsada una pista para ponerle las tuyas.")
+                    } else {
+                        Button("Cualquier etiqueta") { filter.tags = [] }
+                        ForEach(tags, id: \.self) { tag in choice(tag, in: \.tags) }
+                    }
+                } label: {
+                    Label(summary(of: filter.tags, or: String(localized: "Etiquetas")), systemImage: "tag")
+                        .neonChip(isOn: !filter.tags.isEmpty)
+                }
+                .tint(Neon.lime)
+
+                if !filter.hasNoConditions || !query.trimmingCharacters(in: .whitespaces).isEmpty {
+                    Button("Guardar como lista", systemImage: "sparkles") { isNamingSmartList = true }
+                        .buttonStyle(.neon)
+                        .tint(Neon.violet)
+                }
+                if !filter.hasNoConditions {
+                    Button("Quitar filtros", systemImage: "xmark") { filter = TrackFilter() }
+                        .buttonStyle(.neon)
+                        .tint(Neon.ice)
+                }
+                Text("\(entries.count) pistas")
+                    .font(.system(.caption, design: .monospaced))
+                    .foregroundStyle(.secondary)
+                    .padding(.leading, 4)
+            }
+            .font(.system(size: 13, weight: .semibold))
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+        }
+        .background(Neon.background.opacity(0.9))
     }
 
     @ViewBuilder
@@ -136,12 +317,16 @@ struct LibraryView: View {
     }
 
     private var emptyText: String {
-        if !query.isEmpty { return String(localized: "Ninguna pista coincide con la búsqueda.") }
+        if !query.isEmpty || !filter.hasNoConditions {
+            return String(localized: "Ninguna pista coincide con la búsqueda.")
+        }
         switch source {
         case .all:
             return String(localized: "La biblioteca está vacía. Importa archivos de audio con el botón +, o cópialos a la carpeta de la app desde Archivos.")
         case .playlist:
             return String(localized: "Esta playlist está vacía. Mantén pulsada una pista de la biblioteca para añadirla.")
+        case .smart:
+            return String(localized: "Ninguna pista cumple esta lista ahora mismo. Se llenará sola cuando alguna lo haga.")
         case .compatible(let index):
             return mixer.decks[index].bpm == nil
                 ? String(localized: "Carga una pista analizada en el deck \(mixer.decks[index].name) para ver sugerencias.")
@@ -161,7 +346,7 @@ struct LibraryView: View {
                             .accessibilityLabel("Video musical")
                     }
                 }
-                Text(track.artist ?? String(localized: "Artista desconocido"))
+                Text(Self.details(of: track))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -196,6 +381,14 @@ struct LibraryView: View {
         .contextMenu { menu(for: track) }
     }
 
+    /// Artist, genre and tags on one line.
+    private static func details(of track: Track) -> String {
+        var parts = [track.artist ?? String(localized: "Artista desconocido")]
+        if let genre = track.genre, !genre.isEmpty { parts.append(genre) }
+        if !track.tags.isEmpty { parts.append(track.tags.map { "#" + $0 }.joined(separator: " ")) }
+        return parts.joined(separator: " · ")
+    }
+
     @ViewBuilder
     private func menu(for track: Track) -> some View {
         ForEach(mixer.decks, id: \.index) { deck in
@@ -211,6 +404,7 @@ struct LibraryView: View {
         if case .playlist(let id) = source {
             Button("Quitar de esta playlist") { model.remove(track, fromPlaylist: id) }
         }
+        Button("Género y etiquetas…", systemImage: "tag") { trackToLabel = track }
         Button("Eliminar de la biblioteca…", role: .destructive) { trackToDelete = track }
     }
 
@@ -240,6 +434,15 @@ struct LibraryView: View {
                 } header: {
                     HUDHeader("Playlists")
                 }
+                if !model.library.smartLists.isEmpty {
+                    Section {
+                        ForEach(model.library.smartLists) { list in
+                            Button(list.name, systemImage: "sparkles") { source = .smart(list.id) }
+                        }
+                    } header: {
+                        HUDHeader("Listas inteligentes")
+                    }
+                }
             } label: {
                 Label(title, systemImage: "chevron.down")
                     .labelStyle(.titleAndIcon)
@@ -254,7 +457,13 @@ struct LibraryView: View {
                     model.deletePlaylist(id)
                 }
             }
-            if source == .all {
+            if case .smart(let id) = source {
+                Button("Eliminar lista inteligente", systemImage: "trash", role: .destructive) {
+                    source = .all
+                    model.deleteSmartList(id)
+                }
+            }
+            if isSortable {
                 Menu {
                     Picker("Ordenar", selection: $sort) {
                         Text("Título").tag(TrackSort.title)
@@ -276,9 +485,119 @@ struct LibraryView: View {
         }
     }
 
+    private var isSortable: Bool {
+        switch source {
+        case .all, .smart: true
+        case .playlist, .compatible: false
+        }
+    }
+
     private static func clock(_ seconds: TimeInterval) -> String {
         guard seconds > 0 else { return "--:--" }
         let whole = Int(seconds.rounded())
         return String(format: "%d:%02d", whole / 60, whole % 60)
+    }
+}
+
+/// Sets the genre and the tags of one track.
+struct TrackLabelEditor: View {
+    @Environment(LibraryModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let track: Track
+
+    @State private var genre = ""
+    @State private var tags: [String] = []
+    @State private var newTag = ""
+
+    var body: some View {
+        NavigationStack {
+            HUDForm {
+                Section {
+                    TextField("Género", text: $genre)
+                    let known = model.library.genres
+                    if !known.isEmpty {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                ForEach(known, id: \.self) { name in
+                                    Button(name) { genre = name }
+                                        .buttonStyle(.neon)
+                                        .tint(Neon.amber)
+                                }
+                            }
+                        }
+                    }
+                } header: {
+                    HUDHeader("Género")
+                } footer: {
+                    Text("Si el archivo lo trae escrito, la app lo lee sola. Aquí puedes cambiarlo.")
+                }
+
+                Section {
+                    ForEach(choices, id: \.self) { tag in
+                        Toggle("#" + tag, isOn: Binding(
+                            get: { has(tag) },
+                            set: { isOn in
+                                tags.removeAll { same($0, tag) }
+                                if isOn { tags.append(tag) }
+                            }
+                        ))
+                    }
+                    HStack {
+                        TextField("Etiqueta nueva", text: $newTag)
+                            .textInputAutocapitalization(.never)
+                            .onSubmit(addTag)
+                        Button("Añadir", action: addTag)
+                            .buttonStyle(.neon)
+                            .tint(Neon.lime)
+                            .disabled(TrackFilter.cleaned(newTag).isEmpty)
+                    }
+                } header: {
+                    HUDHeader("Etiquetas")
+                } footer: {
+                    Text("Las etiquetas son tuyas: «boda», «para abrir», «cierre», «pedidas»… Después filtras por ellas o las buscas escribiendo #boda.")
+                }
+            }
+            .navigationTitle(track.title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancelar") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Guardar") {
+                        addTag()
+                        model.label(track, genre: genre, tags: tags)
+                        dismiss()
+                    }
+                }
+            }
+            .onAppear {
+                genre = track.genre ?? ""
+                tags = track.tags
+            }
+        }
+        .preferredColorScheme(.dark)
+    }
+
+    /// The library's tags and the ones just typed here.
+    private var choices: [String] {
+        var all = model.library.tags
+        for tag in tags where !all.contains(where: { same($0, tag) }) { all.append(tag) }
+        return all
+    }
+
+    private func same(_ a: String, _ b: String) -> Bool {
+        a.compare(b, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame
+    }
+
+    private func has(_ tag: String) -> Bool {
+        tags.contains { same($0, tag) }
+    }
+
+    private func addTag() {
+        let tag = TrackFilter.cleaned(newTag)
+        newTag = ""
+        guard !tag.isEmpty, !has(tag) else { return }
+        tags.append(tag)
     }
 }

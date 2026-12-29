@@ -141,6 +141,16 @@
         }
       }
     },
+    "%lld pistas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld tracks"
+          }
+        }
+      }
+    },
     "%lld por ciento": {
       "localizations": {
         "en": {
@@ -657,6 +667,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Recently added"
+          }
+        }
+      }
+    },
+    "Añadir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add"
           }
         }
       }
@@ -1251,6 +1271,16 @@
         }
       }
     },
+    "Cerca del tempo del deck %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Near the tempo of deck %@"
+          }
+        }
+      }
+    },
     "Cerrar": {
       "localizations": {
         "en": {
@@ -1367,6 +1397,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Compatible with %@"
+          }
+        }
+      }
+    },
+    "Compatibles con el deck %@ (%@)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compatible with deck %@ (%@)"
           }
         }
       }
@@ -1631,6 +1671,46 @@
         }
       }
     },
+    "Cualquier etiqueta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Any tag"
+          }
+        }
+      }
+    },
+    "Cualquier género": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Any genre"
+          }
+        }
+      }
+    },
+    "Cualquier tempo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Any tempo"
+          }
+        }
+      }
+    },
+    "Cualquier tonalidad": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Any key"
+          }
+        }
+      }
+    },
     "Cuando no se puede mezclar al compás": {
       "localizations": {
         "en": {
@@ -1837,6 +1917,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unplug the controller's cable from the iPad and plug it back in."
+          }
+        }
+      }
+    },
+    "Desde %@ BPM": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From %@ BPM"
           }
         }
       }
@@ -2431,6 +2521,16 @@
         }
       }
     },
+    "Eliminar lista inteligente": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete smart list"
+          }
+        }
+      }
+    },
     "Eliminar pista y archivo": {
       "localizations": {
         "en": {
@@ -2791,6 +2891,26 @@
         }
       }
     },
+    "Etiqueta nueva": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New tag"
+          }
+        }
+      }
+    },
+    "Etiquetas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tags"
+          }
+        }
+      }
+    },
     "Evento": {
       "localizations": {
         "en": {
@@ -3111,6 +3231,16 @@
         }
       }
     },
+    "Guarda esta búsqueda y estos filtros. La lista se llena sola con todo lo que los cumpla, también con la música que añadas después.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saves this search and these filters. The list fills itself with everything that meets them, including music you add later."
+          }
+        }
+      }
+    },
     "Guardado: cada bloque es ahora una playlist de la biblioteca.": {
       "localizations": {
         "en": {
@@ -3141,12 +3271,42 @@
         }
       }
     },
+    "Guardar como lista": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save as list"
+          }
+        }
+      }
+    },
     "Guardar o enviar la copia": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Save or send the backup"
+          }
+        }
+      }
+    },
+    "Género": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genre"
+          }
+        }
+      }
+    },
+    "Género y etiquetas…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genre and tags…"
           }
         }
       }
@@ -3167,6 +3327,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "At least four different tracks are needed in the library."
+          }
+        }
+      }
+    },
+    "Hasta %@ BPM": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up to %@ BPM"
           }
         }
       }
@@ -3621,6 +3791,16 @@
         }
       }
     },
+    "Las etiquetas son tuyas: «boda», «para abrir», «cierre», «pedidas»… Después filtras por ellas o las buscas escribiendo #boda.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tags are your own: “wedding”, “opener”, “closer”, “requests”… Then filter by them, or find them by typing #wedding."
+          }
+        }
+      }
+    },
     "Las grabaciones se guardan en la carpeta Grabaciones de la app, visible en Archivos.": {
       "localizations": {
         "en": {
@@ -3697,6 +3877,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Licenses"
+          }
+        }
+      }
+    },
+    "Lista inteligente": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smart list"
+          }
+        }
+      }
+    },
+    "Listas inteligentes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smart lists"
           }
         }
       }
@@ -3971,6 +4171,16 @@
         }
       }
     },
+    "Mayores (B)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Major (B)"
+          }
+        }
+      }
+    },
     "Media": {
       "localizations": {
         "en": {
@@ -3997,6 +4207,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Measure room"
+          }
+        }
+      }
+    },
+    "Menores (A)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minor (A)"
           }
         }
       }
@@ -4371,6 +4591,26 @@
         }
       }
     },
+    "Ninguna pista cumple esta lista ahora mismo. Se llenará sola cuando alguna lo haga.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No track meets this list right now. It will fill itself when one does."
+          }
+        }
+      }
+    },
+    "Ninguna pista tiene género todavía. Mantén pulsada una pista para ponérselo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No track has a genre yet. Touch and hold a track to give it one."
+          }
+        }
+      }
+    },
     "Nivel derecho, deck %@": {
       "localizations": {
         "en": {
@@ -4707,6 +4947,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Normal"
+          }
+        }
+      }
+    },
+    "Nueva lista inteligente": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New smart list"
           }
         }
       }
@@ -5681,6 +5931,16 @@
         }
       }
     },
+    "Quitar filtros": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear filters"
+          }
+        }
+      }
+    },
     "Quitar las fotos": {
       "localizations": {
         "en": {
@@ -6217,6 +6477,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Recorded sessions"
+          }
+        }
+      }
+    },
+    "Si el archivo lo trae escrito, la app lo lee sola. Aquí puedes cambiarlo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If the file has it written, the app reads it by itself. You can change it here."
           }
         }
       }
@@ -6811,6 +7081,16 @@
         }
       }
     },
+    "Todavía no hay etiquetas. Mantén pulsada una pista para ponerle las tuyas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are no tags yet. Touch and hold a track to give it yours."
+          }
+        }
+      }
+    },
     "Todo": {
       "localizations": {
         "en": {
@@ -6941,12 +7221,12 @@
         }
       }
     },
-    "Título, artista, BPM o tonalidad": {
+    "Título, artista, género, #etiqueta, 120-128…": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Title, artist, BPM or key"
+            "value": "Title, artist, genre, #tag, 120-128…"
           }
         }
       }
