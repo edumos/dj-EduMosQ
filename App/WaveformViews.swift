@@ -42,7 +42,7 @@ enum WaveformRenderer {
         Color(red: 0.2, green: 0.85, blue: 0.85), Color(red: 0.3, green: 0.55, blue: 1.0),
         Color(red: 0.7, green: 0.45, blue: 1.0), Color(red: 1.0, green: 0.45, blue: 0.8),
     ]
-    static let loopColor = Neon.lime
+    static var loopColor: Color { Neon.lime }
 
     static func hotCueColor(_ pad: Int) -> Color {
         hotCueColors[pad % hotCueColors.count]

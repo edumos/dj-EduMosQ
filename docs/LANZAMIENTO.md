@@ -272,6 +272,9 @@ revisaron el uso del modelo y no ven problema.
       voces ni dos bajos a la vez y al terminar las dos canciones quedan enteras.
 - [ ] Efectos al ritmo sobre el video, vídeo para redes con fotos de fondo y
       «Cargar sola la ganadora» en la votación.
+- [ ] Aspectos (engranaje → Aspecto): los cinco se leen bien en todas las
+      pantallas, los decks A y B se distinguen entre sí y de los avisos, la
+      ventana se cierra al elegir y la música no se corta.
 
 ## Material de la tienda
 

@@ -150,6 +150,6 @@ private struct ChannelStrip: View {
 }
 
 enum DeckTint {
-    static let a = Neon.cyan
-    static let b = Neon.magenta
+    static var a: Color { Neon.cyan }
+    static var b: Color { Neon.magenta }
 }

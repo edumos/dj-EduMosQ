@@ -21,6 +21,7 @@ final class AppModel {
     let safety = SafetyController()
     let night = NightPlanController()
     let stemShow = StemShowController()
+    let skins = SkinController()
     private var isAttached = false
 
     /// Connects the parts to each other. Safe to call more than once.
@@ -91,35 +92,13 @@ struct CabinaApp: App {
     private let model = AppModel.shared
 
     init() {
-        // Segmented pickers follow the theme everywhere.
-        let segmented = UISegmentedControl.appearance()
-        segmented.selectedSegmentTintColor = UIColor(Neon.violet)
-        segmented.setTitleTextAttributes([.foregroundColor: UIColor.black], for: .selected)
-        segmented.setTitleTextAttributes([.foregroundColor: UIColor(white: 0.78, alpha: 1)], for: .normal)
-
-        // Navigation bars: dark glass with instrument lettering.
-        let bar = UINavigationBarAppearance()
-        bar.configureWithTransparentBackground()
-        bar.backgroundColor = UIColor(Neon.background).withAlphaComponent(0.88)
-        bar.shadowColor = UIColor(Neon.cyan).withAlphaComponent(0.35)
-        let lettering: [NSAttributedString.Key: Any] = [
-            .font: UIFont.monospacedSystemFont(ofSize: 15, weight: .bold),
-            .kern: 2.5,
-            .foregroundColor: UIColor(Neon.ice),
-        ]
-        bar.titleTextAttributes = lettering
-        bar.largeTitleTextAttributes = lettering.merging([
-            .font: UIFont.monospacedSystemFont(ofSize: 28, weight: .heavy),
-        ]) { _, new in new }
-        let navigation = UINavigationBar.appearance()
-        navigation.standardAppearance = bar
-        navigation.compactAppearance = bar
-        navigation.scrollEdgeAppearance = bar
+        SkinController.dressSystemControls()
     }
 
     var body: some Scene {
         WindowGroup {
-            MixScreen()
+            Skinned { MixScreen() }
+                .environment(model.skins)
                 .environment(model.mixer)
                 .environment(model.library)
                 .environment(model.controllers)
@@ -137,7 +116,6 @@ struct CabinaApp: App {
                 .modifier(KeepsScreenAwake())
                 .overlay { BootSequence() }
                 .preferredColorScheme(.dark)
-                .tint(Neon.violet)
         }
     }
 }

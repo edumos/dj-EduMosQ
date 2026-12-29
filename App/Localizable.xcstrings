@@ -521,6 +521,26 @@
         }
       }
     },
+    "Aspecto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look"
+          }
+        }
+      }
+    },
+    "Atardecer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunset"
+          }
+        }
+      }
+    },
     "Atrás": {
       "localizations": {
         "en": {
@@ -1031,6 +1051,16 @@
         }
       }
     },
+    "Cambia los colores y la forma de toda la app. Al elegir uno, esta ventana se cierra para que lo veas; la música no se interrumpe.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes the colours and shapes of the whole app. When you pick one, this window closes so you can see it; the music does not stop."
+          }
+        }
+      }
+    },
     "Cambiar fotos (%lld)": {
       "localizations": {
         "en": {
@@ -1297,6 +1327,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Club"
+          }
+        }
+      }
+    },
+    "Club neón": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neon club"
           }
         }
       }
@@ -2671,6 +2711,16 @@
         }
       }
     },
+    "Esmeralda": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emerald"
+          }
+        }
+      }
+    },
     "Espacio libre: %@": {
       "localizations": {
         "en": {
@@ -3047,6 +3097,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Graduation"
+          }
+        }
+      }
+    },
+    "Grafito": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Graphite"
           }
         }
       }
@@ -4777,6 +4837,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Order by tempo, key and energy"
+          }
+        }
+      }
+    },
+    "Oro negro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Black gold"
           }
         }
       }

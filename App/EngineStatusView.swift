@@ -154,6 +154,14 @@ struct EngineStatusView: View {
                 }
 
                 Section {
+                    SkinPicker()
+                } header: {
+                    HUDHeader("Aspecto")
+                } footer: {
+                    Text("Cambia los colores y la forma de toda la app. Al elegir uno, esta ventana se cierra para que lo veas; la música no se interrumpe.")
+                }
+
+                Section {
                     Toggle("Separar batería, bajo y voz al cargar", isOn: Binding(
                         get: { mixer.preparesStems },
                         set: { mixer.setPreparesStems($0) }

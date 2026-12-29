@@ -813,6 +813,19 @@
           ]
         },
         {
+          "title": "Cambiar el aspecto de la app",
+          "steps": [
+            "Toca el engranaje y baja hasta «Aspecto».",
+            "Elige uno de los cinco: Club neón, Atardecer, Esmeralda, Oro negro o Grafito.",
+            "La ventana se cierra y toda la app cambia de colores. La música sigue sonando."
+          ],
+          "tips": [
+            "Atardecer y Grafito tienen las esquinas redondeadas; los demás, cortadas.",
+            "En todos, el verde significa encendido, el amarillo o naranja aviso y el rojo peligro.",
+            "La app recuerda el aspecto elegido la próxima vez que la abras."
+          ]
+        },
+        {
           "title": "Modo actuación",
           "steps": [
             "Toca Actuación en la barra de abajo.",

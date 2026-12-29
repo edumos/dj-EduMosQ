@@ -4,27 +4,34 @@ import SwiftUI
 /// cut corners and instrument readouts. Every colour and shared surface comes
 /// from here, so the whole app changes in one place.
 enum Neon {
-    static let background = Color(red: 0.02, green: 0.027, blue: 0.05)
-    static let panelTop = Color(red: 0.04, green: 0.075, blue: 0.115)
-    static let panelBottom = Color(red: 0.028, green: 0.05, blue: 0.085)
-    /// Backdrop of sheets.
-    static let sheet = Color(red: 0.03, green: 0.05, blue: 0.085)
-    /// Recessed areas: waveforms, fader grooves, unlit meters.
-    static let well = Color(red: 0.012, green: 0.02, blue: 0.04)
-    static let groove = Color(red: 0.09, green: 0.17, blue: 0.24)
+    /// The look in use. Changed only by `SkinController`, on the main thread.
+    nonisolated(unsafe) static var skin = Skin.saved {
+        didSet { palette = skin.palette }
+    }
+    nonisolated(unsafe) private static var palette = Skin.saved.palette
 
-    static let cyan = Color(red: 0.13, green: 0.89, blue: 1.0)
-    static let magenta = Color(red: 1.0, green: 0.24, blue: 0.83)
-    static let violet = Color(red: 0.62, green: 0.42, blue: 1.0)
-    static let lime = Color(red: 0.61, green: 1.0, blue: 0.29)
-    static let amber = Color(red: 1.0, green: 0.69, blue: 0.13)
-    static let red = Color(red: 1.0, green: 0.3, blue: 0.42)
+    static var background: Color { palette.background }
+    static var panelTop: Color { palette.panelTop }
+    static var panelBottom: Color { palette.panelBottom }
+    /// Backdrop of sheets.
+    static var sheet: Color { palette.sheet }
+    /// Recessed areas: waveforms, fader grooves, unlit meters.
+    static var well: Color { palette.well }
+    static var groove: Color { palette.groove }
+
+    /// The names are those of the first look; each look gives them its own colours.
+    static var cyan: Color { palette.deckA }
+    static var magenta: Color { palette.deckB }
+    static var violet: Color { palette.accent }
+    static var lime: Color { palette.on }
+    static var amber: Color { palette.warning }
+    static var red: Color { palette.danger }
     /// Neutral light, for controls that belong to neither deck.
-    static let ice = Color(red: 0.86, green: 0.9, blue: 1.0)
+    static var ice: Color { palette.neutral }
 }
 
 /// A rectangle with two opposite corners cut off, the shape of every panel
-/// and button.
+/// and button. Looks with round corners get those instead.
 struct Chamfer: InsettableShape {
     var cut: CGFloat = 14
     /// Cut the top-right and bottom-left corners instead of the other two.
@@ -34,6 +41,9 @@ struct Chamfer: InsettableShape {
     func path(in rect: CGRect) -> Path {
         let box = rect.insetBy(dx: insetAmount, dy: insetAmount)
         let size = max(min(cut, min(box.width, box.height) / 2), 0)
+        if Neon.skin.isRounded {
+            return Path(roundedRect: box, cornerRadius: size * 0.8, style: .continuous)
+        }
         var path = Path()
         if mirrored {
             path.move(to: CGPoint(x: box.minX, y: box.minY))

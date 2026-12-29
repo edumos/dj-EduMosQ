@@ -813,6 +813,19 @@
           ]
         },
         {
+          "title": "Changing the look of the app",
+          "steps": [
+            "Tap the gear and scroll down to “Look”.",
+            "Pick one of the five: Neon club, Sunset, Emerald, Black gold or Graphite.",
+            "The window closes and the whole app changes colour. The music keeps playing."
+          ],
+          "tips": [
+            "Sunset and Graphite have round corners; the others have cut ones.",
+            "In all of them green means on, yellow or orange means a warning, and red means danger.",
+            "The app remembers the look you chose the next time you open it."
+          ]
+        },
+        {
           "title": "Performance mode",
           "steps": [
             "Tap Performance in the bar at the bottom.",
