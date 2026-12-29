@@ -280,6 +280,13 @@ revisaron el uso del modelo y no ven problema.
       inteligente, cerrarla y abrirla, y ver que una pista nueva entra sola.
       Mirar si los géneros de los archivos se leen solos y si la barra de
       filtros cabe y no tapa la primera pista.
+- [ ] Controladoras: la Hercules sigue con su mapeo tras actualizar (y con
+      los cambios que tuviera). Asistente de mapeo de principio a fin; un
+      fader que se sigue moviendo no se queda con el paso siguiente; invertir
+      un fader; recorrido del plato. Los mapeos de Pioneer DDJ-FLX4 y DDJ-400,
+      Numark Mixtrack Pro FX y Platinum FX y Reloop Ready y Buddy no se han
+      probado en ningún aparato: hace falta alguien que tenga cada uno
+      (nombre con que se presenta al iPad, sentido del tempo, plato, luces).
 
 ## Material de la tienda
 

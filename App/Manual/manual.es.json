@@ -718,7 +718,7 @@
       "id": "controladora",
       "icon": "dial.medium",
       "title": "Usar una controladora",
-      "summary": "Conectar una Hercules Inpulse 300 y otros controladores MIDI.",
+      "summary": "Conectar una Hercules, Pioneer DJ, Numark, Reloop u otro controlador MIDI.",
       "topics": [
         {
           "title": "Conectarla",
@@ -738,7 +738,40 @@
           "steps": [
             "Abre el engranaje y entra en «Controlador MIDI».",
             "En Dispositivos debe aparecer tu controladora.",
-            "Pulsa un botón: arriba verás qué mandó y a qué función va."
+            "Pulsa un botón: arriba verás qué mandó y a qué función va.",
+            "En «Mapeo» verás qué mapeo usa. Cada controladora guarda el suyo y la app lo elige sola al conectarla."
+          ]
+        },
+        {
+          "title": "Qué controladoras funcionan",
+          "intro": "Cualquier controladora que el iPad reconozca como MIDI por USB. Para algunas hay un mapeo listo; las demás se mapean con el asistente en unos minutos.",
+          "steps": [
+            "Hercules DJControl Inpulse 300: mapeo listo y probado.",
+            "Pioneer DJ DDJ-FLX4 y DDJ-400: mapeo listo, hecho con la lista MIDI oficial del fabricante.",
+            "Numark Mixtrack Pro FX y Platinum FX, Reloop Ready y Buddy: mapeo listo, hecho con mapeos públicos de otros programas.",
+            "Cualquier otra: usa el asistente de mapeo."
+          ],
+          "warning": "Solo el mapeo de la Hercules se ha probado con el aparato. Los demás salen marcados «sin probar»: repasa cada control con una canción antes de una fiesta y corrige lo que haga falta.",
+          "tips": [
+            "Si tu controladora tiene mapeo listo pero la app no lo elige sola, tócalo en «Usar un mapeo listo».",
+            "En las Numark y las Reloop los pads son siempre hot cues, y con SHIFT los borran.",
+            "No funcionan los equipos que no son MIDI por USB, ni los que exigen el desbloqueo de su propio programa."
+          ]
+        },
+        {
+          "title": "Asistente: mapear cualquier controladora",
+          "intro": "El asistente te pide un control cada vez. Lo mueves o lo pulsas y pasa al siguiente.",
+          "steps": [
+            "Abre el engranaje → «Controlador MIDI» y toca «Asistente: mapear paso a paso».",
+            "Haz lo que pide la pantalla: pulsar un botón, mover un fader de un extremo al otro o girar el plato despacio hacia la derecha.",
+            "Si tu controladora no tiene ese control, toca «Mi controladora no lo tiene».",
+            "Al terminar, prueba todo con una canción."
+          ],
+          "tips": [
+            "Suelta cada control antes de tocar el siguiente.",
+            "Si el fader de tempo o el crossfader van al revés, desliza su fila en la lista y toca «Invertir».",
+            "Si al hacer scratch la pista se mueve más o menos que tu mano, ajusta «Recorrido del plato al hacer scratch».",
+            "«Botón SHIFT» solo hace falta si tu controladora deja esa tecla a la app: asígnalo y lo que aprendas con SHIFT pulsado queda como segunda función."
           ]
         },
         {
@@ -746,7 +779,7 @@
           "steps": [
             "En «Controlador MIDI», toca la función que quieres asignar.",
             "Pulsa o mueve el control de la controladora.",
-            "Queda asignado. Para volver a como estaba, toca «Restaurar el mapeo de la Hercules Inpulse 300»."
+            "Queda asignado. Para volver a como estaba, toca «Restaurar el mapeo de…» con el nombre de tu controladora."
           ]
         },
         {
@@ -940,7 +973,7 @@
     },
     {
       "q": "La controladora no hace nada.",
-      "a": "Abre el engranaje → Controlador MIDI. Si no aparece en Dispositivos, revisa el cable y la corriente del hub. Si aparece, pulsa un botón y mira qué llega."
+      "a": "Abre el engranaje → Controlador MIDI. Si no aparece en Dispositivos, revisa el cable y la corriente del hub. Si aparece, pulsa un botón y mira qué llega. Si llega pero pone «sin asignar», esa controladora no tiene mapeo: usa el asistente o elige uno listo."
     },
     {
       "q": "¿Dónde están mis grabaciones?",

@@ -718,7 +718,7 @@
       "id": "controladora",
       "icon": "dial.medium",
       "title": "Using a controller",
-      "summary": "Connecting a Hercules Inpulse 300 and other MIDI controllers.",
+      "summary": "Connecting a Hercules, Pioneer DJ, Numark, Reloop or other MIDI controller.",
       "topics": [
         {
           "title": "Connecting it",
@@ -738,7 +738,40 @@
           "steps": [
             "Open the gear button and go into “MIDI controller”.",
             "Your controller should appear under Devices.",
-            "Press a button: at the top you will see what it sent and which function it goes to."
+            "Press a button: at the top you will see what it sent and which function it goes to.",
+            "Under “Mapping” you will see which mapping it uses. Each controller keeps its own and the app picks it by itself when you plug it in."
+          ]
+        },
+        {
+          "title": "Which controllers work",
+          "intro": "Any controller the iPad recognises as USB MIDI. Some have a ready-made mapping; the rest are mapped with the assistant in a few minutes.",
+          "steps": [
+            "Hercules DJControl Inpulse 300: ready-made mapping, tested.",
+            "Pioneer DJ DDJ-FLX4 and DDJ-400: ready-made mapping, built from the maker's official MIDI list.",
+            "Numark Mixtrack Pro FX and Platinum FX, Reloop Ready and Buddy: ready-made mapping, built from public mappings for other programs.",
+            "Any other: use the mapping assistant."
+          ],
+          "warning": "Only the Hercules mapping has been tried on the device. The others are marked “untested”: go through every control with a song before a party and correct what needs it.",
+          "tips": [
+            "If your controller has a ready-made mapping but the app does not pick it by itself, tap it under “Use a ready-made mapping”.",
+            "On the Numark and Reloop models the pads are always hot cues, and with SHIFT they clear them.",
+            "Devices that are not USB MIDI do not work, nor those that require unlocking by their own program."
+          ]
+        },
+        {
+          "title": "Assistant: mapping any controller",
+          "intro": "The assistant asks for one control at a time. You move or press it and it goes on to the next.",
+          "steps": [
+            "Open the gear button → “MIDI controller” and tap “Assistant: map step by step”.",
+            "Do what the screen asks: press a button, move a fader from one end to the other, or turn the platter slowly to the right.",
+            "If your controller does not have that control, tap “My controller does not have it”.",
+            "When it finishes, try everything with a song."
+          ],
+          "tips": [
+            "Let go of each control before touching the next.",
+            "If the tempo fader or the crossfader works backwards, swipe its row in the list and tap “Invert”.",
+            "If the track moves more or less than your hand when scratching, adjust “Platter travel when scratching”.",
+            "“SHIFT button” is only needed if your controller leaves that key to the app: assign it, and whatever you learn while holding SHIFT becomes a second function."
           ]
         },
         {
@@ -746,7 +779,7 @@
           "steps": [
             "In “MIDI controller”, tap the function you want to assign.",
             "Press or move the control on the controller.",
-            "It is now assigned. To go back to how it was, tap “Restore the Hercules Inpulse 300 mapping”."
+            "It is now assigned. To go back to how it was, tap “Restore the mapping of…” with your controller's name."
           ]
         },
         {
@@ -940,7 +973,7 @@
     },
     {
       "q": "The controller does nothing.",
-      "a": "Open the gear button → MIDI controller. If it does not appear under Devices, check the cable and the hub's power. If it does appear, press a button and see what arrives."
+      "a": "Open the gear button → MIDI controller. If it does not appear under Devices, check the cable and the hub's power. If it does appear, press a button and see what arrives. If it arrives but says “not assigned”, that controller has no mapping: use the assistant or pick a ready-made one."
     },
     {
       "q": "Where are my recordings?",

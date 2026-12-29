@@ -1,6 +1,16 @@
 {
   "sourceLanguage": "es",
   "strings": {
+    "%@ (sin probar)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (untested)"
+          }
+        }
+      }
+    },
     "%@ canciones analizadas": {
       "localizations": {
         "en": {
@@ -411,6 +421,16 @@
         }
       }
     },
+    "Ajustes de la controladora": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controller settings"
+          }
+        }
+      }
+    },
     "Ajustes y estado del motor de audio": {
       "localizations": {
         "en": {
@@ -521,12 +541,32 @@
         }
       }
     },
+    "Asistente de mapeo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapping assistant"
+          }
+        }
+      }
+    },
     "Asistente de transición. %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Transition assistant. %@"
+          }
+        }
+      }
+    },
+    "Asistente: mapear paso a paso": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assistant: map step by step"
           }
         }
       }
@@ -951,6 +991,36 @@
         }
       }
     },
+    "Borrar todo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear everything"
+          }
+        }
+      }
+    },
+    "Borrar todo el mapeo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear the whole mapping"
+          }
+        }
+      }
+    },
+    "Botón SHIFT": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SHIFT button"
+          }
+        }
+      }
+    },
     "Brindis": {
       "localizations": {
         "en": {
@@ -1001,6 +1071,16 @@
         }
       }
     },
+    "CENTRO": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CENTRE"
+          }
+        }
+      }
+    },
     "CONTROLADORES": {
       "localizations": {
         "en": {
@@ -1037,6 +1117,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "CUE MIX"
+          }
+        }
+      }
+    },
+    "Cada controladora guarda su propio mapeo y la app lo elige sola al conectarla. Para cambiar un control, toca una función de la lista y luego mueve o pulsa el control. Desliza una fila para quitarla o para invertir un fader.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each controller keeps its own mapping and the app picks it by itself when you plug it in. To change a control, tap a function in the list and then move or press the control. Swipe a row to remove it or to invert a fader."
           }
         }
       }
@@ -1441,6 +1531,16 @@
         }
       }
     },
+    "Con la mano sobre el plato, gíralo despacio hacia la derecha.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With your hand on the platter, turn it slowly to the right."
+          }
+        }
+      }
+    },
     "Con las dos pistas sonando, consigue que los golpes coincidan y aguanta 16 beats seguidos. Empuja o frena una pista arrastrando su waveform.": {
       "localizations": {
         "en": {
@@ -1527,6 +1627,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "MIDI controller"
+          }
+        }
+      }
+    },
+    "Controladora mapeada": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controller mapped"
           }
         }
       }
@@ -1827,6 +1937,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Front camera"
+          }
+        }
+      }
+    },
+    "DECK A · lado izquierdo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DECK A · left side"
+          }
+        }
+      }
+    },
+    "DECK B · lado derecho": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DECK B · right side"
           }
         }
       }
@@ -2841,6 +2971,16 @@
         }
       }
     },
+    "Esta controladora no tiene mapeo todavía. Usa el asistente o elige uno listo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This controller has no mapping yet. Use the assistant or pick a ready-made one."
+          }
+        }
+      }
+    },
     "Esta pista no tiene rejilla de compás: mezcla de oído.": {
       "localizations": {
         "en": {
@@ -3161,6 +3301,26 @@
         }
       }
     },
+    "Gira despacio hacia la derecha la rueda de buscar canciones.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slowly turn the song browsing knob to the right."
+          }
+        }
+      }
+    },
+    "Gira el plato despacio hacia la derecha empujándolo solo por el borde.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn the platter slowly to the right, pushing it by its edge only."
+          }
+        }
+      }
+    },
     "Graba con REC al menos tres mezclas hechas a mano para que aprenda tu estilo.": {
       "localizations": {
         "en": {
@@ -3311,6 +3471,16 @@
         }
       }
     },
+    "Gíralo despacio hacia la derecha.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn it slowly to the right."
+          }
+        }
+      }
+    },
     "HI": {
       "localizations": {
         "en": {
@@ -3457,6 +3627,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Loop start, deck %@"
+          }
+        }
+      }
+    },
+    "Invertir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invert"
           }
         }
       }
@@ -4151,6 +4331,26 @@
         }
       }
     },
+    "Mapeo propio": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Own mapping"
+          }
+        }
+      }
+    },
+    "Mapeo sin probar en la controladora real. Compruébalo antes de una fiesta.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapping not tried on the real controller. Check it before a party."
+          }
+        }
+      }
+    },
     "Mar de luces": {
       "localizations": {
         "en": {
@@ -4331,6 +4531,16 @@
         }
       }
     },
+    "Mi controladora no lo tiene": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My controller does not have it"
+          }
+        }
+      }
+    },
     "Midiendo la sala: sonará ruido unos segundos. Guarda silencio.": {
       "localizations": {
         "en": {
@@ -4447,6 +4657,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Audio engine running"
+          }
+        }
+      }
+    },
+    "Mueve el control de un extremo al otro.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move the control from one end to the other."
           }
         }
       }
@@ -4607,6 +4827,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "No track has a genre yet. Touch and hold a track to give it one."
+          }
+        }
+      }
+    },
+    "Ningún control hará nada hasta que lo asignes de nuevo o elijas un mapeo listo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No control will do anything until you assign it again or pick a ready-made mapping."
           }
         }
       }
@@ -5251,16 +5481,6 @@
         }
       }
     },
-    "Para cambiar un control, toca una función de la lista y luego mueve o pulsa el control.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "To change a control, tap a function in the list and then move or press the control."
-          }
-        }
-      }
-    },
     "Para empezar, abre la biblioteca y elige Automix en la lista que quieras.": {
       "localizations": {
         "en": {
@@ -5337,6 +5557,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mix into the next track now"
+          }
+        }
+      }
+    },
+    "Paso %lld de %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step %lld of %lld"
           }
         }
       }
@@ -5591,6 +5821,16 @@
         }
       }
     },
+    "Pon la mano sobre el plato, sin girarlo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Put your hand on the platter, without turning it."
+          }
+        }
+      }
+    },
     "Pone la voz de este deck sobre la música del otro": {
       "localizations": {
         "en": {
@@ -5811,6 +6051,36 @@
         }
       }
     },
+    "Pulsa SHIFT…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press SHIFT…"
+          }
+        }
+      }
+    },
+    "Pulsa el botón.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press the button."
+          }
+        }
+      }
+    },
+    "Pulsa ese pad, con los pads en modo HOT CUE.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press that pad, with the pads in HOT CUE mode."
+          }
+        }
+      }
+    },
     "Pulsa o mueve un control.": {
       "localizations": {
         "en": {
@@ -5967,6 +6237,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reception"
+          }
+        }
+      }
+    },
+    "Recorrido del plato al hacer scratch": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Platter travel when scratching"
           }
         }
       }
@@ -6181,12 +6461,12 @@
         }
       }
     },
-    "Restaurar el mapeo de la Hercules Inpulse 300": {
+    "Restaurar el mapeo de %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Restore the Hercules Inpulse 300 mapping"
+            "value": "Restore the mapping of %@"
           }
         }
       }
@@ -6237,6 +6517,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "SECTION"
+          }
+        }
+      }
+    },
+    "SHIFT: solo hace falta en las controladoras que dejan esa tecla a la app. Con SHIFT asignado, lo que aprendas manteniéndolo pulsado queda como segunda función. Plato: súbelo si la pista se mueve menos que tu mano, bájalo si se mueve más.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SHIFT: only needed on controllers that leave that key to the app. With SHIFT assigned, whatever you learn while holding it becomes a second function. Platter: raise it if the track moves less than your hand, lower it if it moves more."
           }
         }
       }
@@ -6387,6 +6677,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sampler %lld, %@"
+          }
+        }
+      }
+    },
+    "Se asignaron %@ controles. Pruébalos con una canción antes de una fiesta; cualquiera se puede cambiar después en la lista.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ controls were assigned. Try them with a song before a party; any of them can be changed later in the list."
           }
         }
       }
@@ -7251,6 +7551,16 @@
         }
       }
     },
+    "Usar un mapeo listo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use a ready-made mapping"
+          }
+        }
+      }
+    },
     "VOTA LA SIGUIENTE": {
       "localizations": {
         "en": {
@@ -7827,6 +8137,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "“Keep the screen on” is on."
+          }
+        }
+      }
+    },
+    "¿Borrar todo el mapeo de esta controladora?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear the whole mapping of this controller?"
           }
         }
       }

@@ -14,8 +14,13 @@ final class ControllerCoordinator {
     private(set) var deviceNames: [String] = []
     private(set) var isAvailable = false
     private(set) var mapping = ControllerMapping.herculesInpulse300
+    /// The controller the mapping in use belongs to. Stays after it is
+    /// unplugged, so its mapping can still be looked at.
+    private(set) var activeDevice: String?
     /// The function waiting for the user to move a control, while learning.
     private(set) var learning: ControlBinding?
+    /// Waiting for the user to press the controller's SHIFT button.
+    private(set) var isLearningShift = false
     /// True for a moment after the browse knob moves, to show what is selected.
     private(set) var showsBrowseSelection = false
     /// The last thing the controller sent and what the app took it for, to
@@ -31,14 +36,27 @@ final class ControllerCoordinator {
     @ObservationIgnored private var browseGeneration = 0
     @ObservationIgnored private var tempoTakeover: [Int: SoftTakeover] = [:]
 
+    /// The mappings the user has changed, by the name of their controller.
+    @ObservationIgnored private var ownMappings: [String: ControllerMapping] = [:]
+    /// The one mapping earlier versions kept, from when there was only the Hercules.
+    @ObservationIgnored private var earlierMapping: ControllerMapping?
+    /// The control learned last and when it last sent something: while it
+    /// keeps moving it must not take the next function as well.
+    @ObservationIgnored private var lastLearned: (id: ControlID, seen: Date)?
+
     private static let mappingKey = "controllerMapping"
+    private static let mappingsKey = "controllerMappings"
+    private static let herculesID = "hercules-inpulse-300"
 
     init() {
-        let saved = UserDefaults.standard.data(forKey: Self.mappingKey)
+        let defaults = UserDefaults.standard
+        earlierMapping = defaults.data(forKey: Self.mappingKey)
             .flatMap { try? JSONDecoder().decode(ControllerMapping.self, from: $0) }
-        if let saved {
-            mapping = saved
-            translator.mapping = saved
+        ownMappings = defaults.data(forKey: Self.mappingsKey)
+            .flatMap { try? JSONDecoder().decode([String: ControllerMapping].self, from: $0) } ?? [:]
+        if let earlierMapping {
+            mapping = earlierMapping
+            translator.mapping = earlierMapping
         }
     }
 
@@ -54,6 +72,7 @@ final class ControllerCoordinator {
             MainActor.assumeIsolated {
                 self?.deviceNames = names
                 self?.lightStates.removeAll() // a newly attached controller needs every light sent
+                self?.chooseDevice()
             }
         }
         isAvailable = connection.start()
@@ -65,12 +84,51 @@ final class ControllerCoordinator {
 
     // MARK: - Mapping
 
-    private func setMapping(_ new: ControllerMapping) {
+    /// The ready-made mapping for the controller in use, if there is one.
+    var preset: ControllerPreset? {
+        activeDevice.flatMap(ControllerPreset.preset(forDevice:))
+    }
+
+    /// The mapping in use is a ready-made one nobody has tried on the real controller.
+    var isUntested: Bool {
+        guard let preset = ControllerPreset.preset(named: mapping.name) else { return false }
+        return !preset.isTested
+    }
+
+    /// Each controller gets its own mapping: the one the user changed for it,
+    /// else the ready-made one for its model, else an empty one to fill in.
+    private func chooseDevice() {
+        let known = deviceNames.first { ownMappings[$0] != nil || ControllerPreset.preset(forDevice: $0) != nil }
+        guard let device = known ?? deviceNames.first, device != activeDevice else { return }
+        activeDevice = device
+        cancelLearning()
+        if let own = ownMappings[device] {
+            use(own)
+        } else if let preset = ControllerPreset.preset(forDevice: device) {
+            use(preset.id == Self.herculesID ? earlierMapping ?? preset.mapping : preset.mapping)
+        } else {
+            use(ControllerMapping(name: device))
+        }
+    }
+
+    private func use(_ new: ControllerMapping) {
         mapping = new
         translator.mapping = new
         lightStates.removeAll()
-        if let data = try? JSONEncoder().encode(new) {
-            UserDefaults.standard.set(data, forKey: Self.mappingKey)
+        tempoTakeover.removeAll()
+    }
+
+    private func setMapping(_ new: ControllerMapping) {
+        use(new)
+        let defaults = UserDefaults.standard
+        if let activeDevice {
+            ownMappings[activeDevice] = new
+            if let data = try? JSONEncoder().encode(ownMappings) {
+                defaults.set(data, forKey: Self.mappingsKey)
+            }
+        } else if let data = try? JSONEncoder().encode(new) {
+            earlierMapping = new
+            defaults.set(data, forKey: Self.mappingKey)
         }
     }
 
@@ -81,11 +139,18 @@ final class ControllerCoordinator {
     }
 
     func beginLearning(_ binding: ControlBinding) {
+        isLearningShift = false
         learning = binding
+    }
+
+    func beginLearningShift() {
+        learning = nil
+        isLearningShift = true
     }
 
     func cancelLearning() {
         learning = nil
+        isLearningShift = false
     }
 
     func clear(_ binding: ControlBinding) {
@@ -94,9 +159,35 @@ final class ControllerCoordinator {
         setMapping(changed)
     }
 
+    func invert(_ binding: ControlBinding) {
+        var changed = mapping
+        changed.invert(binding)
+        setMapping(changed)
+    }
+
+    /// How much track one step of the wheel moves while scratching.
+    func setJogSecondsPerStep(_ seconds: Double) {
+        var changed = mapping
+        changed.jogSecondsPerStep = min(max(seconds, 0.001), 0.03)
+        setMapping(changed)
+    }
+
+    /// Back to the ready-made mapping of the controller, or to nothing
+    /// assigned when there is none for it.
     func restorePreset() {
-        learning = nil
-        setMapping(.herculesInpulse300)
+        cancelLearning()
+        setMapping(preset?.mapping ?? ControllerMapping(name: activeDevice ?? mapping.name))
+    }
+
+    func use(_ preset: ControllerPreset) {
+        cancelLearning()
+        setMapping(preset.mapping)
+    }
+
+    /// Starts over with nothing assigned, to map a controller by hand.
+    func clearMapping() {
+        cancelLearning()
+        setMapping(ControllerMapping(name: activeDevice ?? String(localized: "Mapeo propio")))
     }
 
     // MARK: - Input
@@ -113,17 +204,77 @@ final class ControllerCoordinator {
                 let action = function ?? String(localized: "sin asignar")
                 lastInput = String(localized: "\(id.label), valor \(value) → \(action)")
             }
-            if let binding = learning {
-                // Learn from a press or a movement, not from a button's release.
-                guard message.kind == .controlChange || message.isPress else { continue }
-                var changed = mapping
-                changed.learn(ControlID(message), for: binding)
-                setMapping(changed)
-                learning = nil
-                continue
-            }
+            if learning != nil || isLearningShift || lastLearned != nil, learn(from: message) { continue }
             if let event = translator.translate(message) { handle(event) }
         }
+    }
+
+    /// Takes a message for the function being learned. Returns whether the
+    /// message was used up and must not act on the mixer.
+    private func learn(from message: MIDIMessage) -> Bool {
+        let id = ControlID(message)
+        let now = Date()
+
+        // The control learned a moment ago is still moving, or its other half is arriving.
+        if let last = lastLearned {
+            if now.timeIntervalSince(last.seen) > 0.8 {
+                lastLearned = nil
+            } else if id == last.id || mapping.fineControls[id] == last.id {
+                lastLearned?.seen = now
+                return learning != nil
+            } else if message.kind == .controlChange {
+                var changed = mapping
+                if changed.pairHalves(last.id, with: id) {
+                    setMapping(changed)
+                    // The coarse half is the control from now on.
+                    lastLearned = (changed.fineControls[id] ?? last.id, now)
+                    return learning != nil
+                }
+            }
+        }
+
+        if isLearningShift {
+            guard message.isPress else { return true }
+            var changed = mapping
+            changed.setShift(id)
+            setMapping(changed)
+            isLearningShift = false
+            return true
+        }
+        guard let binding = learning else { return false }
+
+        // SHIFT keeps working while learning: what is learned with it held
+        // goes to the SHIFT layer.
+        if mapping.shiftControls.contains(id) {
+            _ = translator.translate(message)
+            return true
+        }
+        // Learn from a press or a movement, not from a button's release, and
+        // only from the kind of control the function needs: touching the
+        // wheel must not be taken for turning it.
+        switch binding.function.kind {
+        case .button:
+            guard message.isPress || (message.kind == .controlChange && message.value > 0) else { return true }
+        case .absolute:
+            guard message.kind == .controlChange || message.kind == .pitchBend else { return true }
+        case .relative:
+            guard message.kind == .controlChange else { return true }
+        }
+        // A wheel that sends the same whether or not it is touched already
+        // nudges when turned without touching: nothing more to assign.
+        if binding.function == .jogBend,
+           mapping.bindings[id] == ControlBinding(.jogScratch, deck: binding.deck) {
+            learning = nil
+            lastLearned = (id, now)
+            return true
+        }
+
+        var changed = mapping
+        changed.learn(from: message, for: binding, shifted: translator.isShiftHeld)
+        setMapping(changed)
+        learning = nil
+        lastLearned = (id, now)
+        return true
     }
 
     private func handle(_ event: ControlEvent) {

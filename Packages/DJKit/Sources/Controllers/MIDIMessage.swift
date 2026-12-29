@@ -1,12 +1,15 @@
 import Foundation
 
 /// A MIDI channel message of the kinds DJ controllers send: buttons as notes,
-/// knobs, faders and jog wheels as control changes.
+/// knobs, faders and jog wheels as control changes, and some tempo faders as
+/// pitch bend.
 public struct MIDIMessage: Hashable, Sendable {
     public enum Kind: UInt8, Sendable {
         case noteOff = 0x8
         case noteOn = 0x9
         case controlChange = 0xB
+        /// A 14-bit position: `number` carries the fine half, `value` the coarse one.
+        case pitchBend = 0xE
     }
 
     public var kind: Kind
@@ -95,12 +98,30 @@ public struct ControlID: Hashable, Codable, Sendable {
         ControlID(isNote: false, channel: channel, number: number)
     }
 
+    /// The pitch-bend wheel or fader of a channel. There is one per channel,
+    /// so it takes a number no controller can have.
+    public static func bend(_ channel: UInt8) -> ControlID {
+        ControlID(isNote: false, channel: channel, number: bendNumber)
+    }
+
+    private static let bendNumber: UInt8 = 128
+
+    public var isBend: Bool { !isNote && number == Self.bendNumber }
+
     public init(_ message: MIDIMessage) {
-        self.init(isNote: message.kind != .controlChange, channel: message.channel, number: message.number)
+        switch message.kind {
+        case .noteOn, .noteOff:
+            self.init(isNote: true, channel: message.channel, number: message.number)
+        case .controlChange:
+            self.init(isNote: false, channel: message.channel, number: message.number)
+        case .pitchBend:
+            self = .bend(message.channel)
+        }
     }
 
     /// For showing in the interface, e.g. "Nota 7, canal 2".
     public var label: String {
-        "\(isNote ? "Nota" : "CC") \(number), canal \(channel + 1)"
+        if isBend { return "Pitch bend, canal \(channel + 1)" }
+        return "\(isNote ? "Nota" : "CC") \(number), canal \(channel + 1)"
     }
 }
