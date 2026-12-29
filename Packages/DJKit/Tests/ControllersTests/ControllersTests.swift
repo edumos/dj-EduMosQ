@@ -19,7 +19,8 @@ final class ControllersTests: XCTestCase {
         XCTAssertEqual(message?.universalPacketWord, 0x2092_077F)
         XCTAssertEqual(MIDIMessage(universalPacketWord: 0x20B1_0840), controller(1, 8, 0x40))
         XCTAssertNil(MIDIMessage(universalPacketWord: 0x1000_0000)) // not channel voice
-        XCTAssertNil(MIDIMessage(universalPacketWord: 0x20E0_0000)) // pitch bend: not handled
+        XCTAssertEqual(MIDIMessage(universalPacketWord: 0x20E0_0000)?.kind, .pitchBend)
+        XCTAssertNil(MIDIMessage(universalPacketWord: 0x20A0_0000)) // key pressure: not handled
         XCTAssertNil(MIDIMessage(status: 0x90, data1: 0x80, data2: 0))
     }
 
