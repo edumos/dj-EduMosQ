@@ -1,5 +1,6 @@
 import AudioEngine
 import SwiftUI
+import UIKit
 
 /// The check before a party: everything a night depends on, looked at in
 /// one place, with what to do about whatever is not ready.
@@ -229,6 +230,14 @@ struct PartyCheckView: View {
         return items
     }
 
+    /// The windows iPadOS has given the app, to tell why a screen is not ours.
+    private static var sceneReport: String {
+        let roles = UIApplication.shared.openSessions.map { session in
+            session.role.rawValue.replacingOccurrences(of: "UIWindowSceneSessionRole", with: "")
+        }
+        return roles.isEmpty ? "—" : roles.sorted().joined(separator: ", ")
+    }
+
     private var showItems: [Item] {
         var items: [Item] = []
         if stage.isExternalConnected {
@@ -240,6 +249,7 @@ struct PartyCheckView: View {
             items.append(Item(
                 id: "screen", status: .optional, title: String(localized: "Sin tele ni proyector"),
                 detail: String(localized: "Para usarla, conecta un cable HDMI o duplica la pantalla por AirPlay.")
+                    + " " + String(localized: "Lo que iPadOS ofrece ahora: \(Self.sceneReport).")
             ))
         }
 

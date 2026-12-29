@@ -3651,6 +3651,16 @@
         }
       }
     },
+    "Lo que iPadOS ofrece ahora: %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What iPadOS offers right now: %@."
+          }
+        }
+      }
+    },
     "Lo último que mandó el controlador": {
       "localizations": {
         "en": {
