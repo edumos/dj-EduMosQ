@@ -130,8 +130,11 @@ public enum TransitionPlanner {
 
     /// Plans the mix out of `outgoing` into `incoming`. `fadeSeconds` is the
     /// length of the fade used when the tracks cannot be blended on the beat.
+    /// `leaveBy`: the time in the outgoing track by which it must be gone,
+    /// when it is not to play to its end. `longestBeats`: the longest blend.
     public static func plan(
-        outgoing: MixSide, incoming: MixSide, fadeSeconds: Double = 8, taste: MixTaste? = nil
+        outgoing: MixSide, incoming: MixSide, fadeSeconds: Double = 8, taste: MixTaste? = nil,
+        leaveBy: TimeInterval? = nil, longestBeats: Int = longestBlendBeats
     ) -> MixPlan {
         let chosenStart = incoming.cuePoint.flatMap { $0 > 0 ? $0 : nil }
 
@@ -155,10 +158,18 @@ public enum TransitionPlanner {
             if let a = outgoing.key, let b = incoming.key, !a.isCompatible(with: b), !stems {
                 beats = shortestBlendBeats
             }
+            beats = min(beats, max(longestBeats / TrackStructure.blockBeats * TrackStructure.blockBeats, shortestBlendBeats))
             beats = min(beats, max(from.totalBeats - from.phraseOffset, 1))
 
             let latest = from.lastPhraseStart(leaving: beats)
-            let startBeat = from.outroBeats > 0 ? min(from.outroStartBeat, latest) : latest
+            var startBeat = from.outroBeats > 0 ? min(from.outroStartBeat, latest) : latest
+            if let leaveBy {
+                // The last phrase that still leaves room for the blend.
+                let endBeat = Int(((leaveBy - from.firstBeat) / from.beatInterval).rounded(.down))
+                let room = endBeat - beats - from.phraseOffset
+                let limited = from.phraseOffset + max(room, 0) / TrackStructure.blockBeats * TrackStructure.blockBeats
+                startBeat = min(startBeat, limited)
+            }
 
             // Start the new track late enough in its intro for the intro to
             // end with the mix.
@@ -178,10 +189,12 @@ public enum TransitionPlanner {
         // No common beat to mix on: a short fade, started on a phrase if the
         // outgoing track has a grid.
         let length = min(max(fadeSeconds, 1), max(outgoing.duration, 1))
-        var start = max(outgoing.duration - length, 0)
+        var start = max(min(outgoing.duration, leaveBy ?? outgoing.duration) - length, 0)
         if let from = outgoing.structure {
             let beats = Int((length / from.beatInterval).rounded(.up))
-            start = min(start, from.time(ofBeat: Double(from.lastPhraseStart(leaving: beats))))
+            if leaveBy == nil {
+                start = min(start, from.time(ofBeat: Double(from.lastPhraseStart(leaving: beats))))
+            }
         }
         return MixPlan(
             style: .filterFade, startTime: max(start, 0), lengthSeconds: length, lengthBeats: 0,

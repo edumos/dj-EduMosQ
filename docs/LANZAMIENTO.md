@@ -287,6 +287,12 @@ revisaron el uso del modelo y no ven problema.
       Numark Mixtrack Pro FX y Platinum FX y Reloop Ready y Buddy no se han
       probado en ningún aparato: hace falta alguien que tenga cada uno
       (nombre con que se presenta al iPad, sentido del tempo, plato, luces).
+- [ ] Pide un set (Automix → «Pide un set…»): escribir y dictar varias
+      frases y ver que «Lo que entendí» coincide; géneros de la biblioteca,
+      «sin …» y un género que no existe; «Otra propuesta»; guardar como
+      playlist. Tocarlo con un tiempo por canción (p. ej. 1:30): cambia a
+      tiempo, en la frase y con mezcla corta, y la última suena entera. Con
+      una biblioteca grande, mirar cuánto tarda «Armar el set».
 
 ## Material de la tienda
 

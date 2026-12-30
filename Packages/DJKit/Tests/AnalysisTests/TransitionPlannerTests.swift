@@ -85,6 +85,24 @@ final class TransitionPlannerTests: XCTestCase {
         XCTAssertEqual(cued.incomingStart, 5, accuracy: 1e-9)
     }
 
+    func testLeavesEarlyWhenTheTrackMayNotPlayToItsEnd() {
+        // Gone by one minute: the blend starts on the last phrase that fits.
+        let plan = TransitionPlanner.plan(outgoing: side(), incoming: side(), leaveBy: 60)
+        XCTAssertEqual(plan.lengthBeats, 32)
+        XCTAssertEqual(plan.startTime, 40, accuracy: 1e-9)
+
+        let short = TransitionPlanner.plan(outgoing: side(), incoming: side(), leaveBy: 60, longestBeats: 16)
+        XCTAssertEqual(short.lengthBeats, 16)
+        XCTAssertEqual(short.startTime, 48, accuracy: 1e-9)
+
+        // A limit after the outro changes nothing.
+        XCTAssertEqual(TransitionPlanner.plan(outgoing: side(), incoming: side(), leaveBy: 500).startTime, 96, accuracy: 1e-9)
+
+        let fade = TransitionPlanner.plan(outgoing: side(), incoming: side(bpm: 140), fadeSeconds: 8, leaveBy: 60)
+        XCTAssertEqual(fade.style, .filterFade)
+        XCTAssertEqual(fade.startTime, 52, accuracy: 1e-9)
+    }
+
     func testClashingKeysGetAShortBlendUnlessStemsKeepMelodiesApart() {
         let c = MusicalKey(tonic: 0, isMinor: false)
         let fSharp = MusicalKey(tonic: 6, isMinor: false)

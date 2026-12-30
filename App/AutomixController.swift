@@ -42,6 +42,12 @@ final class AutomixController {
         max((automix.isIncomingReady ? automix.nextIndex - 2 : automix.nextIndex - 1), 0)
     }
 
+    /// The longest each track sounds, in seconds, when the set asks for
+    /// short plays. Applies until automix stops.
+    private(set) var playLimit: TimeInterval?
+    /// Where in its track each deck has to be gone by, under `playLimit`.
+    @ObservationIgnored private var leaveBy: [Int: TimeInterval] = [:]
+
     /// The mix being carried out, and between which decks.
     @ObservationIgnored private var activeMix: (plan: MixPlan, from: Int, to: Int)?
     /// The pair of tracks `plan` was made for.
@@ -77,8 +83,13 @@ final class AutomixController {
 
     /// Starts playing `tracks` one after another.
     /// `keepsOrder`: the list is already in the order it should play in.
-    func start(with tracks: [Track], keepsOrder: Bool = false) {
+    /// `playLimit`: the longest each track may sound, in seconds.
+    func start(with tracks: [Track], keepsOrder: Bool = false, playLimit: TimeInterval? = nil) {
         guard let mixer else { return }
+        self.playLimit = playLimit.map { max($0, 20) }
+        leaveBy = [:]
+        // A track that is already playing gets its time from now.
+        for deck in mixer.decks where deck.isPlaying { markStart(of: deck) }
         // What is already on the decks does not need to play again right away.
         let onDecks = Set(library?.deckTrackIDs.values.map { $0 } ?? [])
         let isPlaying = mixer.decks.contains(where: \.isPlaying)
@@ -112,6 +123,19 @@ final class AutomixController {
         plannedPair = []
         returnsTempo = false
         setEnergies = []
+        playLimit = nil
+        leaveBy = [:]
+    }
+
+    /// Notes when a deck that has just started must be gone by.
+    private func markStart(of deck: Deck) {
+        guard let playLimit else { return }
+        leaveBy[deck.index] = deck.livePosition() + playLimit * Double(max(deck.tempoRatio, 0.1))
+    }
+
+    /// Where the deck's track ends for automix: its end, or sooner.
+    private func end(of deck: Deck) -> TimeInterval {
+        min(deck.duration, leaveBy[deck.index] ?? deck.duration)
     }
 
     /// The queue in the order a DJ would play it, following on from whatever
@@ -162,7 +186,9 @@ final class AutomixController {
         if plan == nil || plannedPair != pair {
             plan = TransitionPlanner.plan(
                 outgoing: Self.side(outgoing, usesCue: false), incoming: Self.side(incoming, usesCue: true),
-                fadeSeconds: min(automix.settings.transitionSeconds, 12), taste: taste
+                fadeSeconds: min(automix.settings.transitionSeconds, 12), taste: taste,
+                leaveBy: leaveBy[index].flatMap { $0 < outgoing.duration ? $0 : nil },
+                longestBeats: longestBlend(on: outgoing)
             )
             plannedPair = pair
         }
@@ -170,9 +196,17 @@ final class AutomixController {
         // In seconds as they pass now, at the outgoing deck's speed.
         let speed = max(Double(outgoing.tempoRatio), 0.1)
         automix.plannedMix = Automix.PlannedMix(
-            startRemaining: max(outgoing.duration - plan.startTime, 0) / speed,
+            startRemaining: max(end(of: outgoing) - plan.startTime, 0) / speed,
             length: plan.lengthSeconds / speed
         )
+    }
+
+    /// With short plays, the blend takes a quarter of each track's time at most.
+    private func longestBlend(on deck: Deck) -> Int {
+        guard let playLimit, let beat = deck.analysis?.beatInterval, beat > 0 else {
+            return TransitionPlanner.longestBlendBeats
+        }
+        return min(Int(playLimit / 4 / beat), TransitionPlanner.longestBlendBeats)
     }
 
     private static func side(_ deck: Deck, usesCue: Bool) -> MixSide {
@@ -212,6 +246,7 @@ final class AutomixController {
         self.plan = plan
         apply(TransitionPlanner.controls(style: plan.style, progress: 0, taste: taste), to: mix, mixer: mixer)
         if !incoming.isPlaying { incoming.togglePlay() }
+        markStart(of: incoming)
         switch plan.style {
         case .stemSwap: mixer.announce(String(localized: "Mezclando por capas."))
         case .bassSwap: mixer.announce(String(localized: "Mezclando. Cambio de graves."))
@@ -268,7 +303,7 @@ final class AutomixController {
 
     private func deckStates(_ mixer: MixerEngine) -> [AutomixDeckState] {
         mixer.decks.map { deck in
-            let left = max(deck.duration - deck.livePosition(), 0) / Double(max(deck.tempoRatio, 0.1))
+            let left = max(end(of: deck) - deck.livePosition(), 0) / Double(max(deck.tempoRatio, 0.1))
             return AutomixDeckState(isPlaying: deck.isPlaying, remaining: deck.hasTrack ? left : 0)
         }
     }
@@ -295,10 +330,12 @@ final class AutomixController {
                 if deck.cuePoint > 0, deck.position == 0 { deck.seek(to: deck.cuePoint) }
                 if let matching { deck.sync(to: mixer.decks[matching]) }
                 if !deck.isPlaying { deck.togglePlay() }
+                markStart(of: deck)
 
             case .pause(let index):
                 let deck = mixer.decks[index]
                 if deck.isPlaying { deck.togglePlay() }
+                leaveBy[index] = nil
                 if let mix = activeMix, mix.from == index {
                     // The mix is over.
                     restoreControls(after: mix, mixer: mixer)

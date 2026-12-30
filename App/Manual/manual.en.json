@@ -392,6 +392,24 @@
           "warning": "Sessions mixed by Automix do not count: the app does not learn from itself."
         },
         {
+          "title": "Ask for a set in your own words",
+          "intro": "Type or dictate the set you want and the app chooses the tracks from your library, orders them the way a DJ would and can play them.",
+          "steps": [
+            "Tap Automix in the bottom bar, then “Ask for a set…”.",
+            "Write what you want. You can dictate it with the keyboard's microphone.",
+            "Tap “Build the set”. Under “What I understood” you will see what the app read in your sentence; below it, the set with the tempo, the key and a bar showing the energy of each track.",
+            "If you are not convinced, tap “Another proposal” or change the sentence.",
+            "Tap “Play it with Automix”, or “Save as a playlist” to adjust it by hand."
+          ],
+          "example": "“12 techno and house tracks between 125 and 135 bpm, building energy, a minute and a half each”.",
+          "tips": [
+            "What it understands: how many tracks or how long the set lasts, the BPM range, genres and tags from your library (also “without reggaeton”), whether the energy builds, goes down, stays level or rises to a high point, whether you want it high or calm, and how long each track plays.",
+            "If you ask for a time per track, Automix moves on when it is up, with shorter blends. The last track plays to its end.",
+            "Besides what you ask for, the app makes sure each track mixes well into the next: close tempos, compatible keys and never the same artist twice in a row."
+          ],
+          "warning": "It is not a chat: it reads your sentence with fixed rules, on the iPad and without internet. It only uses analysed tracks, and the genres are the ones your tracks carry: if the app says you have none of a genre, set it by touching and holding the track in the library."
+        },
+        {
           "title": "Night plan",
           "intro": "Split the party into blocks (reception, dinner, dancing, closing) and let the app suggest the music for each one.",
           "steps": [

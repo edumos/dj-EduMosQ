@@ -392,6 +392,24 @@
           "warning": "Las sesiones en las que mezcló el Automix no cuentan: la app no aprende de sí misma."
         },
         {
+          "title": "Pide un set con tus palabras",
+          "intro": "Escribe o dicta qué set quieres y la app elige las canciones de tu biblioteca, las ordena como lo haría un DJ y las puede tocar.",
+          "steps": [
+            "Toca Automix en la barra de abajo y luego «Pide un set…».",
+            "Escribe lo que quieres. Puedes dictarlo con el micrófono del teclado.",
+            "Toca «Armar el set». En «Lo que entendí» verás qué leyó la app de tu frase; debajo, el set con el tempo, la tonalidad y una barra con la energía de cada canción.",
+            "Si no te convence, toca «Otra propuesta» o cambia la frase.",
+            "Toca «Tocarlo con Automix», o «Guardar como playlist» para retocarlo a mano."
+          ],
+          "example": "«12 canciones de techno y house entre 125 y 135 bpm, que vaya subiendo la energía, minuto y medio cada canción».",
+          "tips": [
+            "Lo que entiende: cuántas canciones o cuánto dura el set, el rango de BPM, géneros y etiquetas de tu biblioteca (también «sin reggaeton»), si la energía sube, baja, se mantiene o llega a un punto alto, si la quieres alta o tranquila, y cuánto suena cada canción.",
+            "Si pides un tiempo por canción, Automix cambia al cumplirse, con mezclas más cortas. La última canción suena hasta su final.",
+            "Además de lo que pides, la app cuida que cada canción mezcle bien con la siguiente: tempos cercanos, tonalidades compatibles y el mismo artista no dos veces seguidas."
+          ],
+          "warning": "No es un chat: lee tu frase con reglas fijas, en el iPad y sin internet. Solo usa canciones analizadas, y los géneros son los que tienen tus canciones: si la app dice que no tienes ninguna de un género, pónselo manteniendo pulsada la canción en la biblioteca."
+        },
+        {
           "title": "Plan de la noche",
           "intro": "Divide la fiesta en bloques (recepción, cena, baile, cierre) y deja que la app proponga la música de cada uno.",
           "steps": [

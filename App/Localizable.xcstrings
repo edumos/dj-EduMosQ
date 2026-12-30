@@ -11,6 +11,16 @@
         }
       }
     },
+    "%@ canciones": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ tracks"
+          }
+        }
+      }
+    },
     "%@ canciones analizadas": {
       "localizations": {
         "en": {
@@ -21,12 +31,32 @@
         }
       }
     },
+    "%@ canciones que cumplen quedaron fuera porque aún no están analizadas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ tracks that fit were left out because they have not been analysed yet."
+          }
+        }
+      }
+    },
     "%@ canciones · %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ songs · %@"
+          }
+        }
+      }
+    },
+    "%@ canciones · unos %@ min · elegidas entre %@ que cumplen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ tracks · about %@ min · chosen from %@ that fit."
           }
         }
       }
@@ -201,12 +231,32 @@
         }
       }
     },
+    "12 canciones de house entre 122 y 128 bpm, subiendo de energía": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "12 house tracks between 122 and 128 bpm, building energy"
+          }
+        }
+      }
+    },
     "2. Mantener el compás": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "2. Hold the beat"
+          }
+        }
+      }
+    },
+    "20 temas de reggaeton y salsa, 2 minutos cada uno, energía alta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "20 reggaeton and salsa tracks, 2 minutes each, high energy"
           }
         }
       }
@@ -521,6 +571,16 @@
         }
       }
     },
+    "Armar el set": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Build the set"
+          }
+        }
+      }
+    },
     "Artista": {
       "localizations": {
         "en": {
@@ -637,6 +697,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Automix"
+          }
+        }
+      }
+    },
+    "Automix cambiará de canción al cumplirse el tiempo que pediste, con mezclas más cortas. La última canción suena hasta su final.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automix will move to the next track when the time you asked for is up, with shorter blends. The last track plays to its end."
           }
         }
       }
@@ -1457,6 +1527,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Neon club"
+          }
+        }
+      }
+    },
+    "Como mucho %@ cada canción": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At most %@ per track"
           }
         }
       }
@@ -2541,6 +2621,16 @@
         }
       }
     },
+    "El set": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The set"
+          }
+        }
+      }
+    },
     "El sonido sale por": {
       "localizations": {
         "en": {
@@ -2861,6 +2951,26 @@
         }
       }
     },
+    "Entre %@ y %@ BPM": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Between %@ and %@ BPM"
+          }
+        }
+      }
+    },
+    "Entre «%@» y «%@» el tempo salta demasiado para mezclar al compás: ahí habrá un fundido.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Between “%@” and “%@” the tempo jumps too far to mix on the beat: there will be a fade there."
+          }
+        }
+      }
+    },
     "Equipo A": {
       "localizations": {
         "en": {
@@ -2927,6 +3037,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Type two different names for the battle."
+          }
+        }
+      }
+    },
+    "Escribe o dicta lo que quieres, con tus palabras: cuántas canciones o cuánto tiempo, entre qué BPM, de qué géneros o etiquetas, cómo se mueve la energía y cuánto suena cada canción.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type or dictate what you want, in your own words: how many tracks or how long, between which BPM, which genres or tags, how the energy moves and how long each track plays."
           }
         }
       }
@@ -3047,6 +3167,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tags"
+          }
+        }
+      }
+    },
+    "Etiquetas: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tags: %@"
           }
         }
       }
@@ -3401,6 +3531,16 @@
         }
       }
     },
+    "Guardado como playlist en la biblioteca.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved as a playlist in the library."
+          }
+        }
+      }
+    },
     "Guardado: cada bloque es ahora una playlist de la biblioteca.": {
       "localizations": {
         "en": {
@@ -3441,6 +3581,16 @@
         }
       }
     },
+    "Guardar como playlist": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save as a playlist"
+          }
+        }
+      }
+    },
     "Guardar o enviar la copia": {
       "localizations": {
         "en": {
@@ -3467,6 +3617,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Genre and tags…"
+          }
+        }
+      }
+    },
+    "Género: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genre: %@"
           }
         }
       }
@@ -3631,6 +3791,26 @@
         }
       }
     },
+    "Intensidad alta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High intensity"
+          }
+        }
+      }
+    },
+    "Intensidad baja": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Low intensity"
+          }
+        }
+      }
+    },
     "Invertir": {
       "localizations": {
         "en": {
@@ -3737,6 +3917,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "The backup holds the library with its playlists, cues and analysis, the recorded sessions and the settings. Save it in Files, in iCloud Drive or send it to yourself. The music is not inside: keep the audio files from the app's folder separately."
+          }
+        }
+      }
+    },
+    "La energía se mantiene": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The energy stays level"
+          }
+        }
+      }
+    },
+    "La energía sube hasta un punto alto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The energy rises to a high point"
+          }
+        }
+      }
+    },
+    "La energía va bajando": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The energy goes down"
+          }
+        }
+      }
+    },
+    "La energía va subiendo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The energy builds up"
           }
         }
       }
@@ -4087,6 +4307,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Done"
+          }
+        }
+      }
+    },
+    "Lo que entendí": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What I understood"
           }
         }
       }
@@ -4801,6 +5031,26 @@
         }
       }
     },
+    "Ninguna canción analizada de tu biblioteca cumple lo que pides.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No analysed track in your library fits what you asked for."
+          }
+        }
+      }
+    },
+    "Ninguna canción de tu biblioteca tiene como género: %@. Puedes ponérselo manteniendo pulsada la canción en la biblioteca.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No track in your library has this genre: %@. You can set it by touching and holding the track in the library."
+          }
+        }
+      }
+    },
     "Ninguna pista coincide con la búsqueda.": {
       "localizations": {
         "en": {
@@ -4981,6 +5231,16 @@
         }
       }
     },
+    "No reconocí ningún criterio. Prueba con una cantidad, un rango de BPM, un género, una etiqueta, la energía o los minutos por canción.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I did not recognise anything to go by. Try a number of tracks, a BPM range, a genre, a tag, the energy or the minutes per track."
+          }
+        }
+      }
+    },
     "No se encuentra el archivo de «%@».": {
       "localizations": {
         "en": {
@@ -5117,6 +5377,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "The phrases of the playing track cannot be counted."
+          }
+        }
+      }
+    },
+    "No tienes esta etiqueta en la biblioteca: %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You do not have this tag in the library: %@."
           }
         }
       }
@@ -5337,6 +5607,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Another app has the sound (a call or an alarm). It comes back by itself afterwards."
+          }
+        }
+      }
+    },
+    "Otra propuesta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another proposal"
           }
         }
       }
@@ -5611,6 +5891,26 @@
         }
       }
     },
+    "Pide un set": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask for a set"
+          }
+        }
+      }
+    },
+    "Pide un set…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask for a set…"
+          }
+        }
+      }
+    },
     "Pista %lld de %lld": {
       "localizations": {
         "en": {
@@ -5867,6 +6167,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Over AirPlay the picture arrives late. With music that has a strong kick playing, raise the setting until the flashes on the TV land right on the beat. It only affects the TV or projector; over HDMI, zero or a very low value is usually enough."
+          }
+        }
+      }
+    },
+    "Por ejemplo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For example"
           }
         }
       }
@@ -6217,6 +6527,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Remove the photos"
+          }
+        }
+      }
+    },
+    "Qué set quieres…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What set do you want…"
           }
         }
       }
@@ -6781,6 +7101,16 @@
         }
       }
     },
+    "Set · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set · %@"
+          }
+        }
+      }
+    },
     "Si el archivo lo trae escrito, la app lo lee sola. Aquí puedes cambiarlo.": {
       "localizations": {
         "en": {
@@ -7031,6 +7361,16 @@
         }
       }
     },
+    "Sin: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without: %@"
+          }
+        }
+      }
+    },
     "Sincronizar deck %@ con deck %@": {
       "localizations": {
         "en": {
@@ -7067,6 +7407,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Slip"
+          }
+        }
+      }
+    },
+    "Solo %@ canciones cumplen lo que pides; hacían falta %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only %@ tracks fit what you asked for; %@ were needed."
           }
         }
       }
@@ -7371,6 +7721,16 @@
         }
       }
     },
+    "Tocarlo con Automix": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play it with Automix"
+          }
+        }
+      }
+    },
     "Todavía no han pedido nada.": {
       "localizations": {
         "en": {
@@ -7531,12 +7891,32 @@
         }
       }
     },
+    "Una hora de música tranquila para la cena": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An hour of calm music for dinner"
+          }
+        }
+      }
+    },
     "Una página con lo que sonó, lo más pedido, los mensajes y las fotos de la pantalla. Los invitados la abren con el código mientras sigan en la wifi; cuenta desde que activaste la página de invitados.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "A page with what was played, the most requested songs, the messages and the photos from the screen. Guests open it with the code while they are still on the Wi-Fi; it counts from the moment you turned on the guests' page."
+          }
+        }
+      }
+    },
+    "Unos %@ min en total": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About %@ min in total"
           }
         }
       }
