@@ -24,14 +24,33 @@
           "intro": "The app plays audio files that you give it (MP3, M4A, WAV, AIFF…) and music videos (MP4, MOV). It does not use streaming services.",
           "steps": [
             "Tap Library in the bar at the bottom.",
-            "Tap Import (the + button).",
+            "Tap Import (the + button) and choose “Import files…”.",
             "Choose the files in the iPad's Files app. You can select several at once.",
             "Wait a moment: the app analyzes each song to find its tempo (BPM) and its key. Meanwhile you will see “Not analyzed”."
           ],
           "example": "If your music is on a USB stick, plug it into the iPad, open Files and copy it to “On My iPad” → EduMosQ. It will show up in the library by itself.",
           "tips": [
-            "You can also drag files into the EduMosQ folder from a computer."
+            "You can also drag files into the EduMosQ folder from a computer.",
+            "If you keep your music in iCloud Drive or another cloud, link the folder: the app brings in whatever you add by itself. See “Linking an iCloud Drive folder”."
           ]
+        },
+        {
+          "title": "Linking an iCloud Drive folder",
+          "intro": "If you keep your music in an iCloud Drive folder (or on a pendrive or another cloud), the app can keep an eye on it: it copies everything in it into the app and, later, everything new that appears. That way the music is on the iPad even with no internet at the party.",
+          "steps": [
+            "Open the Library and tap Import (the + button).",
+            "Choose “Link a folder…”.",
+            "Find the folder in Files, go into it and tap Open.",
+            "At the top of the list you will see “Bringing music from…” with the count. The songs appear in the library as they come, inside a folder with the same name.",
+            "When you add music to that folder from another device, open the Library: the app checks by itself whether there is anything new. To skip the wait, tap + and “Look for new music”."
+          ],
+          "example": "You save a new album to “iCloud Drive → DJ Music” from your computer. On the iPad you open the Library, tap + → “Look for new music” and the songs come in by themselves.",
+          "tips": [
+            "Subfolders count too, and .lrc files with the lyrics come along with their song.",
+            "To stop watching a folder: + → its name → “Unlink”. The music already brought in stays.",
+            "A song you delete from the library is not brought in again."
+          ],
+          "warning": "The app only sees what iCloud has already delivered to the iPad. If you have just uploaded a folder from another device and it does not show up, open the Files app, go into the folder and wait for it to finish syncing; then tap “Look for new music”. Internet is needed to download what is still in the cloud, and the music takes up space on the iPad."
         },
         {
           "title": "Your first mix",
@@ -137,7 +156,7 @@
           "intro": "The app can split the song into four parts so you can turn each one up or down while you mix. There are two ways of splitting it: with artificial intelligence, cleaner and slower, or the basic one, quick and approximate.",
           "steps": [
             "Choose the STEMS tab and turn on “Split drums, bass and voice when loading”. Leave “Split with artificial intelligence” on if you want clean vocals.",
-            "Load the song again: with artificial intelligence it takes a good deal longer. The first time takes longer still, because the iPad prepares the model.",
+            "Load the song again. It plays at once: the parts arrive a few seconds later (a good deal more with artificial intelligence) and meanwhile the tab says “Splitting…”. The first time takes longer still, because the iPad prepares the model.",
             "With DRUMS, BASS, VOICE and MUSIC you turn each part up or down. MUSIC is what is left: guitars, keyboards and everything else.",
             "The buttons do the usual things in one tap: “No voice”, “Voice only”, “Drums only”, “No drums” and “All” to get the whole song back."
           ],
@@ -145,7 +164,7 @@
           "tips": [
             "Under the “All” button you will see “AI” or “Basic” and the seconds it took: that tells you how that song was split. Both switches are also under the gear button, in Stems."
           ],
-          "warning": "Artificial intelligence works with music at 44.1 or 48 kHz; with anything else, or when memory is short, the app falls back by itself to the basic separation, which takes whatever sounds in the middle as the voice. Both use more memory and make loading longer: at a party, load your songs in good time."
+          "warning": "Artificial intelligence works with music at 44.1 or 48 kHz; with anything else, or when memory is short, the app falls back by itself to the basic separation, which takes whatever sounds in the middle as the voice. Both use more memory. Until the splitting ends there are no stems: if Automix mixes before that, it uses another technique."
         },
         {
           "title": "Instant karaoke",
@@ -1072,6 +1091,10 @@
     {
       "q": "How do I know everything is ready before I start?",
       "a": "Gear button → Party-proof → Pre-party check. It goes over sound, headphones, controller, music, TV, guests, battery and space, and tells you how to fix anything in red."
+    },
+    {
+      "q": "I uploaded music to iCloud Drive and it does not show up in the app",
+      "a": "Link the folder once: Library → + → “Link a folder…”. From then on the app brings in what is new by itself every time you open the Library, or when you tap + → “Look for new music”. If it still does not show up, iCloud has not delivered it to the iPad yet: open the Files app, go into the folder and wait for it to sync."
     }
   ]
 }

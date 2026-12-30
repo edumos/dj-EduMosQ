@@ -28,6 +28,8 @@ struct LibraryView: View {
     @State private var query = ""
     @State private var sort = TrackSort.title
     @State private var isImporting = false
+    /// Whether the file browser is open to pick a folder to link, not files.
+    @State private var linksFolder = false
     @State private var isNamingPlaylist = false
     @State private var playlistName = ""
     @State private var trackToDelete: Track?
@@ -38,23 +40,38 @@ struct LibraryView: View {
     @State private var trackToLabel: Track?
 
     var body: some View {
+        // Searched once for everything on the screen that shows the result.
+        let entries = self.entries
         NavigationStack {
             HUDList {
                 if let error = model.lastError {
                     Text(error).font(.footnote).foregroundStyle(.red)
                 }
-                rows
+                if let status = model.folderStatus {
+                    Label(status, systemImage: "folder.badge.gearshape")
+                        .font(.footnote)
+                        .foregroundStyle(Neon.cyan)
+                }
+                rows(entries)
             }
             .listStyle(.plain)
-            .overlay { emptyMessage }
-            .safeAreaInset(edge: .top, spacing: 0) { filterBar }
+            .overlay { emptyMessage(entries) }
+            .safeAreaInset(edge: .top, spacing: 0) { filterBar(count: entries.count) }
             .searchable(text: $query, prompt: String(localized: "Título, artista, género, #etiqueta, 120-128…"))
             .navigationTitle(title)
             .manualHelp("biblioteca")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { toolbar }
-            .fileImporter(isPresented: $isImporting, allowedContentTypes: [.audio, .movie], allowsMultipleSelection: true) { result in
-                if case .success(let urls) = result { model.importFiles(urls) }
+            .toolbar { toolbar(entries) }
+            .fileImporter(
+                isPresented: $isImporting, allowedContentTypes: linksFolder ? [.folder] : [.audio, .movie],
+                allowsMultipleSelection: !linksFolder
+            ) { result in
+                guard case .success(let urls) = result else { return }
+                if linksFolder {
+                    if let folder = urls.first { model.link(folder) }
+                } else {
+                    model.importFiles(urls)
+                }
             }
             .alert("Nueva playlist", isPresented: $isNamingPlaylist) {
                 TextField("Nombre", text: $playlistName)
@@ -94,7 +111,10 @@ struct LibraryView: View {
             } message: {
                 Text("Se borra de la biblioteca y de todas las playlists, junto con su archivo dentro de la app. No se puede deshacer.")
             }
-            .onAppear { model.rescan() }
+            .onAppear {
+                model.rescan()
+                model.checkFolders(automatic: true)
+            }
         }
         .preferredColorScheme(.dark)
     }
@@ -188,7 +208,7 @@ struct LibraryView: View {
     }
 
     /// The chips under the search field: tempo, key, genre and tags, all at once.
-    private var filterBar: some View {
+    private func filterBar(count: Int) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 Menu {
@@ -277,7 +297,7 @@ struct LibraryView: View {
                         .buttonStyle(.neon)
                         .tint(Neon.ice)
                 }
-                Text("\(entries.count) pistas")
+                Text("\(count) pistas")
                     .font(.system(.caption, design: .monospaced))
                     .foregroundStyle(.secondary)
                     .padding(.leading, 4)
@@ -290,8 +310,7 @@ struct LibraryView: View {
     }
 
     @ViewBuilder
-    private var rows: some View {
-        let entries = self.entries
+    private func rows(_ entries: [Entry]) -> some View {
         if case .playlist(let id) = source, query.isEmpty {
             ForEach(entries) { entry in
                 row(entry.track, tempoChange: nil)
@@ -305,7 +324,7 @@ struct LibraryView: View {
     }
 
     @ViewBuilder
-    private var emptyMessage: some View {
+    private func emptyMessage(_ entries: [Entry]) -> some View {
         if entries.isEmpty {
             VStack(spacing: 8) {
                 Image(systemName: "music.note.list").font(.largeTitle)
@@ -416,7 +435,7 @@ struct LibraryView: View {
     // MARK: - Toolbar
 
     @ToolbarContentBuilder
-    private var toolbar: some ToolbarContent {
+    private func toolbar(_ entries: [Entry]) -> some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
             Button("Cerrar") { dismiss() }
         }
@@ -481,7 +500,32 @@ struct LibraryView: View {
                 dismiss()
             }
             .disabled(entries.isEmpty)
-            Button("Importar", systemImage: "plus") { isImporting = true }
+            Menu {
+                Button("Importar archivos…", systemImage: "doc.badge.plus") {
+                    linksFolder = false
+                    isImporting = true
+                }
+                Button("Vincular una carpeta…", systemImage: "folder.badge.plus") {
+                    linksFolder = true
+                    isImporting = true
+                }
+                if !model.folders.isEmpty {
+                    Section {
+                        Button("Buscar música nueva", systemImage: "arrow.clockwise") { model.checkFolders() }
+                        ForEach(model.folders) { folder in
+                            Menu(folder.name) {
+                                Button("Desvincular", systemImage: "xmark", role: .destructive) {
+                                    model.unlink(folder.id)
+                                }
+                            }
+                        }
+                    } header: {
+                        HUDHeader("Carpetas vinculadas")
+                    }
+                }
+            } label: {
+                Label("Importar", systemImage: "plus")
+            }
         }
     }
 

@@ -110,9 +110,14 @@ public struct LibraryStore: Sendable {
     /// Audio files in the music folder (and its subfolders) that `library`
     /// does not list yet, as paths relative to the folder, sorted.
     public func unlistedFiles(in library: Library) -> [String] {
+        unlistedFiles(known: Set(library.tracks.map(\.fileName)))
+    }
+
+    /// The same, from the file names the library already lists. Walks the
+    /// whole music folder: with a big library, call it off the main thread.
+    public func unlistedFiles(known: Set<String>) -> [String] {
         let manager = FileManager.default
         let root = musicDirectory.resolvingSymlinksInPath().path
-        let known = Set(library.tracks.map(\.fileName))
         guard let enumerator = manager.enumerator(
             at: musicDirectory, includingPropertiesForKeys: [.isRegularFileKey],
             options: [.skipsHiddenFiles, .skipsPackageDescendants]

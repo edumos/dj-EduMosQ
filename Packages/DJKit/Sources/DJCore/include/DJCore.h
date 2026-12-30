@@ -121,6 +121,12 @@ DJTrack *dj_track_create(int64_t frame_count, double sample_rate);
 // 0 for a null track.
 double dj_track_get_sample_rate(const DJTrack *track);
 int64_t dj_track_get_frame_count(const DJTrack *track);
+// A second track over the same audio, without copying it. Made for stems:
+// the track goes to a deck at once, the twin has its stems separated on a
+// background thread and is then handed over with dj_deck_adopt_stems().
+// Call it once the audio is complete; neither track may be written to
+// afterwards. NULL when memory is short.
+DJTrack *dj_track_share(const DJTrack *track);
 // Writable sample data for channel 0 (left) or 1 (right); NULL otherwise.
 float *dj_track_channel(DJTrack *track, int32_t channel);
 // Shortens the track, e.g. when decoding produced fewer frames than expected.
@@ -181,6 +187,11 @@ const uint8_t *dj_analysis_waveform_data(const DJAnalysis *analysis);
 // Takes ownership of `track`. The deck is left paused at the start.
 // Pass NULL to unload.
 void dj_deck_load(DJEngine *engine, int32_t deck, DJTrack *track);
+// Takes ownership of `twin`: a track made with dj_track_share() from the one
+// on the deck, whose stems have been separated since. The deck goes on
+// playing where it was, now with stems. A twin without stems, or of a track
+// that is no longer on the deck, is thrown away.
+void dj_deck_adopt_stems(DJEngine *engine, int32_t deck, DJTrack *twin);
 
 void dj_deck_set_playing(DJEngine *engine, int32_t deck, bool playing);
 // Becomes false by itself when the track reaches its end.

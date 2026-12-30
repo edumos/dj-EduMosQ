@@ -307,6 +307,15 @@ revisaron el uso del modelo y no ven problema.
       la música nueva, sin dos bajos ni dos voces, y los stems vuelven a su
       sitio. Sonidos de transición: volumen frente a la música, que la
       subida acabe en el golpe, que no cansen; apagarlos con el interruptor.
+- [ ] Carga y biblioteca rápidas: con stems activados, la pista queda lista
+      al instante, la pestaña STEMS dice «Separando…» y los stems llegan
+      solos sin corte ni salto, también con la pista sonando; cargar otra
+      pista antes de que terminen no deja stems equivocados. Buscar y
+      ordenar con la biblioteca completa: cada letra responde al momento y
+      abrir la biblioteca no se queda parada. Carpeta vinculada de iCloud
+      Drive: trae todo la primera vez (también lo que aún está en la nube),
+      trae lo nuevo con «Buscar música nueva», no repite lo ya traído ni lo
+      borrado, y sigue funcionando tras cerrar y abrir la app.
 
 ## Material de la tienda
 

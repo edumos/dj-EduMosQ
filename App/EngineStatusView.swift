@@ -175,7 +175,7 @@ struct EngineStatusView: View {
                 } header: {
                     HUDHeader("Stems")
                 } footer: {
-                    Text("Con inteligencia artificial las voces salen limpias, pero cargar cada pista tarda más y usa más memoria. Sin ella es rápido y la voz es aproximada. El cambio vale para la próxima pista que cargues.")
+                    Text("Con inteligencia artificial las voces salen limpias, pero separar cada pista tarda más y usa más memoria. Sin ella es rápido y la voz es aproximada. El cambio vale para la próxima pista que cargues.")
                 }
 
                 Section {

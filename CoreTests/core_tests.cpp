@@ -873,6 +873,49 @@ int main() {
         dj_engine_destroy(e);
     });
 
+    test("stems separated after loading are adopted without moving the playhead", [] {
+        DJEngine *e = dj_engine_create(kRate);
+        DJTrack *track = makeTrack(4.0, 44100.0, sine(440, 0.5));
+        DJTrack *twin = dj_track_share(track);
+        CHECK(twin != nullptr);
+        CHECK(dj_track_get_frame_count(twin) == dj_track_get_frame_count(track));
+        CHECK(dj_track_channel(twin, 0) == dj_track_channel(track, 0));
+        dj_deck_load(e, 0, track);
+        dj_deck_set_playing(e, 0, true);
+        render(e, 1.0);
+        // Muting the drums does nothing while there are no stems.
+        dj_deck_set_stem_gain(e, 0, DJ_STEM_DRUMS, 0.0f);
+        dj_deck_set_stem_gain(e, 0, DJ_STEM_MELODY, 0.0f);
+        dj_deck_set_stem_gain(e, 0, DJ_STEM_BASS, 0.0f);
+        dj_deck_set_stem_gain(e, 0, DJ_STEM_VOCALS, 0.0f);
+        dj_deck_set_stem_gain(e, 0, DJ_STEM_OTHER, 0.0f);
+        CHECK(render(e, 0.5).peak(0.25) > 0.3);
+
+        CHECK(dj_track_separate_stems(twin));
+        const double before = dj_deck_get_position(e, 0);
+        dj_deck_adopt_stems(e, 0, twin);
+        render(e, 0.5);
+        const double after = dj_deck_get_position(e, 0);
+        CHECK_NEAR(after - before, 0.5, 0.02);
+        // Now every part can be taken away.
+        CHECK(render(e, 0.5).peak(0.25) < 0.05);
+
+        // A twin of a track that has left the deck is not adopted.
+        DJTrack *second = makeTrack(2.0, 44100.0, sine(440, 0.5));
+        DJTrack *late = dj_track_share(second);
+        CHECK(dj_track_separate_stems(late));
+        dj_deck_load(e, 0, second);
+        DJTrack *third = makeTrack(2.0, 44100.0, sine(880, 0.5));
+        dj_deck_load(e, 0, third);
+        render(e, 0.1);
+        dj_deck_adopt_stems(e, 0, late);
+        dj_deck_set_playing(e, 0, true);
+        render(e, 0.3);
+        CHECK(render(e, 0.3).peak(0.15) > 0.3);
+        dj_engine_collect_garbage(e);
+        dj_engine_destroy(e);
+    });
+
     test("transition sounds have the length asked for and play on their own voices", [] {
         CHECK(dj_sample_create_transition(DJ_TRANSITION_SOUND_COUNT, 1.0) == nullptr);
         CHECK(dj_sample_create_transition(-1, 1.0) == nullptr);

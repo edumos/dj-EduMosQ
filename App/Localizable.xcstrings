@@ -1101,12 +1101,32 @@
         }
       }
     },
+    "Buscando música nueva en «%@»…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking for new music in “%@”…"
+          }
+        }
+      }
+    },
     "Buscar en el manual": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Search the manual"
+          }
+        }
+      }
+    },
+    "Buscar música nueva": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look for new music"
           }
         }
       }
@@ -1421,6 +1441,16 @@
         }
       }
     },
+    "Carpetas vinculadas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linked folders"
+          }
+        }
+      }
+    },
     "Cena": {
       "localizations": {
         "en": {
@@ -1591,22 +1621,22 @@
         }
       }
     },
-    "Con inteligencia artificial las voces salen limpias, pero cargar cada pista tarda más y usa más memoria. Sin ella es rápido y la voz es aproximada.": {
+    "Con inteligencia artificial las voces salen limpias, pero separar cada pista tarda más y usa más memoria. Sin ella es rápido y la voz es aproximada.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "With artificial intelligence the vocals come out clean, but loading each track takes longer and uses more memory. Without it loading is quick and the voice is approximate."
+            "value": "With artificial intelligence the vocals come out clean, but splitting each track takes longer and uses more memory. Without it, it is fast and the vocals are approximate."
           }
         }
       }
     },
-    "Con inteligencia artificial las voces salen limpias, pero cargar cada pista tarda más y usa más memoria. Sin ella es rápido y la voz es aproximada. El cambio vale para la próxima pista que cargues.": {
+    "Con inteligencia artificial las voces salen limpias, pero separar cada pista tarda más y usa más memoria. Sin ella es rápido y la voz es aproximada. El cambio vale para la próxima pista que cargues.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "With artificial intelligence the vocals come out clean, but loading each track takes longer and uses more memory. Without it loading is quick and the voice is approximate. The change applies to the next track you load."
+            "value": "With artificial intelligence the vocals come out clean, but splitting each track takes longer and uses more memory. Without it, it is fast and the vocals are approximate. The change applies to the next track you load."
           }
         }
       }
@@ -2157,6 +2187,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld phrases are left to mix afterwards."
+          }
+        }
+      }
+    },
+    "Desvincular": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlink"
           }
         }
       }
@@ -3771,6 +3811,16 @@
         }
       }
     },
+    "Importar archivos…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import files…"
+          }
+        }
+      }
+    },
     "Iniciar": {
       "localizations": {
         "en": {
@@ -5061,6 +5111,16 @@
         }
       }
     },
+    "Música nueva de tus carpetas: %@ archivo(s).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New music from your folders: %@ file(s)."
+          }
+        }
+      }
+    },
     "Nada sale en pantalla hasta que tú lo apruebes.": {
       "localizations": {
         "en": {
@@ -5211,6 +5271,16 @@
         }
       }
     },
+    "No hay música nueva en tus carpetas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is no new music in your folders."
+          }
+        }
+      }
+    },
     "No hay música suficiente para llenar todos los bloques: añade canciones o acorta alguno.": {
       "localizations": {
         "en": {
@@ -5301,6 +5371,16 @@
         }
       }
     },
+    "No se pudieron guardar las carpetas vinculadas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The linked folders could not be saved."
+          }
+        }
+      }
+    },
     "No se pudieron igualar los tempos: la voz puede ir fuera de ritmo.": {
       "localizations": {
         "en": {
@@ -5317,6 +5397,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld file(s) could not be imported."
+          }
+        }
+      }
+    },
+    "No se pudieron traer %@ archivo(s): puede que aún no hayan bajado de la nube. Se intentará de nuevo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ file(s) could not be brought in: they may not have come down from the cloud yet. The app will try again."
           }
         }
       }
@@ -5417,6 +5507,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "The recording could not be started: %@"
+          }
+        }
+      }
+    },
+    "No se pudo vincular la carpeta.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The folder could not be linked."
+          }
+        }
+      }
+    },
+    "No se puede abrir la carpeta «%@». Desvincúlala y vuelve a vincularla.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The folder “%@” cannot be opened. Unlink it and link it again."
           }
         }
       }
@@ -7111,6 +7221,16 @@
         }
       }
     },
+    "Separando batería, bajo y voz… La pista ya se puede tocar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Splitting drums, bass and vocals… The track can already be played."
+          }
+        }
+      }
+    },
     "Separar batería, bajo y voz al cargar": {
       "localizations": {
         "en": {
@@ -7911,6 +8031,16 @@
         }
       }
     },
+    "Trayendo música de «%@»: %@ de %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bringing music from “%@”: %@ of %@"
+          }
+        }
+      }
+    },
     "Tu estilo": {
       "localizations": {
         "en": {
@@ -8071,6 +8201,16 @@
         }
       }
     },
+    "Vincular una carpeta…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link a folder…"
+          }
+        }
+      }
+    },
     "Vista previa": {
       "localizations": {
         "en": {
@@ -8181,12 +8321,12 @@
         }
       }
     },
-    "Vuelve a cargar la pista para separarla. Con inteligencia artificial la carga tarda bastante más.": {
+    "Vuelve a cargar la pista para separarla. Suena al instante y las partes llegan unos segundos después.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Load the track again to split it. With artificial intelligence loading takes a good deal longer."
+            "value": "Load the track again to split it. It plays at once and the parts arrive a few seconds later."
           }
         }
       }

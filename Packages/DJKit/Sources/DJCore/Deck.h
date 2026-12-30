@@ -21,7 +21,9 @@ struct DJTrack {
 
     int64_t frames = 0;
     double sampleRate = 44100.0;
-    std::unique_ptr<float[]> storage[2];
+    // Shared, so that a twin of the track (see dj_track_share) can have its
+    // stems worked out while this one is already playing.
+    std::shared_ptr<float[]> storage[2];
     // Percussive part, when stems were prepared. The rest of the track is
     // what remains after taking this away from `storage`.
     std::unique_ptr<float[]> percussiveStorage[2];
@@ -58,6 +60,10 @@ public:
 
     // ---- Control side (any non-realtime thread) ----
     void load(DJTrack *track); // takes ownership; must not be null
+    // Takes ownership of a twin of the loaded track that now carries stems.
+    // It replaces the track without moving the playhead; a twin of some
+    // other track is thrown away.
+    void adoptStems(DJTrack *twin);
     void collectGarbage();
 
     std::atomic<bool> playing{false};
@@ -122,6 +128,7 @@ private:
     // the control side. The audio thread never allocates or frees.
     std::atomic<DJTrack *> pending{nullptr};
     std::atomic<DJTrack *> retired{nullptr};
+    std::atomic<DJTrack *> upgrade{nullptr};
     DJTrack *current = nullptr;
     const SincTable *sinc = &sincTable();
 

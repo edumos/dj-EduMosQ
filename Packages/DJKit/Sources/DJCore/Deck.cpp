@@ -48,6 +48,7 @@ inline double fraction(double x) {
 
 Deck::~Deck() {
     delete pending.load();
+    delete upgrade.load();
     delete retired.load();
     delete current;
 }
@@ -66,6 +67,13 @@ void Deck::load(DJTrack *track) {
     // If the audio thread never picked up the previous pending track, it is
     // still ours to free.
     delete pending.exchange(track, std::memory_order_acq_rel);
+    // Stems on their way belonged to the track that is leaving.
+    delete upgrade.exchange(nullptr, std::memory_order_acq_rel);
+}
+
+void Deck::adoptStems(DJTrack *twin) {
+    collectGarbage();
+    delete upgrade.exchange(twin, std::memory_order_acq_rel);
 }
 
 void Deck::collectGarbage() {
@@ -87,6 +95,21 @@ void Deck::beginBlock() {
             resetStretch();
             for (Biquad &band : eq) band.reset();
             filter.reset();
+        }
+    }
+    // The same audio, now with its stems: swapped in without a click, since
+    // nothing that is playing changes.
+    if (retired.load(std::memory_order_acquire) == nullptr
+        && pending.load(std::memory_order_acquire) == nullptr) {
+        if (DJTrack *twin = upgrade.exchange(nullptr, std::memory_order_acq_rel)) {
+            const bool sameAudio = current != nullptr && twin->frames == current->frames
+                && twin->storage[0] == current->storage[0] && twin->storage[1] == current->storage[1];
+            if (sameAudio) {
+                retired.store(current, std::memory_order_release);
+                current = twin;
+            } else {
+                retired.store(twin, std::memory_order_release);
+            }
         }
     }
 

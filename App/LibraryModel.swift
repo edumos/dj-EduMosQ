@@ -23,7 +23,17 @@ final class LibraryModel {
     private(set) var browseTrackID: UUID?
     var browseTrack: Track? { browseTrackID.flatMap { library.track($0) } }
 
+    /// Folders outside the app whose new music is brought in by itself.
+    private(set) var folders: [LinkedFolder] = []
+    /// What the linked folders are doing or have just done, in words.
+    private(set) var folderStatus: String?
+
     @ObservationIgnored private let store: LibraryStore
+    @ObservationIgnored private let saver: CatalogueSaver
+    @ObservationIgnored private var scanTask: Task<Void, Never>?
+    @ObservationIgnored private var scansAgain = false
+    @ObservationIgnored private var folderTask: Task<Void, Never>?
+    @ObservationIgnored private var lastFolderCheck = Date.distantPast
     @ObservationIgnored private var analysisTask: Task<Void, Never>?
     @ObservationIgnored private weak var mixer: MixerEngine?
     /// Tracks whose analysis failed in this session; not retried until relaunch.
@@ -34,10 +44,18 @@ final class LibraryModel {
 
     init(store: LibraryStore = .standard(excludedFolders: [Recorder.folderName])) {
         self.store = store
+        saver = CatalogueSaver(store: store)
         library = store.load()
         searchIndex = SearchIndex(library)
+        folders = store.loadFolders()
+        saver.onError = { [weak self] error in
+            let reason = error.localizedDescription
+            Task { @MainActor in
+                self?.lastError = String(localized: "No se pudo guardar la biblioteca: \(reason)")
+            }
+        }
         rescan()
-        readGenres()
+        checkFolders(automatic: true)
     }
 
     var pendingAnalysisCount: Int {
@@ -48,12 +66,10 @@ final class LibraryModel {
 
     private func mutate(_ change: (inout Library) -> Void) {
         change(&library)
-        searchIndex = SearchIndex(library)
-        do {
-            try store.save(library)
-        } catch {
-            lastError = String(localized: "No se pudo guardar la biblioteca: \(error.localizedDescription)")
-        }
+        searchIndex = SearchIndex(library, reusing: searchIndex)
+        // Written off the main thread: with thousands of tracks the catalogue
+        // takes long enough to write for the screen to stutter.
+        saver.save(library)
     }
 
     /// Copies audio files and music videos into the app and adds them to the library.
@@ -83,13 +99,152 @@ final class LibraryModel {
     }
 
     /// Picks up audio files put in the app's folder from outside (Files, Finder).
+    /// The folder is walked off the main thread: it can hold thousands of files.
     func rescan() {
-        let names = store.unlistedFiles(in: library)
-        if !names.isEmpty {
-            mutate { library in names.forEach { library.add(Self.newTrack(fileName: $0)) } }
-        }
         startAnalysis()
         readGenres()
+        guard scanTask == nil else {
+            scansAgain = true
+            return
+        }
+        let store = store
+        let known = Set(library.tracks.map(\.fileName))
+        scanTask = Task { [weak self] in
+            let names = await Task.detached(priority: .userInitiated) {
+                store.unlistedFiles(known: known)
+            }.value
+            guard let self else { return }
+            self.scanTask = nil
+            // Some may have been imported while the folder was being walked.
+            let listed = Set(self.library.tracks.map(\.fileName))
+            let fresh = names.filter { !listed.contains($0) }
+            if !fresh.isEmpty {
+                self.mutate { library in fresh.forEach { library.add(Self.newTrack(fileName: $0)) } }
+                self.startAnalysis()
+                self.readGenres()
+            }
+            if self.scansAgain {
+                self.scansAgain = false
+                self.rescan()
+            }
+        }
+    }
+
+    // MARK: - Linked folders
+
+    /// Starts keeping an eye on a folder picked in Files (iCloud Drive, a
+    /// pendrive…): its music is copied into the app, now and whenever more
+    /// appears in it.
+    func link(_ url: URL) {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        guard let bookmark = try? url.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil)
+        else {
+            lastError = String(localized: "No se pudo vincular la carpeta.")
+            return
+        }
+        let name = store.folderName(for: url.lastPathComponent, among: folders)
+        folders.append(LinkedFolder(name: name, bookmark: bookmark))
+        saveFolders()
+        checkFolders()
+    }
+
+    /// Stops watching the folder. The music already brought stays.
+    func unlink(_ id: UUID) {
+        folders.removeAll { $0.id == id }
+        saveFolders()
+    }
+
+    private func saveFolders() {
+        do {
+            try store.saveFolders(folders)
+        } catch {
+            lastError = String(localized: "No se pudieron guardar las carpetas vinculadas.")
+        }
+    }
+
+    /// Looks for new music in the linked folders and copies it into the app.
+    /// `automatic` checks are not repeated within a minute and say nothing
+    /// when there is nothing new.
+    func checkFolders(automatic: Bool = false) {
+        guard folderTask == nil, !folders.isEmpty else { return }
+        if automatic, Date().timeIntervalSince(lastFolderCheck) < 60 { return }
+        lastFolderCheck = Date()
+        let store = store
+        let list = folders
+        folderTask = Task { [weak self] in
+            var brought = 0
+            var failed = 0
+            var closed: [String] = []
+            for folder in list {
+                guard let self else { return }
+                var isStale = false
+                guard let source = try? URL(
+                    resolvingBookmarkData: folder.bookmark, options: [], relativeTo: nil, bookmarkDataIsStale: &isStale
+                ) else {
+                    closed.append(folder.name)
+                    continue
+                }
+                let scoped = source.startAccessingSecurityScopedResource()
+                defer { if scoped { source.stopAccessingSecurityScopedResource() } }
+                if isStale, let renewed = try? source.bookmarkData(
+                    options: [], includingResourceValuesForKeys: nil, relativeTo: nil
+                ) {
+                    self.changeFolder(folder.id) { $0.bookmark = renewed }
+                }
+
+                let name = folder.name
+                let seen = folder.seen
+                self.folderStatus = String(localized: "Buscando música nueva en «\(name)»…")
+                let pending = await Task.detached(priority: .utility) {
+                    store.newFiles(in: source, seen: seen)
+                }.value
+                var done: Set<String> = []
+                for (position, relative) in pending.enumerated() {
+                    // Unlinked while it was being read.
+                    guard self.folders.contains(where: { $0.id == folder.id }) else { break }
+                    self.folderStatus = String(
+                        localized: "Trayendo música de «\(name)»: \(String(position + 1)) de \(String(pending.count))"
+                    )
+                    let worked = await Task.detached(priority: .utility) {
+                        (try? store.bring(relative, from: source, into: name)) != nil
+                    }.value
+                    if worked {
+                        done.insert(relative)
+                        brought += 1
+                    } else {
+                        failed += 1
+                    }
+                    if done.count >= 10 || position == pending.count - 1, !done.isEmpty {
+                        let batch = done
+                        done = []
+                        self.changeFolder(folder.id) { $0.seen.formUnion(batch) }
+                        self.rescan()
+                    }
+                }
+            }
+            guard let self else { return }
+            self.folderTask = nil
+            if brought > 0 {
+                self.folderStatus = String(localized: "Música nueva de tus carpetas: \(String(brought)) archivo(s).")
+            } else {
+                self.folderStatus = automatic || failed > 0 || !closed.isEmpty
+                    ? nil : String(localized: "No hay música nueva en tus carpetas.")
+            }
+            if let name = closed.first {
+                self.lastError = String(localized: "No se puede abrir la carpeta «\(name)». Desvincúlala y vuelve a vincularla.")
+            } else if failed > 0 {
+                self.lastError = String(
+                    localized: "No se pudieron traer \(String(failed)) archivo(s): puede que aún no hayan bajado de la nube. Se intentará de nuevo."
+                )
+            }
+        }
+    }
+
+    private func changeFolder(_ id: UUID, _ change: (inout LinkedFolder) -> Void) {
+        guard let index = folders.firstIndex(where: { $0.id == id }) else { return }
+        change(&folders[index])
+        saveFolders()
     }
 
     private static func newTrack(fileName: String) -> Track {
@@ -189,7 +344,7 @@ final class LibraryModel {
 
     /// Moves the selection through the library in title order.
     func browse(by steps: Int) {
-        let tracks = library.search("", sort: .title)
+        let tracks = library.search("", sort: .title, index: searchIndex)
         guard !tracks.isEmpty, steps != 0 else { return }
         let current = tracks.firstIndex { $0.id == browseTrackID } ?? (steps > 0 ? -1 : tracks.count)
         browseTrackID = tracks[min(max(current + steps, 0), tracks.count - 1)].id
@@ -325,6 +480,44 @@ final class LibraryModel {
             }
         } catch {
             failedAnalysis.insert(track.id)
+        }
+    }
+}
+
+/// Writes the catalogue off the main thread, one write at a time. When
+/// changes come faster than they can be written, only the latest is.
+private final class CatalogueSaver: @unchecked Sendable {
+    private let store: LibraryStore
+    private let queue = DispatchQueue(label: "library.save", qos: .utility)
+    private let lock = NSLock()
+    private var waiting: Library?
+    private var isScheduled = false
+    /// Called on the saving queue. Set once, before the first save.
+    var onError: (@Sendable (Error) -> Void)?
+
+    init(store: LibraryStore) {
+        self.store = store
+    }
+
+    func save(_ library: Library) {
+        lock.lock()
+        waiting = library
+        let schedules = !isScheduled
+        isScheduled = true
+        lock.unlock()
+        guard schedules else { return }
+        queue.async { [self] in
+            lock.lock()
+            let next = waiting
+            waiting = nil
+            isScheduled = false
+            lock.unlock()
+            guard let next else { return }
+            do {
+                try store.save(next)
+            } catch {
+                onError?(error)
+            }
         }
     }
 }

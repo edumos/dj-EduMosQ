@@ -74,6 +74,39 @@ final class SmartListTests: XCTestCase {
         }
     }
 
+    func testIndexKeepsEveryOrder() {
+        var library = party()
+        var index = SearchIndex(library)
+        for sort in TrackSort.allCases {
+            XCTAssertEqual(
+                library.search("", sort: sort, index: index).map(\.title),
+                library.search("", sort: sort).map(\.title), sort.rawValue
+            )
+        }
+        // Small changes are worked into the index that was there.
+        let id = library.tracks[2].id
+        library.update(id) {
+            $0.title = "Aaa 10"
+            $0.artist = "Zulú"
+        }
+        library.add(Track(fileName: "nueva.mp3", title: "Aaa 2", artist: "ábaco"))
+        let first = library.tracks[0].id
+        library.removeTrack(first)
+        index = SearchIndex(library, reusing: index)
+        for sort in TrackSort.allCases {
+            XCTAssertEqual(
+                library.search("", sort: sort, index: index).map(\.title),
+                library.search("", sort: sort).map(\.title), sort.rawValue
+            )
+            XCTAssertEqual(
+                library.search("", sort: sort, index: index).map(\.title),
+                library.search("", sort: sort, index: SearchIndex(library)).map(\.title), sort.rawValue
+            )
+        }
+        XCTAssertEqual(library.search("zulu", sort: .title, index: index).map(\.title), ["Aaa 10"])
+        XCTAssertEqual(Array(library.search("", sort: .title, index: index).map(\.title).prefix(2)), ["Aaa 2", "Aaa 10"])
+    }
+
     func testCompatibleKeys() {
         XCTAssertEqual(TrackFilter.compatibleKeys(with: aMinor), ["8A", "8B", "7A", "9A"])
         let twelve = MusicalKey(tonic: 1, isMinor: true) // C♯m, 12A

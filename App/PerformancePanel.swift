@@ -265,6 +265,14 @@ struct PerformancePanel: View {
             }
             .buttonStyle(.neon)
             .tint(tint)
+        } else if deck.isSeparatingStems {
+            HStack(spacing: 10) {
+                ProgressView()
+                Text("Separando batería, bajo y voz… La pista ya se puede tocar.")
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
         } else {
             VStack(spacing: 6) {
                 Toggle("Separar batería, bajo y voz al cargar", isOn: Binding(
@@ -277,8 +285,8 @@ struct PerformancePanel: View {
                 ))
                 .disabled(!mixer.preparesStems)
                 Text(mixer.preparesStems
-                    ? String(localized: "Vuelve a cargar la pista para separarla. Con inteligencia artificial la carga tarda bastante más.")
-                    : String(localized: "Con inteligencia artificial las voces salen limpias, pero cargar cada pista tarda más y usa más memoria. Sin ella es rápido y la voz es aproximada."))
+                    ? String(localized: "Vuelve a cargar la pista para separarla. Suena al instante y las partes llegan unos segundos después.")
+                    : String(localized: "Con inteligencia artificial las voces salen limpias, pero separar cada pista tarda más y usa más memoria. Sin ella es rápido y la voz es aproximada."))
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)

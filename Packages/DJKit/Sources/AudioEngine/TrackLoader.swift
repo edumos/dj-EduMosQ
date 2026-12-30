@@ -60,19 +60,27 @@ struct LoadedTrack: @unchecked Sendable {
     let duration: TimeInterval
     let analysis: AnalysisResult
     let waveform: WaveformData?
-    /// Whether the track was split into its parts.
-    var hasStems = false
-    /// Whether the trained network did the splitting, rather than the plain method.
-    var stemsFromModel = false
-    /// How long the splitting took.
-    var stemSeconds: TimeInterval = 0
+    /// A second track over the same audio, for separating the stems while
+    /// this one already plays. Owned by this value until someone takes it.
+    var stemTwin: StemTwin?
 
     func discard() {
         dj_track_destroy(handle)
+        stemTwin?.discard()
     }
 
     var facts: TrackFacts {
         TrackFacts(title: title, artist: artist, duration: duration, analysis: analysis, waveform: waveform)
+    }
+}
+
+/// The same audio as a loaded track, waiting for its stems.
+struct StemTwin: @unchecked Sendable {
+    /// Owned by this value until it is passed to `dj_deck_adopt_stems`.
+    let handle: OpaquePointer
+
+    func discard() {
+        dj_track_destroy(handle)
     }
 }
 
@@ -94,7 +102,8 @@ enum TrackLoader {
 
     /// Slow: decodes the whole file and, unless `known` already carries the
     /// analysis with its waveform, analyses it. Call it off the main actor.
-    /// `separatesStems` adds several seconds and doubles the track's memory.
+    /// With `separatesStems` the track comes with a twin to run
+    /// `separateStems` on afterwards: the track itself is ready at once.
     static func load(url: URL, known: TrackFacts?, separatesStems: Bool) async throws -> LoadedTrack {
         // Files picked through the document browser need this to be readable.
         let scoped = url.startAccessingSecurityScopedResource()
@@ -118,24 +127,11 @@ enum TrackLoader {
                 throw error is TrackLoadError ? TrackLoadError.empty : error
             }
         }
-        var hasStems = false
-        var stemsFromModel = false
-        let started = Date()
-        if separatesStems {
-            #if canImport(CoreML)
-            let rate = dj_track_get_sample_rate(handle)
-            if usesStemModel, StemModel.sampleRates.contains(rate), let model = await StemModel.shared() {
-                stemsFromModel = model.separate(handle)
-            }
-            #endif
-            hasStems = stemsFromModel || dj_track_separate_stems(handle)
-        }
-        let stemSeconds = hasStems ? Date().timeIntervalSince(started) : 0
+        let stemTwin = separatesStems ? dj_track_share(handle).map { StemTwin(handle: $0) } : nil
         if let known, let waveform = known.waveform {
             return LoadedTrack(
                 handle: handle, title: known.title, artist: known.artist, duration: duration,
-                analysis: known.analysis, waveform: waveform, hasStems: hasStems,
-                stemsFromModel: stemsFromModel, stemSeconds: stemSeconds
+                analysis: known.analysis, waveform: waveform, stemTwin: stemTwin
             )
         }
         let (analysis, waveform) = analyse(handle)
@@ -147,10 +143,24 @@ enum TrackLoader {
             duration: duration,
             analysis: analysis,
             waveform: waveform,
-            hasStems: hasStems,
-            stemsFromModel: stemsFromModel,
-            stemSeconds: stemSeconds
+            stemTwin: stemTwin
         )
+    }
+
+    /// Slow: splits the twin into drums, bass, voice and the rest, with the
+    /// trained network when it is there and allowed. Several seconds, and
+    /// more than twice the track's memory. Call it off the main actor.
+    static func separateStems(_ twin: StemTwin) async -> (done: Bool, fromModel: Bool, seconds: TimeInterval) {
+        let started = Date()
+        var fromModel = false
+        #if canImport(CoreML)
+        let rate = dj_track_get_sample_rate(twin.handle)
+        if usesStemModel, StemModel.sampleRates.contains(rate), let model = await StemModel.shared() {
+            fromModel = model.separate(twin.handle)
+        }
+        #endif
+        let done = fromModel || dj_track_separate_stems(twin.handle)
+        return (done, fromModel, Date().timeIntervalSince(started))
     }
 
     static let maximumSampleDuration: TimeInterval = 60

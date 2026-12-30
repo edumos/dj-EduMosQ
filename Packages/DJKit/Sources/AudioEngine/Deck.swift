@@ -93,12 +93,14 @@ public final class Deck {
     public var isLooping: Bool { loopRange != nil }
 
     // Stems
-    /// Split tracks into drums, bass, voice and the rest when loading them.
-    /// Costs several seconds and more than twice the memory per track. Set
-    /// by `MixerEngine`.
+    /// Split tracks into drums, bass, voice and the rest after loading them:
+    /// the track plays at once and the parts arrive some seconds later.
+    /// Costs more than twice the memory per track. Set by `MixerEngine`.
     public internal(set) var preparesStems = false
     /// Whether the loaded track was split, so the two levels below work.
     public private(set) var hasStems = false
+    /// Whether the loaded track is being split right now.
+    public private(set) var isSeparatingStems = false
     /// Whether the trained network split the loaded track, and how long it took.
     public private(set) var stemsFromModel = false
     public private(set) var stemSeconds: TimeInterval = 0
@@ -158,6 +160,7 @@ public final class Deck {
         loadGeneration += 1
         let generation = loadGeneration
         isLoading = true
+        isSeparatingStems = false
         loadError = nil
         defer { if generation == loadGeneration { isLoading = false } }
 
@@ -172,10 +175,11 @@ public final class Deck {
                 return nil
             }
             dj_deck_load(core.pointer, deckIndex, loaded.handle)
-            hasStems = loaded.hasStems
-            stemsFromModel = loaded.stemsFromModel
-            stemSeconds = loaded.stemSeconds
+            hasStems = false
+            stemsFromModel = false
+            stemSeconds = 0
             resetStems()
+            if let twin = loaded.stemTwin { separateStems(twin, generation: generation) }
             if let bpm = loaded.analysis.bpm {
                 dj_deck_set_beatgrid(core.pointer, deckIndex, bpm, loaded.analysis.firstBeatOffset)
             }
@@ -198,6 +202,31 @@ public final class Deck {
         }
     }
 
+    /// Splits the track that was just loaded while it can already be played,
+    /// and gives the deck its stems when they are ready.
+    private func separateStems(_ twin: StemTwin, generation: Int) {
+        isSeparatingStems = true
+        Task { [weak self] in
+            let result = await Task.detached(priority: .userInitiated) {
+                await TrackLoader.separateStems(twin)
+            }.value
+            // Another track took the deck meanwhile, or there was no memory.
+            guard let self, generation == self.loadGeneration else {
+                twin.discard()
+                return
+            }
+            self.isSeparatingStems = false
+            guard result.done else {
+                twin.discard()
+                return
+            }
+            dj_deck_adopt_stems(self.core.pointer, self.deckIndex, twin.handle)
+            self.hasStems = true
+            self.stemsFromModel = result.fromModel
+            self.stemSeconds = result.seconds
+        }
+    }
+
     /// Puts back cue points saved with the track. Call right after `load`.
     public func restoreCues(cuePoint: TimeInterval, hotCues saved: [TimeInterval?]) {
         guard hasTrack else { return }
@@ -212,6 +241,7 @@ public final class Deck {
         loadGeneration += 1
         dj_deck_load(core.pointer, deckIndex, nil)
         hasStems = false
+        isSeparatingStems = false
         analysis = nil
         waveform = nil
         overview = nil

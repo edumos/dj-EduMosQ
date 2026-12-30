@@ -239,4 +239,42 @@ final class MusicLibraryTests: XCTestCase {
         try Data().write(to: file)
         XCTAssertNil(store.loadWaveform(for: id))
     }
+
+    func testLinkedFolderBringsOnlyWhatIsNew() throws {
+        let store = try makeStore()
+        let manager = FileManager.default
+        let outside = store.dataDirectory.deletingLastPathComponent().appendingPathComponent("Nube", isDirectory: true)
+        let sub = outside.appendingPathComponent("Salsa", isDirectory: true)
+        try manager.createDirectory(at: sub, withIntermediateDirectories: true)
+        try Data([1]).write(to: outside.appendingPathComponent("Uno.mp3"))
+        try Data([2]).write(to: sub.appendingPathComponent("Dos.M4A"))
+        try Data([3]).write(to: sub.appendingPathComponent("Dos.lrc"))
+        try Data([4]).write(to: outside.appendingPathComponent("notas.txt"))
+        try Data([5]).write(to: outside.appendingPathComponent(".oculto.mp3"))
+        // Still in the cloud: listed by its real name.
+        try Data([6]).write(to: sub.appendingPathComponent(".Tres.mp3.icloud"))
+
+        XCTAssertEqual(
+            store.newFiles(in: outside, seen: []), ["Salsa/Dos.M4A", "Salsa/Dos.lrc", "Salsa/Tres.mp3", "Uno.mp3"]
+        )
+        XCTAssertEqual(store.newFiles(in: outside, seen: ["Uno.mp3", "Salsa/Tres.mp3"]), ["Salsa/Dos.M4A", "Salsa/Dos.lrc"])
+
+        XCTAssertEqual(try store.bring("Salsa/Dos.M4A", from: outside, into: "Nube"), "Nube/Salsa/Dos.M4A")
+        XCTAssertEqual(try store.bring("Uno.mp3", from: outside, into: "Nube"), "Nube/Uno.mp3")
+        XCTAssertEqual(store.unlistedFiles(in: Library()), ["Nube/Salsa/Dos.M4A", "Nube/Uno.mp3"])
+        XCTAssertEqual(try Data(contentsOf: store.musicDirectory.appendingPathComponent("Nube/Uno.mp3")), Data([1]))
+        // Bringing it again changes nothing; a file that is not there fails.
+        XCTAssertEqual(try store.bring("Uno.mp3", from: outside, into: "Nube"), "Nube/Uno.mp3")
+        XCTAssertThrowsError(try store.bring("Falta.mp3", from: outside, into: "Nube"))
+
+        var folders = [LinkedFolder(name: "Nube", bookmark: Data([9]), seen: ["Uno.mp3"])]
+        XCTAssertEqual(store.loadFolders(), [])
+        try store.saveFolders(folders)
+        XCTAssertEqual(store.loadFolders(), folders)
+        XCTAssertEqual(store.folderName(for: "Nube", among: folders), "Nube 2")
+        XCTAssertEqual(store.folderName(for: "grabaciones", among: folders), "grabaciones 2")
+        XCTAssertEqual(store.folderName(for: "  ", among: folders), "Carpeta")
+        folders.removeAll()
+        XCTAssertEqual(store.folderName(for: "Nube", among: folders), "Nube")
+    }
 }

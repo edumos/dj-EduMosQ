@@ -487,6 +487,17 @@ DJTrack *dj_track_create(int64_t frame_count, double sample_rate) {
     return track;
 }
 
+DJTrack *dj_track_share(const DJTrack *track) {
+    if (track == nullptr) return nullptr;
+    auto *twin = new (std::nothrow) DJTrack();
+    if (twin == nullptr) return nullptr;
+    twin->frames = track->frames;
+    twin->sampleRate = track->sampleRate;
+    twin->storage[0] = track->storage[0];
+    twin->storage[1] = track->storage[1];
+    return twin;
+}
+
 float *dj_track_channel(DJTrack *track, int32_t channel) {
     return channel == 0 || channel == 1 ? track->channel(channel) : nullptr;
 }
@@ -514,6 +525,16 @@ void dj_deck_load(DJEngine *engine, int32_t deck, DJTrack *track) {
     }
     if (track == nullptr) track = dj_track_create(0, 44100.0); // empty track = unloaded
     if (track != nullptr) d->load(track);
+}
+
+void dj_deck_adopt_stems(DJEngine *engine, int32_t deck, DJTrack *twin) {
+    if (twin == nullptr) return;
+    Deck *d = deckAt(engine, deck);
+    if (d == nullptr || !twin->hasStems()) {
+        delete twin;
+        return;
+    }
+    d->adoptStems(twin);
 }
 
 void dj_deck_set_playing(DJEngine *engine, int32_t deck, bool playing) {

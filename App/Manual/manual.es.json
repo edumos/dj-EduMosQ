@@ -24,14 +24,33 @@
           "intro": "La app reproduce archivos de audio que tú le das (MP3, M4A, WAV, AIFF…) y videos musicales (MP4, MOV). No usa servicios de streaming.",
           "steps": [
             "Toca Biblioteca en la barra de abajo.",
-            "Toca Importar (el botón +).",
+            "Toca Importar (el botón +) y elige «Importar archivos…».",
             "Elige los archivos en la app Archivos del iPad. Puedes seleccionar varios a la vez.",
             "Espera un momento: la app analiza cada canción para saber su tempo (BPM) y su tonalidad. Mientras tanto verás «Sin analizar»."
           ],
           "example": "Si tienes la música en un pendrive, conéctalo al iPad, abre Archivos y cópiala a «En mi iPad» → EduMosQ. Aparecerá sola en la biblioteca.",
           "tips": [
-            "También puedes arrastrar archivos a la carpeta de EduMosQ desde un ordenador."
+            "También puedes arrastrar archivos a la carpeta de EduMosQ desde un ordenador.",
+            "Si guardas tu música en iCloud Drive o en otra nube, vincula la carpeta: la app trae sola lo que vayas añadiendo. Mira «Vincular una carpeta de iCloud Drive»."
           ]
+        },
+        {
+          "title": "Vincular una carpeta de iCloud Drive",
+          "intro": "Si guardas tu música en una carpeta de iCloud Drive (o de un pendrive u otra nube), la app puede vigilarla: copia dentro de la app todo lo que haya y, después, todo lo nuevo que aparezca. Así la música está en el iPad aunque no haya internet en la fiesta.",
+          "steps": [
+            "Abre la Biblioteca y toca Importar (el botón +).",
+            "Elige «Vincular una carpeta…».",
+            "Busca la carpeta en Archivos, entra en ella y toca Abrir.",
+            "Arriba de la lista verás «Trayendo música de…» con la cuenta. Las canciones van apareciendo en la biblioteca, dentro de una carpeta con el mismo nombre.",
+            "Cuando añadas música a esa carpeta desde otro dispositivo, abre la Biblioteca: la app mira sola si hay algo nuevo. Para no esperar, toca + y «Buscar música nueva»."
+          ],
+          "example": "Grabas un disco nuevo en «iCloud Drive → Música DJ» desde el ordenador. En el iPad abres la Biblioteca, tocas + → «Buscar música nueva» y las canciones entran solas.",
+          "tips": [
+            "Las subcarpetas también cuentan, y los archivos .lrc con la letra vienen junto a su canción.",
+            "Para dejar de vigilar una carpeta: + → su nombre → «Desvincular». La música que ya se trajo se queda.",
+            "Una canción que borras de la biblioteca no vuelve a traerse."
+          ],
+          "warning": "La app solo ve lo que iCloud ya ha entregado al iPad. Si acabas de subir una carpeta desde otro dispositivo y no aparece, abre la app Archivos, entra en la carpeta y espera a que termine de sincronizar; luego toca «Buscar música nueva». Hace falta internet para bajar lo que aún está en la nube, y la música ocupa espacio en el iPad."
         },
         {
           "title": "Tu primera mezcla",
@@ -137,7 +156,7 @@
           "intro": "La app puede partir la canción en cuatro partes para subir o bajar cada una mientras mezclas. Hay dos maneras de separarla: con inteligencia artificial, más limpia y más lenta, o la básica, rápida y aproximada.",
           "steps": [
             "Elige la pestaña STEMS y activa «Separar batería, bajo y voz al cargar». Deja activado «Separar con inteligencia artificial» si quieres voces limpias.",
-            "Vuelve a cargar la canción: con inteligencia artificial tarda bastante más. La primera vez tarda aún más, porque el iPad prepara el modelo.",
+            "Vuelve a cargar la canción. Suena al instante: las partes llegan unos segundos después (con inteligencia artificial, bastantes más) y mientras tanto la pestaña dice «Separando…». La primera vez tarda aún más, porque el iPad prepara el modelo.",
             "Con BATERÍA, BAJO, VOZ y MÚSICA subes o bajas cada parte. MÚSICA es lo que queda: guitarras, teclados y lo demás.",
             "Los botones hacen lo más habitual de un toque: «Sin voz», «Solo voz», «Solo batería», «Sin batería» y «Todo» para volver a la canción entera."
           ],
@@ -145,7 +164,7 @@
           "tips": [
             "Bajo el botón «Todo» verás «IA» o «Básica» y los segundos que tardó: así sabes cómo se separó esa canción. Los dos interruptores están también en el engranaje, en Stems."
           ],
-          "warning": "La inteligencia artificial funciona con música a 44,1 o 48 kHz; con otras, o si falta memoria, la app usa sola la separación básica, que toma por voz lo que suena en el centro. Las dos usan más memoria y alargan la carga: en una fiesta, carga las canciones con tiempo."
+          "warning": "La inteligencia artificial funciona con música a 44,1 o 48 kHz; con otras, o si falta memoria, la app usa sola la separación básica, que toma por voz lo que suena en el centro. Las dos usan más memoria. Hasta que termina la separación no hay stems: si Automix mezcla antes, usa otra técnica."
         },
         {
           "title": "Karaoke al instante",
@@ -1072,6 +1091,10 @@
     {
       "q": "¿Cómo sé que todo está listo antes de empezar?",
       "a": "Engranaje → A prueba de fiesta → Chequeo antes de la fiesta. Repasa sonido, auriculares, controladora, música, tele, invitados, batería y espacio, y te dice cómo arreglar lo que esté en rojo."
+    },
+    {
+      "q": "Subí música a iCloud Drive y no aparece en la app",
+      "a": "Vincula la carpeta una vez: Biblioteca → + → «Vincular una carpeta…». Desde entonces la app trae sola lo nuevo cada vez que abres la Biblioteca, o al tocar + → «Buscar música nueva». Si aun así no aparece, es que iCloud todavía no la ha entregado al iPad: abre la app Archivos, entra en la carpeta y espera a que sincronice."
     }
   ]
 }

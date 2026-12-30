@@ -194,7 +194,7 @@ public struct Library: Codable, Equatable, Sendable {
             }
         }
         guard let sort else { return result }
-        return result.sorted { Self.precedes($0, $1, by: sort) }
+        return result.sorted { Self.precedes($0, $1, by: sort, index: index) }
     }
 
     /// "120-128" as a range of tempos; `nil` for anything else.
@@ -218,10 +218,19 @@ public struct Library: Codable, Equatable, Sendable {
         return folded(parts.joined(separator: " "))
     }
 
-    private static func precedes(_ a: Track, _ b: Track, by sort: TrackSort) -> Bool {
+    /// Title order as people read it ("Tema 2" before "Tema 10"); tracks
+    /// with the same title keep a fixed order.
+    static func titlePrecedes(_ a: Track, _ b: Track) -> Bool {
+        let order = a.title.localizedStandardCompare(b.title)
+        return order == .orderedSame ? a.id.uuidString < b.id.uuidString : order == .orderedAscending
+    }
+
+    private static func precedes(_ a: Track, _ b: Track, by sort: TrackSort, index: SearchIndex?) -> Bool {
         func byTitle() -> Bool {
-            let order = a.title.localizedStandardCompare(b.title)
-            return order == .orderedSame ? a.id.uuidString < b.id.uuidString : order == .orderedAscending
+            if let index, let first = index.titleRank(of: a), let second = index.titleRank(of: b) {
+                return first < second
+            }
+            return titlePrecedes(a, b)
         }
         // Tracks without the value go last.
         func compare<Value: Comparable>(_ x: Value?, _ y: Value?) -> Bool {
@@ -237,8 +246,11 @@ public struct Library: Codable, Equatable, Sendable {
         case .title:
             return byTitle()
         case .artist:
-            let artistA = a.artist.map(folded), artistB = b.artist.map(folded)
-            return compare(artistA, artistB)
+            func artist(_ track: Track) -> String? {
+                if let index { return index.artist(of: track) }
+                return track.artist.map { folded($0) }
+            }
+            return compare(artist(a), artist(b))
         case .bpm:
             return compare(a.analysis?.bpm, b.analysis?.bpm)
         case .key:
