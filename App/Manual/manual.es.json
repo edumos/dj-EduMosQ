@@ -374,6 +374,7 @@
           "steps": [
             "«Mezclar como un DJ»: mezcla en la frase, con la duración y la técnica que mejor va a cada par de canciones.",
             "«Variar las técnicas de mezcla»: elige entre varias técnicas y no repite siempre la misma (mira «El repertorio de técnicas»).",
+            "«Sonidos de transición»: añade subidas, golpes y barridos propios de la app a algunas mezclas (mira «Sonidos de transición»).",
             "«Ordenar por tempo, tonalidad y energía»: reordena la lista para que la noche tenga sentido.",
             "«Pasar a la siguiente»: salta a la próxima canción.",
             "«Detener automix»: vuelves a mandar tú."
@@ -388,6 +389,8 @@
           "steps": [
             "Cambio de graves: las dos canciones suenan juntas al compás y a mitad de la mezcla el bajo pasa de una a otra.",
             "Mezcla por capas (con stems en las dos): baterías juntas; bajo, voz y resto de la música cambian de mano uno tras otro.",
+            "Voz sobre la base nueva (con stems en las dos y tonalidades compatibles): de la canción vieja queda solo la voz, sonando sobre la música de la nueva; al final calla y entra la voz de la nueva.",
+            "Mezcla sobre un loop: la canción vieja repite sus últimos compases fuertes todo lo que dure la mezcla. Sirve sobre todo para canciones que acaban de golpe, sin final tranquilo.",
             "Barrido de filtro: la canción nueva entra apagada y se va abriendo; la vieja se va afinando hasta desaparecer.",
             "Redoble y entrada: los últimos tiempos de la canción vieja se repiten cada vez más rápido mientras sube un filtro, y la nueva entra de golpe en su primera parte fuerte.",
             "Eco y corte: la canción vieja se lanza a un eco y se corta en la frase; la nueva entra entera y los ecos se apagan por encima.",
@@ -396,9 +399,26 @@
           "tips": [
             "Si las tonalidades chocan o los tempos están demasiado lejos, elige un corte (redoble o eco) en vez de dejar sonar las dos canciones juntas.",
             "El redoble se usa más cuando la canción nueva es más intensa que la que suena.",
-            "En el redoble suena la subida del pad 8 del sampler, si no lo has cambiado por un sonido tuyo.",
+            "La mezcla sobre un loop usa el loop del deck que sale; la voz sobre la base usa sus stems. Al terminar todo vuelve a como estaba.",
             "Con «Mezclar como yo» activo manda tu estilo y el repertorio no se usa.",
             "Durante una mezcla con eco o redoble, Automix usa el efecto y el loop del deck que sale y los devuelve como estaban al terminar."
+          ]
+        },
+        {
+          "title": "Sonidos de transición",
+          "intro": "Con «Sonidos de transición», Automix adorna algunas mezclas con sonidos propios de la app, hechos a la medida del compás.",
+          "steps": [
+            "Redoble y entrada: una subida durante el redoble y un golpe grave justo donde entra la canción nueva.",
+            "Eco y corte: una bajada que se apaga junto con los ecos.",
+            "Barrido de filtro: un siseo que crece durante cuatro tiempos hasta el cambio de graves.",
+            "Mezcla sobre un loop: una subida de ocho tiempos hasta el cambio de graves.",
+            "El resto de técnicas no llevan sonido: así no suenan en todas las mezclas."
+          ],
+          "tips": [
+            "Suenan al volumen del sampler: bájalo o súbelo desde el Sampler.",
+            "No ocupan ningún pad: tus ocho pads siguen libres y como los tengas.",
+            "Se graban con la mezcla, igual que el sampler.",
+            "Si no te gustan, apaga «Sonidos de transición» en el menú Automix."
           ]
         },
         {

@@ -130,3 +130,54 @@ DJTrack *dj_sample_create_builtin(int32_t kind) {
     default: return nullptr;
     }
 }
+
+DJTrack *dj_sample_create_transition(int32_t kind, double seconds) {
+    if (!(seconds > 0.0)) return nullptr;
+    const double length = std::fmin(std::fmax(seconds, 0.25), 16.0);
+    switch (kind) {
+    case 0: { // riser: noise and tone climbing three octaves to the end
+        Noise noise;
+        HighPass filter(2500.0);
+        double phase = 0.0;
+        return build(length, [noise, filter, phase, length](double t) mutable {
+            const double progress = t / length;
+            phase += 220.0 * std::pow(8.0, progress) / kRate;
+            const double tone = 0.3 * std::sin(kTwoPi * phase);
+            return progress * progress * (tone + 0.45 * filter.process(noise.next()));
+        });
+    }
+    case 1: { // impact: a boom dropping to 40 Hz under a burst of noise
+        Noise noise;
+        HighPass filter(300.0);
+        double phase = 0.0;
+        return build(length, [noise, filter, phase, length](double t) mutable {
+            phase += (40.0 + 60.0 * std::exp(-t * 9.0)) / kRate;
+            const double attack = std::fmin(1.0, t / 0.003);
+            const double tail = std::fmin(1.0, (length - t) / (0.3 * length));
+            const double boom = 0.8 * std::exp(-t * 2.5) * std::sin(kTwoPi * phase);
+            const double crash = 0.35 * std::exp(-t * 4.0) * filter.process(noise.next());
+            return softClip(boom + crash) * attack * tail;
+        });
+    }
+    case 2: { // downlifter: noise and tone falling three octaves from the start
+        Noise noise;
+        HighPass filter(1500.0);
+        double phase = 0.0;
+        return build(length, [noise, filter, phase, length](double t) mutable {
+            const double progress = t / length;
+            phase += 1760.0 * std::pow(8.0, -progress) / kRate;
+            const double level = (1.0 - progress) * (1.0 - progress) * std::fmin(1.0, t / 0.01);
+            return level * (0.22 * std::sin(kTwoPi * phase) + 0.4 * filter.process(noise.next()));
+        });
+    }
+    case 3: { // swell: a hiss that grows to the end, like a cymbal backwards
+        Noise noise;
+        HighPass filter(6000.0);
+        return build(length, [noise, filter, length](double t) mutable {
+            const double progress = t / length;
+            return 0.6 * progress * progress * progress * filter.process(noise.next());
+        });
+    }
+    default: return nullptr;
+    }
+}

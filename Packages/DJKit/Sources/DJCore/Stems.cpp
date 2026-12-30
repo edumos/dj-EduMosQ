@@ -41,6 +41,10 @@ float medianOf(float *values, int count) {
 
 } // namespace
 
+int64_t dj_track_get_frame_count(const DJTrack *track) {
+    return track != nullptr ? track->frames : 0;
+}
+
 double dj_track_get_sample_rate(const DJTrack *track) {
     return track != nullptr ? track->sampleRate : 0.0;
 }

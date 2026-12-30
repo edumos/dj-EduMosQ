@@ -68,6 +68,9 @@ struct DJEngine {
     SamplerSlot sampler[DJ_SAMPLER_SLOT_COUNT];
     // Spoken announcements, mixed into the headphones only.
     SamplerSlot voice;
+    // Sounds that dress a transition, on voices of their own.
+    SamplerSlot transition[DJ_TRANSITION_VOICE_COUNT];
+    std::atomic<float> transitionGain[DJ_TRANSITION_VOICE_COUNT] = {};
 
     // Audio-thread-only state.
     float smoothedGain = 1.0f;
@@ -143,6 +146,7 @@ struct DJEngine {
         for (Deck &deck : decks) deck.beginBlock();
         for (SamplerSlot &slot : sampler) slot.beginBlock();
         voice.beginBlock();
+        for (SamplerSlot &slot : transition) slot.beginBlock();
         // One gain step per render call is fine for a volume knob.
         samplerGainCurrent = samplerGain.load(std::memory_order_relaxed);
         for (int d = 0; d < DJ_DECK_COUNT; ++d) {
@@ -179,6 +183,10 @@ struct DJEngine {
                                  static_cast<float>(std::sin(fade * kHalfPi)));
             for (SamplerSlot &slot : sampler) {
                 slot.renderChunk(busLeft, busRight, count, rate, samplerGainCurrent);
+            }
+            for (int v = 0; v < DJ_TRANSITION_VOICE_COUNT; ++v) {
+                transition[v].renderChunk(busLeft, busRight, count, rate,
+                                          transitionGain[v].load(std::memory_order_relaxed));
             }
             applyGraphic(busLeft, busRight, count, rate);
             float voiceLeft[kChunkFrames] = {};
@@ -397,6 +405,7 @@ void dj_engine_collect_garbage(DJEngine *engine) {
     for (Deck &deck : engine->decks) deck.collectGarbage();
     for (SamplerSlot &slot : engine->sampler) slot.collectGarbage();
     engine->voice.collectGarbage();
+    for (SamplerSlot &slot : engine->transition) slot.collectGarbage();
 }
 
 void dj_engine_set_master_gain(DJEngine *engine, float linear_gain) {
@@ -435,6 +444,28 @@ void dj_voice_stop(DJEngine *engine) {
 
 bool dj_voice_is_playing(DJEngine *engine) {
     return engine->voice.playing.load(std::memory_order_relaxed);
+}
+
+// ----------------------------------------------------- Transition sounds
+
+void dj_transition_play(DJEngine *engine, int32_t voice, DJTrack *sound, float linear_gain) {
+    if (sound == nullptr) return;
+    if (voice < 0 || voice >= DJ_TRANSITION_VOICE_COUNT) {
+        delete sound;
+        return;
+    }
+    engine->transitionGain[voice].store(std::clamp(linear_gain, 0.0f, 2.0f), std::memory_order_relaxed);
+    engine->transition[voice].load(sound);
+    engine->transition[voice].trigger();
+}
+
+void dj_transition_stop(DJEngine *engine) {
+    for (SamplerSlot &slot : engine->transition) slot.stop();
+}
+
+bool dj_transition_is_playing(DJEngine *engine, int32_t voice) {
+    return voice >= 0 && voice < DJ_TRANSITION_VOICE_COUNT &&
+           engine->transition[voice].playing.load(std::memory_order_relaxed);
 }
 
 // ---------------------------------------------------------------- Tracks

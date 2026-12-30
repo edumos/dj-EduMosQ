@@ -19,6 +19,8 @@ extern "C" {
 #define DJ_DECK_COUNT 2
 #define DJ_SAMPLER_SLOT_COUNT 8
 #define DJ_BUILTIN_SAMPLE_COUNT 8
+#define DJ_TRANSITION_SOUND_COUNT 4
+#define DJ_TRANSITION_VOICE_COUNT 2
 
 // Effect types for dj_deck_set_fx_type().
 enum {
@@ -118,6 +120,7 @@ float dj_engine_get_peak(DJEngine *engine, int32_t channel);
 DJTrack *dj_track_create(int64_t frame_count, double sample_rate);
 // 0 for a null track.
 double dj_track_get_sample_rate(const DJTrack *track);
+int64_t dj_track_get_frame_count(const DJTrack *track);
 // Writable sample data for channel 0 (left) or 1 (right); NULL otherwise.
 float *dj_track_channel(DJTrack *track, int32_t channel);
 // Shortens the track, e.g. when decoding produced fewer frames than expected.
@@ -292,6 +295,21 @@ bool dj_voice_is_playing(DJEngine *engine);
 // Synthesises built-in sound `kind` (0 … DJ_BUILTIN_SAMPLE_COUNT - 1: kick,
 // snare, clap, hi-hat, horn, siren, laser, riser). NULL if out of range.
 DJTrack *dj_sample_create_builtin(int32_t kind);
+
+// Synthesises a sound to dress a transition, `seconds` long (0.25 … 16) so it
+// can be made to end on a beat. `kind` is 0 … DJ_TRANSITION_SOUND_COUNT - 1:
+// riser (climbs to its end), impact (a low boom that dies away), downlifter
+// (falls away from its start), swell (a hiss that grows to its end). NULL if
+// out of range.
+DJTrack *dj_sample_create_transition(int32_t kind, double seconds);
+
+// ---- Transition sounds ----
+// Played over the mix like the sampler, on voices of their own so the pads
+// stay free. `voice` is 0 … DJ_TRANSITION_VOICE_COUNT - 1. Takes ownership of
+// `sound`; a new sound on a voice replaces the one sounding there.
+void dj_transition_play(DJEngine *engine, int32_t voice, DJTrack *sound, float linear_gain);
+void dj_transition_stop(DJEngine *engine);
+bool dj_transition_is_playing(DJEngine *engine, int32_t voice);
 
 #ifdef __cplusplus
 }

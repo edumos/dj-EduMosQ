@@ -83,6 +83,23 @@ public final class Sampler {
         pads[pad].isLoading = false
     }
 
+    /// A sound made by the app to dress a transition.
+    public enum TransitionSound: Int32, Sendable {
+        case riser = 0, impact, downlifter, swell
+    }
+
+    /// Plays a transition sound `seconds` long over the mix, at the sampler's
+    /// volume, without using a pad. `voice` 0 or 1: a sound replaces the one
+    /// sounding on its voice.
+    public func playTransition(_ sound: TransitionSound, seconds: Double, voice: Int = 0) {
+        guard let made = dj_sample_create_transition(sound.rawValue, seconds) else { return }
+        dj_transition_play(core.pointer, Int32(voice), made, 0.7 * volume * volume)
+    }
+
+    public func stopTransitions() {
+        dj_transition_stop(core.pointer)
+    }
+
     /// Puts the built-in sound back on a pad.
     public func restoreBuiltIn(_ pad: Int) {
         guard pads.indices.contains(pad) else { return }

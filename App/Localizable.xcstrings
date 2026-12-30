@@ -4711,6 +4711,16 @@
         }
       }
     },
+    "Mezclando sobre un loop.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mixing over a loop."
+          }
+        }
+      }
+    },
     "Mezclando. Barrido de filtro.": {
       "localizations": {
         "en": {
@@ -4757,6 +4767,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mixing. Roll and drop."
+          }
+        }
+      }
+    },
+    "Mezclando. Voz sobre la base nueva.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mixing. Voice over the new track."
           }
         }
       }
@@ -7481,6 +7501,16 @@
         }
       }
     },
+    "Sonidos de transición": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transition sounds"
+          }
+        }
+      }
+    },
     "Spleeter": {
       "localizations": {
         "en": {
@@ -8251,6 +8281,16 @@
         }
       }
     },
+    "mezcla sobre un loop, %lld tiempos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mix over a loop, %lld beats"
+          }
+        }
+      }
+    },
     "permitido": {
       "localizations": {
         "en": {
@@ -8367,6 +8407,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "empty"
+          }
+        }
+      }
+    },
+    "voz sobre la base nueva, %lld tiempos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "voice over the new track, %lld beats"
           }
         }
       }

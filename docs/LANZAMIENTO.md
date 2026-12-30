@@ -301,6 +301,12 @@ revisaron el uso del modelo y no ven problema.
       tras el corte y no queda eco ni EQ tocados al acabar. Tras cada mezcla
       el deck que salió recupera su efecto, su tamaño de loop y el slip. Ver
       que no repite técnica dos veces seguidas y cómo suena con tempos lejanos.
+- [ ] Mezcla sobre un loop: el loop entra sin salto y al compás, la mezcla
+      dura lo previsto aunque la canción se acabe, y al terminar el deck no
+      queda en loop. Voz sobre la base nueva: se oye solo la voz vieja sobre
+      la música nueva, sin dos bajos ni dos voces, y los stems vuelven a su
+      sitio. Sonidos de transición: volumen frente a la música, que la
+      subida acabe en el golpe, que no cansen; apagarlos con el interruptor.
 
 ## Material de la tienda
 

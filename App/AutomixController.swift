@@ -38,7 +38,15 @@ final class AutomixController {
     @ObservationIgnored private var effectBefore: (effect: Deck.Effect, isOn: Bool, amount: Float, beats: Double)?
     /// The outgoing deck's loop size before a mix that rolled it.
     @ObservationIgnored private var loopBeatsBefore: Double?
-    @ObservationIgnored private var firedRiser = false
+    /// How many of the mix's sounds have been played.
+    @ObservationIgnored private var soundsPlayed = 0
+    /// Add risers, booms and sweeps of the app's own to the mixes that suit them.
+    var playsSounds = savedFlag(soundsKey) {
+        didSet { UserDefaults.standard.set(playsSounds, forKey: soundsKey) }
+    }
+    /// The deck held in a loop for the mix, and what was left of its track,
+    /// in seconds as they pass, when the loop was set.
+    @ObservationIgnored private var held: (deck: Int, since: Date, remaining: TimeInterval)?
 
     /// Reorder the queue by tempo, key and energy when automix starts.
     var plansOrder = savedFlag(orderKey) {
@@ -137,6 +145,7 @@ final class AutomixController {
         returnsTempo = false
         setEnergies = []
         recentStyles = []
+        mixer?.sampler.stopTransitions()
         playLimit = nil
         leaveBy = [:]
     }
@@ -217,7 +226,7 @@ final class AutomixController {
         let speed = max(Double(outgoing.tempoRatio), 0.1)
         automix.plannedMix = Automix.PlannedMix(
             startRemaining: max(end(of: outgoing) - plan.startTime, 0) / speed,
-            length: plan.lengthSeconds / speed
+            length: plan.lengthSeconds / speed, holds: plan.loopBeats > 0
         )
     }
 
@@ -252,6 +261,7 @@ final class AutomixController {
         // no phrase to blend on, so fade.
         if !outgoing.isPlaying || outgoing.livePosition() < plan.startTime - 1 {
             plan.style = .filterFade
+            plan.loopBeats = 0
             plan.matchesTempo = plan.matchesTempo && outgoing.isPlaying
         }
 
@@ -265,7 +275,8 @@ final class AutomixController {
         activeMix = mix
         self.plan = plan
         recentStyles.append(plan.style)
-        firedRiser = false
+        soundsPlayed = 0
+        hold(outgoing, for: plan)
         apply(TransitionPlanner.controls(style: plan.style, progress: 0, taste: taste), to: mix, mixer: mixer)
         if !incoming.isPlaying { incoming.togglePlay() }
         markStart(of: incoming)
@@ -276,6 +287,8 @@ final class AutomixController {
         case .filterSweep: mixer.announce(String(localized: "Mezclando. Barrido de filtro."))
         case .echoOut: mixer.announce(String(localized: "Mezclando. Eco y corte."))
         case .rollDrop: mixer.announce(String(localized: "Mezclando. Redoble y entrada."))
+        case .loopBlend: mixer.announce(String(localized: "Mezclando sobre un loop."))
+        case .vocalOver: mixer.announce(String(localized: "Mezclando. Voz sobre la base nueva."))
         }
         return true
     }
@@ -315,7 +328,8 @@ final class AutomixController {
         } else {
             endRoll(on: outgoing)
         }
-        if mix.plan.style == .stemSwap {
+        if mix.plan.style == .stemSwap || mix.plan.style == .vocalOver {
+            if outgoing.drumsLevel != controls.outgoingDrums { outgoing.setDrumsLevel(controls.outgoingDrums) }
             if outgoing.bassLevel != controls.outgoingBass { outgoing.setBassLevel(controls.outgoingBass) }
             if outgoing.vocalsLevel != controls.outgoingVocals { outgoing.setVocalsLevel(controls.outgoingVocals) }
             if outgoing.otherLevel != controls.outgoingOther { outgoing.setOtherLevel(controls.outgoingOther) }
@@ -333,24 +347,46 @@ final class AutomixController {
         deck.setLoopBeats(before)
     }
 
-    /// A rising sweep from the sampler over the last two seconds of a roll,
-    /// if the pad still holds the app's own sound.
-    private func playRiser(before mix: (plan: MixPlan, from: Int, to: Int), progress: Double, mixer: MixerEngine) {
-        guard mix.plan.style == .rollDrop, !firedRiser else { return }
+    /// Plays the sounds of the mix that are due.
+    private func playSounds(of mix: (plan: MixPlan, from: Int, to: Int), progress: Double, mixer: MixerEngine) {
+        guard playsSounds else { return }
+        let sounds = TransitionPlanner.sounds(for: mix.plan)
         let speed = Double(max(mixer.decks[mix.from].tempoRatio, 0.1))
-        guard mix.plan.lengthSeconds * (1 - progress) / speed <= Self.riserSeconds else { return }
-        firedRiser = true
-        let pad = Self.riserPad
-        if mixer.sampler.pads.indices.contains(pad), mixer.sampler.pads[pad].isBuiltIn { mixer.sampler.trigger(pad) }
+        while soundsPlayed < sounds.count, progress >= sounds[soundsPlayed].start - 1e-6 {
+            let sound = sounds[soundsPlayed]
+            let kind: Sampler.TransitionSound
+            switch sound.kind {
+            case .riser: kind = .riser
+            case .impact: kind = .impact
+            case .downlifter: kind = .downlifter
+            case .swell: kind = .swell
+            }
+            // One after another on two voices, so a boom does not cut a rise short.
+            mixer.sampler.playTransition(kind, seconds: sound.seconds / speed, voice: soundsPlayed % 2)
+            soundsPlayed += 1
+        }
     }
 
-    private static let riserPad = 7
-    private static let riserSeconds = 2.0
+    /// Sets the loop that holds the outgoing track for the mix, if the plan
+    /// asks for one and the track has not passed it yet.
+    private func hold(_ deck: Deck, for plan: MixPlan) {
+        guard plan.loopBeats > 0, let beat = deck.analysis?.beatInterval, beat > 0 else { return }
+        let loopEnd = plan.startTime + Double(plan.loopBeats) * beat
+        let position = deck.livePosition()
+        guard position < loopEnd - 0.05 else { return }
+        deck.restoreLoop(from: plan.startTime, to: loopEnd)
+        let left = max(end(of: deck) - position, 0) / Double(max(deck.tempoRatio, 0.1))
+        held = (deck.index, Date(), left)
+    }
 
     /// Puts back everything a mix moved, on both decks.
     private func restoreControls(after mix: (plan: MixPlan, from: Int, to: Int), mixer: MixerEngine) {
         let outgoing = mixer.decks[mix.from]
         endRoll(on: outgoing)
+        if held != nil {
+            held = nil
+            outgoing.exitLoop()
+        }
         if let before = effectBefore {
             effectBefore = nil
             outgoing.setEffectEnabled(before.isOn)
@@ -364,7 +400,7 @@ final class AutomixController {
             deck.setEQ(.mid, 0)
             deck.setEQ(.high, 0)
             deck.setFilterKnob(0)
-            if mix.plan.style == .stemSwap { deck.resetStems() }
+            if mix.plan.style == .stemSwap || mix.plan.style == .vocalOver { deck.resetStems() }
         }
     }
 
@@ -386,6 +422,13 @@ final class AutomixController {
     private func deckStates(_ mixer: MixerEngine) -> [AutomixDeckState] {
         mixer.decks.map { deck in
             // While a roll repeats, the track carries on underneath.
+            if let held, held.deck == deck.index {
+                // A track held in a loop goes nowhere: the mix runs by the clock,
+                // past what was left of the track if need be.
+                return AutomixDeckState(
+                    isPlaying: deck.isPlaying, remaining: held.remaining - Date().timeIntervalSince(held.since)
+                )
+            }
             let position = deck.liveSlipPosition() ?? deck.livePosition()
             let left = max(end(of: deck) - position, 0) / Double(max(deck.tempoRatio, 0.1))
             return AutomixDeckState(isPlaying: deck.isPlaying, remaining: deck.hasTrack ? left : 0)
@@ -435,7 +478,7 @@ final class AutomixController {
                     // position; the plan decides what the mixer does with it.
                     let fromSide: Float = mix.from == 0 ? -1 : 1
                     let progress = Double((position - fromSide) / (-2 * fromSide))
-                    playRiser(before: mix, progress: progress, mixer: mixer)
+                    playSounds(of: mix, progress: progress, mixer: mixer)
                     apply(
                         TransitionPlanner.controls(style: mix.plan.style, progress: progress, taste: taste),
                         to: mix, mixer: mixer
@@ -452,6 +495,7 @@ private let djKey = "automixLikeDJ"
 private let orderKey = "automixPlansOrder"
 private let meKey = "automixLikeMe"
 private let repertoireKey = "automixRepertoire"
+private let soundsKey = "automixSounds"
 
 /// A saved on/off setting; on until the user turns it off.
 private func savedFlag(_ key: String) -> Bool {

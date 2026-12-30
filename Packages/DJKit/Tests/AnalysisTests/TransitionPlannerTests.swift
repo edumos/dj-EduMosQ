@@ -191,6 +191,96 @@ final class TransitionPlannerTests: XCTestCase {
         XCTAssertEqual(TransitionPlanner.controls(style: .echoOut, progress: 1).crossfade, 1, accuracy: 1e-9)
     }
 
+    /// The same track, but playing at full energy to its very end.
+    private var endsFull: MixSide {
+        let structure = TrackStructure(
+            beatInterval: 0.5, firstBeat: 0, totalBeats: 224, phraseOffset: 0, sections: [], energy: 0.6,
+            introBeats: 32, outroStartBeat: 224
+        )
+        return MixSide(duration: 112, bpm: 120, key: nil, structure: structure)
+    }
+
+    func testALoopHoldsTheOldTrackForTheBlend() {
+        let plan = TransitionPlanner.plan(outgoing: side(), incoming: side(), style: .loopBlend)
+        XCTAssertEqual(plan.style, .loopBlend)
+        XCTAssertEqual(plan.loopBeats, 8)
+        XCTAssertEqual(plan.lengthBeats, 32)
+        // The last phrase before the outro is the one that repeats.
+        XCTAssertEqual(plan.startTime, 88, accuracy: 1e-9)
+        XCTAssertEqual(plan.incomingStart, 0, accuracy: 1e-9)
+
+        // A track with no outro: the blend runs past its end, over the loop.
+        let late = TransitionPlanner.plan(outgoing: endsFull, incoming: side(), style: .loopBlend)
+        XCTAssertEqual(late.startTime, 96, accuracy: 1e-9)
+        XCTAssertEqual(late.lengthSeconds, 16, accuracy: 1e-9)
+        XCTAssertEqual(MixDirector.choose(outgoing: endsFull, incoming: side()), .loopBlend)
+
+        // No other technique loops.
+        XCTAssertEqual(TransitionPlanner.plan(outgoing: side(), incoming: side()).loopBeats, 0)
+        XCTAssertEqual(TransitionPlanner.plan(outgoing: side(), incoming: side(bpm: 140), style: .loopBlend).loopBeats, 0)
+
+        let thinning = TransitionPlanner.controls(style: .loopBlend, progress: 0.75)
+        XCTAssertEqual(thinning.outgoingFilter, 0.3, accuracy: 1e-6)
+        XCTAssertEqual(thinning.outgoingLow, -1)
+        XCTAssertEqual(thinning.incomingLow, 0)
+        XCTAssertEqual(TransitionPlanner.controls(style: .loopBlend, progress: 0.3).outgoingFilter, 0)
+    }
+
+    func testAVoiceOverTheNewTrack() {
+        let plan = TransitionPlanner.plan(
+            outgoing: side(stems: true), incoming: side(stems: true), style: .vocalOver
+        )
+        XCTAssertEqual(plan.style, .vocalOver)
+        XCTAssertEqual(plan.lengthBeats, 32)
+        // Over the last full-energy phrases: it ends where the outro starts.
+        XCTAssertEqual(plan.startTime, 80, accuracy: 1e-9)
+
+        // Without stems, or with keys that fight, the usual blend.
+        XCTAssertEqual(TransitionPlanner.plan(outgoing: side(), incoming: side(), style: .vocalOver).style, .bassSwap)
+        let c = MusicalKey(tonic: 0, isMinor: false)
+        let fSharp = MusicalKey(tonic: 6, isMinor: false)
+        let clash = TransitionPlanner.plan(
+            outgoing: side(key: c, stems: true), incoming: side(key: fSharp, stems: true), style: .vocalOver
+        )
+        XCTAssertEqual(clash.style, .stemSwap)
+
+        let middle = TransitionPlanner.controls(style: .vocalOver, progress: 0.5)
+        XCTAssertEqual(middle.crossfade, 0.5, accuracy: 1e-9)
+        XCTAssertEqual(middle.outgoingVocals, 1)
+        XCTAssertEqual(middle.incomingVocals, 0)
+        XCTAssertEqual(middle.outgoingDrums, 0)
+        XCTAssertEqual(middle.outgoingOther, 0)
+        XCTAssertEqual(middle.outgoingBass, 0)
+        XCTAssertEqual(middle.incomingBass, 1)
+        let end = TransitionPlanner.controls(style: .vocalOver, progress: 1)
+        XCTAssertEqual(end.crossfade, 1, accuracy: 1e-9)
+        XCTAssertEqual(end.outgoingVocals, 0)
+        XCTAssertEqual(end.incomingVocals, 1)
+
+        // The director alternates it with the layered mix.
+        XCTAssertEqual(
+            MixDirector.choose(outgoing: side(stems: true), incoming: side(stems: true), recent: [.stemSwap]),
+            .vocalOver
+        )
+    }
+
+    func testSoundsDressTheMixesThatSuitThem() {
+        func sounds(_ style: MixPlan.Style?) -> [MixSound] {
+            TransitionPlanner.sounds(for: TransitionPlanner.plan(outgoing: side(), incoming: side(), style: style))
+        }
+        XCTAssertEqual(sounds(nil), [])
+        XCTAssertEqual(sounds(.rollDrop), [
+            MixSound(kind: .riser, start: 0, seconds: 4), MixSound(kind: .impact, start: 1, seconds: 2),
+        ])
+        XCTAssertEqual(sounds(.echoOut), [MixSound(kind: .downlifter, start: 0.5, seconds: 2)])
+        // Four beats that end as the bass changes hands, half way through 32.
+        XCTAssertEqual(sounds(.filterSweep), [MixSound(kind: .swell, start: 0.375, seconds: 2)])
+        XCTAssertEqual(sounds(.loopBlend), [MixSound(kind: .riser, start: 0.25, seconds: 4)])
+        // A fade has no beats to follow.
+        let fade = TransitionPlanner.plan(outgoing: side(), incoming: side(bpm: 140))
+        XCTAssertEqual(TransitionPlanner.sounds(for: fade), [])
+    }
+
     func testTheDirectorSuitsTheTechniqueToTheTracks() {
         let c = MusicalKey(tonic: 0, isMinor: false)
         let fSharp = MusicalKey(tonic: 6, isMinor: false)

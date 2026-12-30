@@ -873,6 +873,61 @@ int main() {
         dj_engine_destroy(e);
     });
 
+    test("transition sounds have the length asked for and play on their own voices", [] {
+        CHECK(dj_sample_create_transition(DJ_TRANSITION_SOUND_COUNT, 1.0) == nullptr);
+        CHECK(dj_sample_create_transition(-1, 1.0) == nullptr);
+        CHECK(dj_sample_create_transition(0, 0.0) == nullptr);
+        for (int kind = 0; kind < DJ_TRANSITION_SOUND_COUNT; ++kind) {
+            DJTrack *sound = dj_sample_create_transition(kind, 1.5);
+            CHECK(sound != nullptr);
+            CHECK(dj_track_get_frame_count(sound) == static_cast<int64_t>(1.5 * 44100.0));
+            const float *samples = dj_track_channel(sound, 0);
+            const int64_t frames = dj_track_get_frame_count(sound);
+            float peak = 0.0f, early = 0.0f, late = 0.0f;
+            for (int64_t i = 0; i < frames; ++i) {
+                const float level = std::fabs(samples[i]);
+                peak = std::max(peak, level);
+                if (i < frames / 4) early = std::max(early, level);
+                if (i >= frames * 3 / 4) late = std::max(late, level);
+            }
+            CHECK(peak > 0.2f);
+            CHECK(peak <= 1.0f);
+            // The riser and the swell grow; the impact and the downlifter die away.
+            if (kind == 0 || kind == 3) CHECK(late > 3.0f * early);
+            if (kind == 1 || kind == 2) CHECK(early > 3.0f * late);
+            dj_track_destroy(sound);
+        }
+        // Lengths out of range are brought into it.
+        DJTrack *tiny = dj_sample_create_transition(0, 0.01);
+        CHECK(dj_track_get_frame_count(tiny) == static_cast<int64_t>(0.25 * 44100.0));
+        dj_track_destroy(tiny);
+
+        DJEngine *e = dj_engine_create(kRate);
+        CHECK(render(e, 0.1).peak(0.1) == 0.0);
+        dj_transition_play(e, 0, makeTrack(0.2, 44100.0, sine(1000, 0.5)), 1.0f);
+        CHECK(dj_transition_is_playing(e, 0));
+        CHECK(!dj_transition_is_playing(e, 1));
+        CHECK_NEAR(render(e, 0.1).amplitude(0.05), 0.5, 0.01);
+        render(e, 0.3);
+        CHECK(!dj_transition_is_playing(e, 0));
+
+        // Two voices at once, each at its own level; the pads are not touched.
+        dj_transition_play(e, 0, makeTrack(0.2, 44100.0, sine(1000, 0.5)), 0.5f);
+        dj_transition_play(e, 1, makeTrack(0.2, 44100.0, sine(1000, 0.5)), 0.5f);
+        CHECK(!dj_sampler_is_playing(e, 0));
+        CHECK_NEAR(render(e, 0.1).amplitude(0.05), 0.5, 0.01);
+        dj_transition_stop(e);
+        render(e, 0.05);
+        CHECK(!dj_transition_is_playing(e, 0));
+        CHECK(!dj_transition_is_playing(e, 1));
+        CHECK(render(e, 0.1).peak(0.05) == 0.0);
+
+        dj_transition_play(e, 5, makeTrack(0.1, 44100.0, sine(100, 0.1)), 1.0f); // no such voice
+        dj_transition_play(e, 0, nullptr, 1.0f);
+        CHECK(!dj_transition_is_playing(e, 5));
+        dj_engine_destroy(e);
+    });
+
     test("sampler plays one-shots over the mix", [] {
         DJEngine *e = dj_engine_create(kRate);
         dj_sampler_load(e, 0, makeTrack(0.2, 44100.0, sine(1000, 0.5)));

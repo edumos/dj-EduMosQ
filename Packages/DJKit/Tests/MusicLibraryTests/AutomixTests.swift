@@ -142,4 +142,35 @@ final class AutomixTests: XCTestCase {
         )
         XCTAssertEqual(automix.phase, .playing(deck: 1))
     }
+
+    func testAHeldMixMayOutlastTheTrack() {
+        var automix = Automix()
+        _ = automix.start(queue: Array(tracks.prefix(2)), decks: decks(idle, idle))
+        automix.loadFinished(track: tracks[0], deck: 0, success: true)
+        _ = automix.tick(decks: decks(idle, idle))
+        _ = automix.tick(decks: decks((true, 200), idle))
+        automix.loadFinished(track: tracks[1], deck: 1, success: true)
+
+        // The old track loops with 8 s left, for a mix of 16 s: the app
+        // counts what is "left" by the clock, below zero.
+        automix.plannedMix = Automix.PlannedMix(startRemaining: 8, length: 16, holds: true)
+        XCTAssertEqual(automix.tick(decks: decks((true, 8), idle)), [.play(deck: 1, matching: 0)])
+        XCTAssertEqual(automix.tick(decks: decks((true, 0), (true, 100))), [.crossfader(0)]) // half way
+        XCTAssertEqual(automix.tick(decks: decks((true, -4), (true, 96))), [.crossfader(0.5)])
+        XCTAssertEqual(
+            automix.tick(decks: decks((true, -8), (true, 92))),
+            [.crossfader(1), .pause(deck: 0)]
+        )
+
+        // Without the hold, the mix is cut to what is left.
+        var plain = Automix()
+        _ = plain.start(queue: Array(tracks.prefix(2)), decks: decks(idle, idle))
+        plain.loadFinished(track: tracks[0], deck: 0, success: true)
+        _ = plain.tick(decks: decks(idle, idle))
+        _ = plain.tick(decks: decks((true, 200), idle))
+        plain.loadFinished(track: tracks[1], deck: 1, success: true)
+        plain.plannedMix = Automix.PlannedMix(startRemaining: 8, length: 16)
+        _ = plain.tick(decks: decks((true, 8), idle))
+        XCTAssertEqual(plain.tick(decks: decks((true, 4), (true, 100))), [.crossfader(0)])
+    }
 }

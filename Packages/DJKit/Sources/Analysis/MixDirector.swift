@@ -5,7 +5,9 @@ import Foundation
 /// same one every time.
 public enum MixDirector {
     /// The techniques in the order they are preferred when equally good.
-    static let repertoire: [MixPlan.Style] = [.stemSwap, .bassSwap, .filterSweep, .rollDrop, .echoOut, .filterFade]
+    static let repertoire: [MixPlan.Style] = [
+        .stemSwap, .vocalOver, .bassSwap, .filterSweep, .loopBlend, .rollDrop, .echoOut, .filterFade,
+    ]
 
     /// How well each technique that can be used suits the pair. `recent`
     /// holds the techniques of the mixes before this one, the latest last.
@@ -25,10 +27,16 @@ public enum MixDirector {
             if stems {
                 // Layer by layer, two melodies never meet: the best there is.
                 scores[.stemSwap] = 3
+                // A voice over the other track's music needs keys that agree.
+                if !clashes { scores[.vocalOver] = 2.6 }
             } else {
                 scores[.bassSwap] = clashes ? 0.8 : 2
             }
             scores[.filterSweep] = clashes ? 0.6 : 1.8
+            // A track that ends without winding down has nothing to blend
+            // over: a loop of its last bars gives the blend its room.
+            let endsFull = (outgoing.structure?.outroBeats ?? 0) < TrackStructure.blockBeats
+            scores[.loopBlend] = clashes ? 0.5 : (endsFull ? 2.3 : 1)
         } else {
             scores[.filterFade] = 0.8
         }

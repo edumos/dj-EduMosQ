@@ -374,6 +374,7 @@
           "steps": [
             "“Mix like a DJ”: mixes on the phrase, with the length and the technique that best suits each pair of songs.",
             "“Vary the mixing techniques”: chooses among several techniques and does not always repeat the same one (see “The repertoire of techniques”).",
+            "“Transition sounds”: adds risers, booms and sweeps of the app's own to some mixes (see “Transition sounds”).",
             "“Order by tempo, key and energy”: reorders the list so the night makes sense.",
             "“Skip to the next”: jumps to the next song.",
             "“Stop automix”: you are in charge again."
@@ -388,6 +389,8 @@
           "steps": [
             "Bass swap: both tracks play together on the beat and half way through the bass passes from one to the other.",
             "Layered mix (with stems on both): drums together; bass, voice and the rest of the music change hands one after another.",
+            "Voice over the new track (with stems on both and compatible keys): only the voice of the old track is left, over the music of the new one; at the end it stops and the new track's voice comes in.",
+            "Mix over a loop: the old track repeats its last full bars for as long as the mix lasts. Mostly for tracks that end suddenly, with no quiet ending.",
             "Filter sweep: the new track comes in muffled and opens up; the old one thins out until it is gone.",
             "Roll and drop: the last beats of the old track repeat faster and faster while a filter climbs, and the new one comes straight in on its first full part.",
             "Echo and cut: the old track is thrown into an echo and cut on the phrase; the new one comes in whole and the echoes die away over it.",
@@ -396,9 +399,26 @@
           "tips": [
             "If the keys clash or the tempos are too far apart, it chooses a cut (roll or echo) rather than letting both tracks play together.",
             "The roll is used more when the new track is more intense than the one playing.",
-            "During the roll you hear the riser on sampler pad 8, unless you have replaced it with a sound of your own.",
+            "The mix over a loop uses the loop of the outgoing deck; the voice over the new track uses its stems. Everything goes back to how it was when the mix ends.",
             "With “Mix like me” on, your style rules and the repertoire is not used.",
             "During a mix with echo or a roll, Automix uses the effect and the loop of the outgoing deck and puts them back as they were when it ends."
+          ]
+        },
+        {
+          "title": "Transition sounds",
+          "intro": "With “Transition sounds”, Automix dresses some mixes with sounds of the app's own, made to fit the beat.",
+          "steps": [
+            "Roll and drop: a riser during the roll and a low boom right where the new track comes in.",
+            "Echo and cut: a falling sweep that dies away with the echoes.",
+            "Filter sweep: a hiss that grows for four beats up to the bass swap.",
+            "Mix over a loop: an eight-beat riser up to the bass swap.",
+            "The other techniques have no sound, so not every mix gets one."
+          ],
+          "tips": [
+            "They play at the sampler's volume: turn it down or up from the Sampler.",
+            "They use no pad: your eight pads stay free and as you have them.",
+            "They are recorded with the mix, like the sampler.",
+            "If you do not like them, turn off “Transition sounds” in the Automix menu."
           ]
         },
         {

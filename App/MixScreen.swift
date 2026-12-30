@@ -258,6 +258,8 @@ struct MixScreen: View {
                 Toggle("Mezclar como un DJ", isOn: $automix.mixesLikeDJ)
                 Toggle("Variar las técnicas de mezcla", isOn: $automix.usesRepertoire)
                     .disabled(!automix.mixesLikeDJ || (automix.mixesLikeMe && sessions.taste != nil))
+                Toggle("Sonidos de transición", isOn: $automix.playsSounds)
+                    .disabled(!automix.mixesLikeDJ)
                 Toggle("Ordenar por tempo, tonalidad y energía", isOn: $automix.plansOrder)
             }
             Section {

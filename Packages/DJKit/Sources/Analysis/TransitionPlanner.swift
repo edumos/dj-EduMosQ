@@ -47,8 +47,21 @@ public struct MixPlan: Equatable, Sendable {
         /// climbs, and the new one lands on its first full-energy part.
         case rollDrop
 
+        /// Beat-matched blend over a loop: the old track repeats its last
+        /// full-energy bars for as long as the blend needs, so a track with
+        /// no outro can still be mixed out of at length.
+        case loopBlend
+        /// The voice of the old track over the music of the new one, then
+        /// the new track's own voice. Needs stems on both.
+        case vocalOver
+
         /// Whether both tracks sound together for a while, beat on beat.
-        public var isBlend: Bool { self == .stemSwap || self == .bassSwap || self == .filterSweep }
+        public var isBlend: Bool {
+            switch self {
+            case .stemSwap, .bassSwap, .filterSweep, .loopBlend, .vocalOver: true
+            case .filterFade, .echoOut, .rollDrop: false
+            }
+        }
     }
 
     /// Beats a cut takes: the build before it, or the echo around it.
@@ -65,6 +78,9 @@ public struct MixPlan: Equatable, Sendable {
     public var incomingStart: TimeInterval
     /// Match the incoming track's tempo and beats to the outgoing one.
     public var matchesTempo: Bool
+    /// Beats of the outgoing track, from `startTime`, that repeat for the
+    /// whole mix; zero when it plays on as usual.
+    public var loopBeats = 0
 
     public init(
         style: Style, startTime: TimeInterval, lengthSeconds: TimeInterval, lengthBeats: Int,
@@ -99,12 +115,39 @@ public struct MixControls: Equatable, Sendable {
     /// Stem levels, 0…1. Only used by `stemSwap`, which changes the tracks
     /// over layer by layer: the drums of both run together while the bass,
     /// the voice and the rest of the music change hands one after another.
+    public var outgoingDrums: Float = 1
     public var outgoingBass: Float = 1
     public var outgoingVocals: Float = 1
     public var outgoingOther: Float = 1
     public var incomingBass: Float = 1
     public var incomingVocals: Float = 1
     public var incomingOther: Float = 1
+}
+
+/// A sound played over a mix to dress it: a rise into a change, a boom on it.
+public struct MixSound: Equatable, Sendable {
+    public enum Kind: Int, Sendable {
+        /// Climbs to its end.
+        case riser
+        /// A low boom that dies away.
+        case impact
+        /// Falls away from its start.
+        case downlifter
+        /// A hiss that grows to its end.
+        case swell
+    }
+
+    public var kind: Kind
+    /// How far through the mix it starts, 0…1.
+    public var start: Double
+    /// How long it lasts, in the outgoing track's time.
+    public var seconds: TimeInterval
+
+    public init(kind: Kind, start: Double, seconds: TimeInterval) {
+        self.kind = kind
+        self.start = start
+        self.seconds = seconds
+    }
 }
 
 /// How one particular DJ likes to mix, worked out from their recorded
@@ -179,17 +222,30 @@ public enum TransitionPlanner {
                 let whole = usual / TrackStructure.blockBeats * TrackStructure.blockBeats
                 beats = min(max(whole, shortestBlendBeats), longestBlendBeats)
             }
+            var clashes = false
+            if let a = outgoing.key, let b = incoming.key { clashes = !a.isCompatible(with: b) }
+            let loops = wanted == .loopBlend
+            let sings = wanted == .vocalOver && stems && !clashes
+            if loops {
+                // The loop holds the old track, so its outro sets no limit.
+                beats = max(min(intro, longestBlendBeats) / TrackStructure.blockBeats * TrackStructure.blockBeats, shortestBlendBeats)
+            } else if sings {
+                beats = 2 * TrackStructure.blockBeats
+            }
             // Clashing keys: keep the overlap short, unless only one melody
             // sounds at a time anyway.
-            if let a = outgoing.key, let b = incoming.key, !a.isCompatible(with: b),
-               !stems || wanted == .filterSweep {
+            if clashes, !stems || wanted == .filterSweep || loops {
                 beats = shortestBlendBeats
             }
             beats = min(beats, max(longestBeats / TrackStructure.blockBeats * TrackStructure.blockBeats, shortestBlendBeats))
-            beats = min(beats, max(from.totalBeats - from.phraseOffset, 1))
+            if !loops { beats = min(beats, max(from.totalBeats - from.phraseOffset, 1)) }
 
-            let latest = from.lastPhraseStart(leaving: beats)
+            let latest = from.lastPhraseStart(leaving: loops ? TrackStructure.blockBeats : beats)
             var startBeat = from.outroBeats > 0 ? min(from.outroStartBeat, latest) : latest
+            if loops || sings, leaveBy == nil {
+                // Over the last full-energy phrases, not over the wind-down.
+                startBeat = max(startBeat - (loops ? TrackStructure.blockBeats : beats), from.phraseOffset)
+            }
             if let leaveBy {
                 // The last phrase that still leaves room for the blend.
                 let endBeat = Int(((leaveBy - from.firstBeat) / from.beatInterval).rounded(.down))
@@ -204,8 +260,9 @@ public enum TransitionPlanner {
             let incomingStart = chosenStart ?? to.time(ofBeat: Double(to.phraseOffset + skipped))
 
             var style: MixPlan.Style = stems ? .stemSwap : .bassSwap
-            if let wanted, wanted == .filterSweep || wanted == .bassSwap { style = wanted }
-            return MixPlan(
+            if let wanted, wanted == .filterSweep || wanted == .bassSwap || loops { style = wanted }
+            if sings { style = .vocalOver }
+            var plan = MixPlan(
                 style: style,
                 startTime: from.time(ofBeat: Double(startBeat)),
                 lengthSeconds: Double(beats) * from.beatInterval,
@@ -213,6 +270,8 @@ public enum TransitionPlanner {
                 incomingStart: incomingStart,
                 matchesTempo: true
             )
+            if loops { plan.loopBeats = MixPlan.cutBeats }
+            return plan
         }
 
         // No common beat to mix on: a short fade, started on a phrase if the
@@ -282,6 +341,36 @@ public enum TransitionPlanner {
         )
     }
 
+    /// The sounds that dress the mix, in the order they start.
+    public static func sounds(for plan: MixPlan) -> [MixSound] {
+        guard plan.lengthBeats > 0, plan.lengthSeconds > 0 else { return [] }
+        let beat = plan.lengthSeconds / Double(plan.lengthBeats)
+        /// A sound of `beats` beats that ends `end` of the way through.
+        func leading(_ kind: MixSound.Kind, beats: Int, to end: Double) -> MixSound {
+            let length = min(Double(beats), end * Double(plan.lengthBeats))
+            return MixSound(kind: kind, start: end - length / Double(plan.lengthBeats), seconds: length * beat)
+        }
+        switch plan.style {
+        case .rollDrop:
+            // A rise through the roll and a boom where the new track lands.
+            return [leading(.riser, beats: plan.lengthBeats, to: 1), MixSound(kind: .impact, start: 1, seconds: 4 * beat)]
+        case .echoOut:
+            // Something falling away with the echoes.
+            return [MixSound(kind: .downlifter, start: 0.5, seconds: plan.lengthSeconds / 2)]
+        case .filterSweep:
+            return [leading(.swell, beats: 4, to: 0.5)]
+        case .loopBlend:
+            // The loop builds up to the moment the bass changes hands.
+            return [leading(.riser, beats: 8, to: 0.5)]
+        case .stemSwap, .bassSwap, .vocalOver, .filterFade:
+            return []
+        }
+    }
+
+    private static func ramp(_ p: Double, from start: Double, to end: Double) -> Float {
+        Float(min(max((p - start) / (end - start), 0), 1))
+    }
+
     /// The position of every control at `progress` (0…1) through a mix.
     public static func controls(style: MixPlan.Style, progress: Double, taste: MixTaste? = nil) -> MixControls {
         let p = min(max(progress, 0), 1)
@@ -333,6 +422,28 @@ public enum TransitionPlanner {
             // thins out during the second.
             controls.incomingFilter = Float(-0.6 * (1 - min(p / 0.5, 1)))
             controls.outgoingFilter = Float(0.8 * min(max((p - 0.5) / 0.5, 0), 1))
+            return controls
+
+        case .loopBlend:
+            // A bass swap in which the loop thins out once the new track has
+            // the bass.
+            var blend = Self.controls(style: .bassSwap, progress: p)
+            blend.outgoingFilter = 0.6 * ramp(p, from: 0.5, to: 1)
+            return blend
+
+        case .vocalOver:
+            // The new track is up after a quarter and the old one stays under
+            // it, as a voice only, until the last fifth.
+            let crossfade = p < 0.25 ? 0.5 * p / 0.25 : (p < 0.8 ? 0.5 : 0.5 + 0.5 * (p - 0.8) / 0.2)
+            var controls = MixControls(crossfade: crossfade)
+            let swap = ramp(p, from: 0.2, to: 0.23)
+            controls.incomingBass = swap
+            controls.outgoingBass = 1 - swap
+            controls.outgoingOther = 1 - ramp(p, from: 0.15, to: 0.35)
+            controls.outgoingDrums = 1 - ramp(p, from: 0.25, to: 0.4)
+            // One singer stops before the other starts.
+            controls.outgoingVocals = 1 - ramp(p, from: 0.8, to: 0.9)
+            controls.incomingVocals = ramp(p, from: 0.9, to: 0.98)
             return controls
 
         case .bassSwap, .stemSwap:

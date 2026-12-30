@@ -51,10 +51,14 @@ public struct Automix: Equatable, Sendable {
         public var startRemaining: TimeInterval
         /// Length of the mix, in seconds.
         public var length: TimeInterval
+        /// The playing track is held in a loop for the mix, so the mix may
+        /// last longer than what is left of the track.
+        public var holds: Bool
 
-        public init(startRemaining: TimeInterval, length: TimeInterval) {
+        public init(startRemaining: TimeInterval, length: TimeInterval, holds: Bool = false) {
             self.startRemaining = startRemaining
             self.length = length
+            self.holds = holds
         }
     }
 
@@ -186,11 +190,12 @@ public struct Automix: Equatable, Sendable {
             let wanted = skipRequested
                 ? min(settings.transitionSeconds, 4)
                 : (planned?.length ?? settings.transitionSeconds)
+            let holds = planned?.holds == true
             skipRequested = false
             plannedMix = nil
             self.incoming = nil
             mixStartRemaining = max(current.remaining, 0)
-            mixLength = max(min(wanted, mixStartRemaining), 0.01)
+            mixLength = max(holds ? wanted : min(wanted, mixStartRemaining), 0.01)
             phase = .mixing(from: deck, to: other)
             let matching = settings.matchesTempo && current.isPlaying ? deck : nil
             return [.play(deck: other, matching: matching)]
