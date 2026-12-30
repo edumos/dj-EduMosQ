@@ -11,10 +11,10 @@ on:
         required: false
         default: ""
       runner:
-        description: "Máquina. xcode-27 es la que Apple exige desde abril de 2027; la Intel queda de reserva"
+        description: "Máquina. La Intel es la que hoy recibe turno; xcode-27 será obligatoria desde abril de 2027"
         type: choice
-        options: [xcode-27, macos-15-intel]
-        default: xcode-27
+        options: [macos-15-intel, xcode-27]
+        default: macos-15-intel
 
 concurrency:
   group: testflight
@@ -32,10 +32,11 @@ defaults:
 
 jobs:
   upload:
-    # Xcode 27 by default: uploads must be built with it from April 2027, and
-    # the Intel machines are being retired. Those stay selectable in case the
-    # new ones are short of capacity on the day.
-    runs-on: ${{ inputs.runner || 'xcode-27' }}
+    # The Intel machine by default: in December 2026 the Xcode 27 machines
+    # were so short of capacity that runs were cancelled after 15 minutes in
+    # the queue. Change the default back before April 2027: uploads must be
+    # built with Xcode 27 from then on, and the Intel machines are being retired.
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     timeout-minutes: 100
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
