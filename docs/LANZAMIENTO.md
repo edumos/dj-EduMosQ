@@ -293,6 +293,14 @@ revisaron el uso del modelo y no ven problema.
       playlist. Tocarlo con un tiempo por canción (p. ej. 1:30): cambia a
       tiempo, en la frase y con mezcla corta, y la última suena entera. Con
       una biblioteca grande, mirar cuánto tarda «Armar el set».
+- [ ] Repertorio de Automix («Variar las técnicas de mezcla»): escuchar al
+      menos una mezcla de cada técnica nueva. Barrido de filtro: sin dos
+      bajos a la vez. Redoble y entrada: el redoble va al compás, la subida
+      del sampler no tapa, y la canción nueva entra justo en el golpe (ni
+      antes ni después) y en su parte fuerte. Eco y corte: los ecos se oyen
+      tras el corte y no queda eco ni EQ tocados al acabar. Tras cada mezcla
+      el deck que salió recupera su efecto, su tamaño de loop y el slip. Ver
+      que no repite técnica dos veces seguidas y cómo suena con tempos lejanos.
 
 ## Material de la tienda
 

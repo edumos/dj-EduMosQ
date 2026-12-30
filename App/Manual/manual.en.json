@@ -373,12 +373,32 @@
           "title": "The options in the Automix menu",
           "steps": [
             "“Mix like a DJ”: mixes on the phrase, with the length and the technique that best suits each pair of songs.",
+            "“Vary the mixing techniques”: chooses among several techniques and does not always repeat the same one (see “The repertoire of techniques”).",
             "“Order by tempo, key and energy”: reorders the list so the night makes sense.",
             "“Skip to the next”: jumps to the next song.",
             "“Stop automix”: you are in charge again."
           ],
           "tips": [
             "With stems on both songs, “Mix like a DJ” mixes in layers: the drums play together, the bass changes hands at once half way through, one voice stops before the other comes in, and the rest of the music crosses over little by little."
+          ]
+        },
+        {
+          "title": "The repertoire of techniques",
+          "intro": "With “Vary the mixing techniques”, Automix chooses for each change the technique that best suits the two tracks, and tries not to repeat the one it has just used.",
+          "steps": [
+            "Bass swap: both tracks play together on the beat and half way through the bass passes from one to the other.",
+            "Layered mix (with stems on both): drums together; bass, voice and the rest of the music change hands one after another.",
+            "Filter sweep: the new track comes in muffled and opens up; the old one thins out until it is gone.",
+            "Roll and drop: the last beats of the old track repeat faster and faster while a filter climbs, and the new one comes straight in on its first full part.",
+            "Echo and cut: the old track is thrown into an echo and cut on the phrase; the new one comes in whole and the echoes die away over it.",
+            "Filter fade: for tracks that cannot be put on the beat and have no beat grid."
+          ],
+          "tips": [
+            "If the keys clash or the tempos are too far apart, it chooses a cut (roll or echo) rather than letting both tracks play together.",
+            "The roll is used more when the new track is more intense than the one playing.",
+            "During the roll you hear the riser on sampler pad 8, unless you have replaced it with a sound of your own.",
+            "With “Mix like me” on, your style rules and the repertoire is not used.",
+            "During a mix with echo or a roll, Automix uses the effect and the loop of the outgoing deck and puts them back as they were when it ends."
           ]
         },
         {

@@ -4711,6 +4711,16 @@
         }
       }
     },
+    "Mezclando. Barrido de filtro.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mixing. Filter sweep."
+          }
+        }
+      }
+    },
     "Mezclando. Cambio de graves.": {
       "localizations": {
         "en": {
@@ -4721,12 +4731,32 @@
         }
       }
     },
+    "Mezclando. Eco y corte.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mixing. Echo and cut."
+          }
+        }
+      }
+    },
     "Mezclando. Fundido.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Mixing. Fade."
+          }
+        }
+      }
+    },
+    "Mezclando. Redoble y entrada.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mixing. Roll and drop."
           }
         }
       }
@@ -7971,6 +8001,16 @@
         }
       }
     },
+    "Variar las técnicas de mezcla": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vary the mixing techniques"
+          }
+        }
+      }
+    },
     "Veces que el sonido se recuperó solo": {
       "localizations": {
         "en": {
@@ -8141,6 +8181,16 @@
         }
       }
     },
+    "barrido de filtro, %lld tiempos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "filter sweep, %lld beats"
+          }
+        }
+      }
+    },
     "bloqueado": {
       "localizations": {
         "en": {
@@ -8167,6 +8217,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "melody swap, %lld beats"
+          }
+        }
+      }
+    },
+    "eco y corte en la frase": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "echo and cut on the phrase"
           }
         }
       }
@@ -8217,6 +8277,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld seconds left"
+          }
+        }
+      }
+    },
+    "redoble y entrada en la parte fuerte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "roll, then straight into the full part"
           }
         }
       }

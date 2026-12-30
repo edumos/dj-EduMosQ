@@ -37,7 +37,22 @@ public struct MixPlan: Equatable, Sendable {
         /// Short fade for tracks that cannot be beat-matched: the old one is
         /// filtered away while the new one comes up.
         case filterFade
+        /// Beat-matched blend. The new track comes in muffled and opens up;
+        /// after the bass lines swap, the old one thins out until it is gone.
+        case filterSweep
+        /// The old track is thrown into an echo and cut on the phrase, where
+        /// the new one comes in at full; the echoes die away over it.
+        case echoOut
+        /// The old track's last beats repeat faster and faster while a filter
+        /// climbs, and the new one lands on its first full-energy part.
+        case rollDrop
+
+        /// Whether both tracks sound together for a while, beat on beat.
+        public var isBlend: Bool { self == .stemSwap || self == .bassSwap || self == .filterSweep }
     }
+
+    /// Beats a cut takes: the build before it, or the echo around it.
+    public static let cutBeats = 8
 
     public var style: Style
     /// Where the mix starts, in the outgoing track's time.
@@ -72,8 +87,15 @@ public struct MixControls: Equatable, Sendable {
     public var outgoingLow: Float = 0
     public var outgoingHigh: Float = 0
     public var incomingLow: Float = 0
+    public var outgoingMid: Float = 0
     /// 0 = off … 1 = high-pass fully up.
     public var outgoingFilter: Float = 0
+    /// 0 = off … -1 = low-pass fully down.
+    public var incomingFilter: Float = 0
+    /// How much echo the outgoing track gets, 0…1; `nil` leaves its effect alone.
+    public var outgoingEcho: Float?
+    /// Repeats this many beats of the outgoing track over and over; `nil` for none.
+    public var outgoingRoll: Double?
     /// Stem levels, 0…1. Only used by `stemSwap`, which changes the tracks
     /// over layer by layer: the drums of both run together while the bass,
     /// the voice and the rest of the music change hands one after another.
@@ -134,9 +156,13 @@ public enum TransitionPlanner {
     /// when it is not to play to its end. `longestBeats`: the longest blend.
     public static func plan(
         outgoing: MixSide, incoming: MixSide, fadeSeconds: Double = 8, taste: MixTaste? = nil,
-        leaveBy: TimeInterval? = nil, longestBeats: Int = longestBlendBeats
+        leaveBy: TimeInterval? = nil, longestBeats: Int = longestBlendBeats, style wanted: MixPlan.Style? = nil
     ) -> MixPlan {
         let chosenStart = incoming.cuePoint.flatMap { $0 > 0 ? $0 : nil }
+        if let wanted, wanted == .echoOut || wanted == .rollDrop,
+           let planned = cut(wanted, outgoing: outgoing, incoming: incoming, leaveBy: leaveBy) {
+            return planned
+        }
 
         if let from = outgoing.structure, let to = incoming.structure,
            let change = tempoChange(from: outgoing.bpm, to: incoming.bpm),
@@ -155,7 +181,8 @@ public enum TransitionPlanner {
             }
             // Clashing keys: keep the overlap short, unless only one melody
             // sounds at a time anyway.
-            if let a = outgoing.key, let b = incoming.key, !a.isCompatible(with: b), !stems {
+            if let a = outgoing.key, let b = incoming.key, !a.isCompatible(with: b),
+               !stems || wanted == .filterSweep {
                 beats = shortestBlendBeats
             }
             beats = min(beats, max(longestBeats / TrackStructure.blockBeats * TrackStructure.blockBeats, shortestBlendBeats))
@@ -176,8 +203,10 @@ public enum TransitionPlanner {
             let skipped = max(to.introBeats - beats, 0)
             let incomingStart = chosenStart ?? to.time(ofBeat: Double(to.phraseOffset + skipped))
 
+            var style: MixPlan.Style = stems ? .stemSwap : .bassSwap
+            if let wanted, wanted == .filterSweep || wanted == .bassSwap { style = wanted }
             return MixPlan(
-                style: stems ? .stemSwap : .bassSwap,
+                style: style,
                 startTime: from.time(ofBeat: Double(startBeat)),
                 lengthSeconds: Double(beats) * from.beatInterval,
                 lengthBeats: beats,
@@ -203,6 +232,56 @@ public enum TransitionPlanner {
         )
     }
 
+    /// Whether the two tracks can play beat on beat.
+    public static func canBlend(_ outgoing: MixSide, _ incoming: MixSide) -> Bool {
+        guard outgoing.structure != nil, incoming.structure != nil,
+              let change = tempoChange(from: outgoing.bpm, to: incoming.bpm)
+        else { return false }
+        return abs(change) <= largestTempoChange
+    }
+
+    /// A mix in which the new track takes over at once, on a phrase of the
+    /// old one. `nil` if the old track has no beat grid to cut on.
+    private static func cut(
+        _ style: MixPlan.Style, outgoing: MixSide, incoming: MixSide, leaveBy: TimeInterval?
+    ) -> MixPlan? {
+        guard let from = outgoing.structure else { return nil }
+        let beats = MixPlan.cutBeats
+        // The phrase the new track comes in on: where the old one starts to
+        // wind down, or its last whole phrase.
+        let latest = from.lastPhraseStart(leaving: TrackStructure.blockBeats)
+        var cutBeat = from.outroBeats > 0 ? min(from.outroStartBeat, latest) : latest
+        if let leaveBy {
+            let endBeat = Int(((leaveBy - from.firstBeat) / from.beatInterval).rounded(.down))
+            let room = endBeat - beats - from.phraseOffset
+            cutBeat = min(cutBeat, from.phraseOffset + max(room, 0) / TrackStructure.blockBeats * TrackStructure.blockBeats)
+        }
+        // The echo starts half the beats before the cut and rings as long
+        // after it; the roll ends on the cut.
+        let before = style == .echoOut ? beats / 2 : beats
+        guard cutBeat >= before else { return nil }
+        let startBeat = cutBeat - before
+
+        // The new track plays unheard until the cut, so it is already in
+        // step when it is let in. It lands on its first full-energy part.
+        let matches = canBlend(outgoing, incoming)
+        let speed = matches ? 1 + (tempoChange(from: outgoing.bpm, to: incoming.bpm) ?? 0) : 1
+        let lead = Double(before) * from.beatInterval * speed
+        var entry = incoming.cuePoint.flatMap { $0 > 0 ? $0 : nil }
+        if entry == nil, let to = incoming.structure {
+            let skipped = to.introBeats > 0 ? to.introBeats : TrackStructure.blockBeats
+            entry = to.time(ofBeat: Double(to.phraseOffset + skipped))
+        }
+        return MixPlan(
+            style: style,
+            startTime: from.time(ofBeat: Double(startBeat)),
+            lengthSeconds: Double(beats) * from.beatInterval,
+            lengthBeats: beats,
+            incomingStart: max((entry ?? lead) - lead, 0),
+            matchesTempo: matches
+        )
+    }
+
     /// The position of every control at `progress` (0…1) through a mix.
     public static func controls(style: MixPlan.Style, progress: Double, taste: MixTaste? = nil) -> MixControls {
         let p = min(max(progress, 0), 1)
@@ -210,6 +289,50 @@ public enum TransitionPlanner {
         case .filterFade:
             var controls = MixControls(crossfade: p)
             controls.outgoingFilter = Float(0.75 * p)
+            return controls
+
+        case .echoOut:
+            // The cut is half way: before it only the old track is heard,
+            // with more and more echo on its last beats.
+            guard p >= 0.5 else {
+                var controls = MixControls(crossfade: 0)
+                if p >= 0.25 { controls.outgoingEcho = Float(0.4 + 0.3 * (p - 0.25) / 0.25) }
+                return controls
+            }
+            // After it the old track is silenced before its echo, so only
+            // the echoes are left, fading under the new track.
+            var controls = MixControls(crossfade: 0.75 + 0.25 * (p - 0.5) / 0.5)
+            controls.outgoingEcho = 0.7
+            controls.outgoingLow = -1
+            controls.outgoingMid = -1
+            controls.outgoingHigh = -1
+            return controls
+
+        case .rollDrop:
+            // Only the old track is heard until the very end.
+            var controls = MixControls(crossfade: p >= 0.999 ? 1 : 0)
+            controls.outgoingFilter = Float(p < 0.5 ? 0.3 * p / 0.5 : 0.3 + 0.55 * (p - 0.5) / 0.5)
+            if p >= 0.999 {
+                controls.outgoingRoll = nil
+            } else if p >= 0.875 {
+                controls.outgoingRoll = 0.125
+            } else if p >= 0.75 {
+                controls.outgoingRoll = 0.25
+            } else if p >= 0.5 {
+                controls.outgoingRoll = 0.5
+            }
+            return controls
+
+        case .filterSweep:
+            let crossfade = p < 0.35 ? 0.5 * p / 0.35 : (p < 0.65 ? 0.5 : 0.5 + 0.5 * (p - 0.65) / 0.35)
+            let swap = Float(min(max((p - 0.5) / 0.03, 0), 1))
+            var controls = MixControls(crossfade: crossfade)
+            controls.incomingLow = swap - 1
+            controls.outgoingLow = -swap
+            // The new track opens up during the first half; the old one
+            // thins out during the second.
+            controls.incomingFilter = Float(-0.6 * (1 - min(p / 0.5, 1)))
+            controls.outgoingFilter = Float(0.8 * min(max((p - 0.5) / 0.5, 0), 1))
             return controls
 
         case .bassSwap, .stemSwap:

@@ -373,12 +373,32 @@
           "title": "Las opciones del menú Automix",
           "steps": [
             "«Mezclar como un DJ»: mezcla en la frase, con la duración y la técnica que mejor va a cada par de canciones.",
+            "«Variar las técnicas de mezcla»: elige entre varias técnicas y no repite siempre la misma (mira «El repertorio de técnicas»).",
             "«Ordenar por tempo, tonalidad y energía»: reordena la lista para que la noche tenga sentido.",
             "«Pasar a la siguiente»: salta a la próxima canción.",
             "«Detener automix»: vuelves a mandar tú."
           ],
           "tips": [
             "Con stems en las dos canciones, «Mezclar como un DJ» hace la mezcla por capas: las baterías suenan juntas, el bajo cambia de golpe a mitad de la mezcla, una voz se calla antes de que entre la otra y el resto de la música se cruza poco a poco."
+          ]
+        },
+        {
+          "title": "El repertorio de técnicas",
+          "intro": "Con «Variar las técnicas de mezcla», Automix elige en cada cambio la técnica que mejor va a las dos canciones y procura no repetir la que acaba de usar.",
+          "steps": [
+            "Cambio de graves: las dos canciones suenan juntas al compás y a mitad de la mezcla el bajo pasa de una a otra.",
+            "Mezcla por capas (con stems en las dos): baterías juntas; bajo, voz y resto de la música cambian de mano uno tras otro.",
+            "Barrido de filtro: la canción nueva entra apagada y se va abriendo; la vieja se va afinando hasta desaparecer.",
+            "Redoble y entrada: los últimos tiempos de la canción vieja se repiten cada vez más rápido mientras sube un filtro, y la nueva entra de golpe en su primera parte fuerte.",
+            "Eco y corte: la canción vieja se lanza a un eco y se corta en la frase; la nueva entra entera y los ecos se apagan por encima.",
+            "Fundido con filtro: para canciones que no se pueden poner al compás y sin rejilla de tiempos."
+          ],
+          "tips": [
+            "Si las tonalidades chocan o los tempos están demasiado lejos, elige un corte (redoble o eco) en vez de dejar sonar las dos canciones juntas.",
+            "El redoble se usa más cuando la canción nueva es más intensa que la que suena.",
+            "En el redoble suena la subida del pad 8 del sampler, si no lo has cambiado por un sonido tuyo.",
+            "Con «Mezclar como yo» activo manda tu estilo y el repertorio no se usa.",
+            "Durante una mezcla con eco o redoble, Automix usa el efecto y el loop del deck que sale y los devuelve como estaban al terminar."
           ]
         },
         {

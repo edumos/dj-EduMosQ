@@ -73,6 +73,9 @@ struct CopilotMessage: Equatable {
         case .stemSwap: String(localized: "cambio de melodías, \(plan.lengthBeats) tiempos")
         case .bassSwap: String(localized: "cambio de graves, \(plan.lengthBeats) tiempos")
         case .filterFade: String(localized: "fundido con filtro, \(Int(plan.lengthSeconds.rounded())) s")
+        case .filterSweep: String(localized: "barrido de filtro, \(plan.lengthBeats) tiempos")
+        case .echoOut: String(localized: "eco y corte en la frase")
+        case .rollDrop: String(localized: "redoble y entrada en la parte fuerte")
         }
     }
 }

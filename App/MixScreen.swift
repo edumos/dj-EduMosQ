@@ -256,6 +256,8 @@ struct MixScreen: View {
             Button("Plan de la noche…", systemImage: "calendar.badge.clock") { showsNightPlan = true }
             Section("Modo DJ") {
                 Toggle("Mezclar como un DJ", isOn: $automix.mixesLikeDJ)
+                Toggle("Variar las técnicas de mezcla", isOn: $automix.usesRepertoire)
+                    .disabled(!automix.mixesLikeDJ || (automix.mixesLikeMe && sessions.taste != nil))
                 Toggle("Ordenar por tempo, tonalidad y energía", isOn: $automix.plansOrder)
             }
             Section {

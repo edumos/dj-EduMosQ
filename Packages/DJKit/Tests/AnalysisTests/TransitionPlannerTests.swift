@@ -103,6 +103,125 @@ final class TransitionPlannerTests: XCTestCase {
         XCTAssertEqual(fade.startTime, 52, accuracy: 1e-9)
     }
 
+    // MARK: - Repertoire
+
+    func testASweepIsABlendWithAnotherColour() {
+        let plan = TransitionPlanner.plan(outgoing: side(), incoming: side(), style: .filterSweep)
+        XCTAssertEqual(plan.style, .filterSweep)
+        XCTAssertEqual(plan.lengthBeats, 32)
+        XCTAssertEqual(plan.startTime, 96, accuracy: 1e-9)
+
+        let start = TransitionPlanner.controls(style: .filterSweep, progress: 0)
+        XCTAssertEqual(start.crossfade, 0)
+        XCTAssertEqual(start.incomingLow, -1)
+        XCTAssertEqual(start.incomingFilter, -0.6, accuracy: 1e-6)
+        XCTAssertEqual(start.outgoingFilter, 0)
+        let end = TransitionPlanner.controls(style: .filterSweep, progress: 1)
+        XCTAssertEqual(end.crossfade, 1, accuracy: 1e-9)
+        XCTAssertEqual(end.incomingLow, 0)
+        XCTAssertEqual(end.incomingFilter, 0)
+        XCTAssertEqual(end.outgoingLow, -1)
+        XCTAssertEqual(end.outgoingFilter, 0.8, accuracy: 1e-6)
+
+        // Tracks that cannot be matched get a fade whatever was asked for.
+        XCTAssertEqual(
+            TransitionPlanner.plan(outgoing: side(), incoming: side(bpm: 140), style: .filterSweep).style, .filterFade
+        )
+    }
+
+    func testARollEndsOnThePhraseWhereTheNewTrackLands() {
+        let plan = TransitionPlanner.plan(outgoing: side(), incoming: side(), style: .rollDrop)
+        XCTAssertEqual(plan.style, .rollDrop)
+        XCTAssertEqual(plan.lengthBeats, 8)
+        // Eight beats up to where the outro starts.
+        XCTAssertEqual(plan.startTime, 92, accuracy: 1e-9)
+        XCTAssertEqual(plan.lengthSeconds, 4, accuracy: 1e-9)
+        // The new track plays unheard for those beats and reaches the end of
+        // its intro, 32 beats in, on the cut.
+        XCTAssertEqual(plan.incomingStart, 12, accuracy: 1e-9)
+        XCTAssertTrue(plan.matchesTempo)
+
+        // It works without matching tempos too.
+        let apart = TransitionPlanner.plan(outgoing: side(), incoming: side(bpm: 140), style: .rollDrop)
+        XCTAssertEqual(apart.style, .rollDrop)
+        XCTAssertFalse(apart.matchesTempo)
+        XCTAssertEqual(apart.incomingStart, 12, accuracy: 1e-9)
+
+        // A start point chosen by the user is where the new track lands.
+        let cued = TransitionPlanner.plan(outgoing: side(), incoming: side(cue: 30), style: .rollDrop)
+        XCTAssertEqual(cued.incomingStart, 26, accuracy: 1e-9)
+
+        // Under a time limit the cut comes early, still on a phrase.
+        let early = TransitionPlanner.plan(outgoing: side(), incoming: side(), leaveBy: 60, style: .rollDrop)
+        XCTAssertEqual(early.startTime, 52, accuracy: 1e-9)
+
+        // No grid to cut on: a fade.
+        let unknown = MixSide(duration: 100, bpm: nil, key: nil, structure: nil)
+        XCTAssertEqual(TransitionPlanner.plan(outgoing: unknown, incoming: side(), style: .rollDrop).style, .filterFade)
+
+        let building = TransitionPlanner.controls(style: .rollDrop, progress: 0.6)
+        XCTAssertEqual(building.crossfade, 0)
+        XCTAssertEqual(building.outgoingRoll, 0.5)
+        XCTAssertGreaterThan(building.outgoingFilter, 0.3)
+        XCTAssertNil(TransitionPlanner.controls(style: .rollDrop, progress: 0.2).outgoingRoll)
+        XCTAssertEqual(TransitionPlanner.controls(style: .rollDrop, progress: 0.9).outgoingRoll, 0.125)
+        let landed = TransitionPlanner.controls(style: .rollDrop, progress: 1)
+        XCTAssertEqual(landed.crossfade, 1)
+        XCTAssertNil(landed.outgoingRoll)
+    }
+
+    func testAnEchoOutCutsHalfWay() {
+        let plan = TransitionPlanner.plan(outgoing: side(), incoming: side(), style: .echoOut)
+        XCTAssertEqual(plan.style, .echoOut)
+        XCTAssertEqual(plan.lengthBeats, 8)
+        // Four beats before the phrase, four of echoes after it.
+        XCTAssertEqual(plan.startTime, 94, accuracy: 1e-9)
+        XCTAssertEqual(plan.incomingStart, 14, accuracy: 1e-9)
+
+        let before = TransitionPlanner.controls(style: .echoOut, progress: 0.1)
+        XCTAssertEqual(before.crossfade, 0)
+        XCTAssertNil(before.outgoingEcho)
+        XCTAssertNotNil(TransitionPlanner.controls(style: .echoOut, progress: 0.4).outgoingEcho)
+        let after = TransitionPlanner.controls(style: .echoOut, progress: 0.5)
+        XCTAssertEqual(after.crossfade, 0.75, accuracy: 1e-9)
+        XCTAssertEqual(after.outgoingLow, -1)
+        XCTAssertEqual(after.outgoingMid, -1)
+        XCTAssertEqual(after.outgoingHigh, -1)
+        XCTAssertEqual(after.outgoingEcho, 0.7)
+        XCTAssertEqual(TransitionPlanner.controls(style: .echoOut, progress: 1).crossfade, 1, accuracy: 1e-9)
+    }
+
+    func testTheDirectorSuitsTheTechniqueToTheTracks() {
+        let c = MusicalKey(tonic: 0, isMinor: false)
+        let fSharp = MusicalKey(tonic: 6, isMinor: false)
+        // Nothing against a blend: a blend.
+        XCTAssertEqual(MixDirector.choose(outgoing: side(), incoming: side()), .bassSwap)
+        XCTAssertEqual(MixDirector.choose(outgoing: side(stems: true), incoming: side(stems: true)), .stemSwap)
+        // Keys that fight: the tracks do not overlap.
+        XCTAssertEqual(MixDirector.choose(outgoing: side(key: c), incoming: side(key: fSharp)), .rollDrop)
+        // Tempos too far apart: a cut rather than a fade.
+        XCTAssertEqual(MixDirector.choose(outgoing: side(), incoming: side(bpm: 140)), .rollDrop)
+        // Nothing to cut on.
+        let unknown = MixSide(duration: 100, bpm: nil, key: nil, structure: nil)
+        XCTAssertEqual(MixDirector.choose(outgoing: unknown, incoming: side()), .filterFade)
+    }
+
+    func testTheDirectorDoesNotRepeatItself() {
+        var recent: [MixPlan.Style] = []
+        for _ in 0..<12 {
+            let next = MixDirector.choose(outgoing: side(), incoming: side(), recent: recent)
+            XCTAssertNotEqual(next, recent.last)
+            XCTAssertNotEqual(next, .filterFade)
+            recent.append(next)
+        }
+        XCTAssertEqual(Array(recent.prefix(2)), [.bassSwap, .filterSweep])
+        XCTAssertTrue(recent.contains(.rollDrop))
+        XCTAssertGreaterThanOrEqual(Set(recent).count, 3)
+
+        // The classic plan is still what comes out when no technique is asked for.
+        XCTAssertEqual(TransitionPlanner.plan(outgoing: side(), incoming: side()).style, .bassSwap)
+    }
+
     func testClashingKeysGetAShortBlendUnlessStemsKeepMelodiesApart() {
         let c = MusicalKey(tonic: 0, isMinor: false)
         let fSharp = MusicalKey(tonic: 6, isMinor: false)
