@@ -266,7 +266,10 @@
             "Go back to the library, touch and hold a song and choose “Add to playlist”.",
             "To see the playlist, tap the title at the top again and choose it."
           ],
-          "example": "Create “Ana's birthday” with 30 songs the day before: at the party you will only have to open it."
+          "example": "Create “Ana's birthday” with 30 songs the day before: at the party you will only have to open it.",
+          "tips": [
+            "To see which playlist each song is in, look at the whole library: on the iPad there is a column with the names of its playlists; on the iPhone they appear under the artist. If it is in several, all of them are shown."
+          ]
         },
         {
           "title": "Filters: tempo, key, genre and tags at once",

@@ -266,7 +266,10 @@
             "Vuelve a la biblioteca, mantén pulsada una canción y elige «Añadir a playlist».",
             "Para ver la playlist, toca otra vez el título de arriba y elígela."
           ],
-          "example": "Crea «Cumple de Ana» con 30 canciones la víspera: en la fiesta solo tendrás que abrirla."
+          "example": "Crea «Cumple de Ana» con 30 canciones la víspera: en la fiesta solo tendrás que abrirla.",
+          "tips": [
+            "Para saber en qué playlist está cada canción, mira la biblioteca completa: en el iPad hay una columna con el nombre de sus playlists; en el iPhone sale debajo del artista. Si está en varias, salen todas."
+          ]
         },
         {
           "title": "Filtros: tempo, tonalidad, género y etiquetas a la vez",

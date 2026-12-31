@@ -11,6 +11,7 @@ struct LibraryView: View {
     @Environment(MixerEngine.self) private var mixer
     @Environment(AutomixController.self) private var automix
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     /// The deck that asked for a track.
     let target: Deck
@@ -42,6 +43,7 @@ struct LibraryView: View {
     var body: some View {
         // Searched once for everything on the screen that shows the result.
         let entries = self.entries
+        let playlists = playlistNames
         NavigationStack {
             HUDList {
                 if let error = model.lastError {
@@ -52,7 +54,7 @@ struct LibraryView: View {
                         .font(.footnote)
                         .foregroundStyle(Neon.cyan)
                 }
-                rows(entries)
+                rows(entries, playlists: playlists)
             }
             .listStyle(.plain)
             .overlay { emptyMessage(entries) }
@@ -135,6 +137,17 @@ struct LibraryView: View {
         /// Only for suggestions: the tempo change needed to match the deck.
         var tempoChange: Double?
         var id: UUID { track.id }
+    }
+
+    /// The playlists each track is in, by name, for the column that says so.
+    /// Empty while a playlist is open: every row would say the same.
+    private var playlistNames: [UUID: String] {
+        if case .playlist = source { return [:] }
+        var names: [UUID: [String]] = [:]
+        for playlist in model.library.playlists {
+            for id in Set(playlist.trackIDs) { names[id, default: []].append(playlist.name) }
+        }
+        return names.mapValues { $0.joined(separator: ", ") }
     }
 
     private var entries: [Entry] {
@@ -310,15 +323,15 @@ struct LibraryView: View {
     }
 
     @ViewBuilder
-    private func rows(_ entries: [Entry]) -> some View {
+    private func rows(_ entries: [Entry], playlists: [UUID: String]) -> some View {
         if case .playlist(let id) = source, query.isEmpty {
             ForEach(entries) { entry in
-                row(entry.track, tempoChange: nil)
+                row(entry.track, tempoChange: nil, playlists: nil)
             }
             .onMove { model.moveTracks(inPlaylist: id, fromOffsets: $0, toOffset: $1) }
         } else {
             ForEach(entries) { entry in
-                row(entry.track, tempoChange: entry.tempoChange)
+                row(entry.track, tempoChange: entry.tempoChange, playlists: playlists[entry.id])
             }
         }
     }
@@ -353,8 +366,11 @@ struct LibraryView: View {
         }
     }
 
-    private func row(_ track: Track, tempoChange: Double?) -> some View {
-        HStack(spacing: 12) {
+    /// `playlists` names the playlists the track is in. On a wide screen
+    /// they get a column of their own; on a phone they go under the title.
+    private func row(_ track: Track, tempoChange: Double?, playlists: String?) -> some View {
+        let isWide = sizeClass == .regular
+        return HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(track.title).font(.body.weight(.medium)).lineLimit(1)
@@ -369,8 +385,29 @@ struct LibraryView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
+                if !isWide, let playlists {
+                    Label(playlists, systemImage: "music.note.list")
+                        .font(.caption)
+                        .foregroundStyle(Neon.violet)
+                        .lineLimit(1)
+                }
             }
             Spacer(minLength: 8)
+
+            if isWide {
+                Group {
+                    if let playlists {
+                        Label(playlists, systemImage: "music.note.list")
+                            .accessibilityLabel("En las playlists: \(playlists)")
+                    } else {
+                        Text(verbatim: "")
+                    }
+                }
+                .font(.footnote)
+                .foregroundStyle(Neon.violet)
+                .lineLimit(1)
+                .frame(width: 170, alignment: .leading)
+            }
 
             if let tempoChange {
                 Text(String(format: "%+.1f %%", tempoChange * 100))
