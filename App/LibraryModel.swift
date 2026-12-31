@@ -73,7 +73,8 @@ final class LibraryModel {
     }
 
     /// Copies audio files and music videos into the app and adds them to the library.
-    func importFiles(_ urls: [URL]) {
+    /// With `playlist`, they are put in that playlist as well.
+    func importFiles(_ urls: [URL], into playlist: UUID? = nil) {
         var failures = 0
         var added: [Track] = []
         for url in urls {
@@ -86,7 +87,12 @@ final class LibraryModel {
         }
         lastError = failures > 0 ? String(localized: "No se pudieron importar \(failures) archivo(s).") : nil
         guard !added.isEmpty else { return }
-        mutate { library in added.forEach { library.add($0) } }
+        mutate { library in
+            for track in added {
+                library.add(track)
+                if let playlist { library.addTrack(track.id, toPlaylist: playlist) }
+            }
+        }
         startAnalysis()
         readGenres()
     }
@@ -119,7 +125,19 @@ final class LibraryModel {
             let listed = Set(self.library.tracks.map(\.fileName))
             let fresh = names.filter { !listed.contains($0) }
             if !fresh.isEmpty {
-                self.mutate { library in fresh.forEach { library.add(Self.newTrack(fileName: $0)) } }
+                // Music of a folder linked from a playlist goes into it too.
+                let homes = self.folders.compactMap { folder in
+                    folder.playlist.map { (prefix: folder.name + "/", playlist: $0) }
+                }
+                self.mutate { library in
+                    for name in fresh {
+                        let track = Self.newTrack(fileName: name)
+                        library.add(track)
+                        for home in homes where name.hasPrefix(home.prefix) {
+                            library.addTrack(track.id, toPlaylist: home.playlist)
+                        }
+                    }
+                }
                 self.startAnalysis()
                 self.readGenres()
             }
@@ -134,8 +152,8 @@ final class LibraryModel {
 
     /// Starts keeping an eye on a folder picked in Files (iCloud Drive, a
     /// pendrive…): its music is copied into the app, now and whenever more
-    /// appears in it.
-    func link(_ url: URL) {
+    /// appears in it. With `playlist`, that music goes into the playlist too.
+    func link(_ url: URL, into playlist: UUID? = nil) {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         guard let bookmark = try? url.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil)
@@ -144,7 +162,7 @@ final class LibraryModel {
             return
         }
         let name = store.folderName(for: url.lastPathComponent, among: folders)
-        folders.append(LinkedFolder(name: name, bookmark: bookmark))
+        folders.append(LinkedFolder(name: name, bookmark: bookmark, playlist: playlist))
         saveFolders()
         checkFolders()
     }
@@ -258,8 +276,11 @@ final class LibraryModel {
         mutate { $0.removeTrack(track.id) }
     }
 
-    func createPlaylist(name: String) {
-        mutate { $0.createPlaylist(name: name) }
+    @discardableResult
+    func createPlaylist(name: String) -> UUID {
+        var id = UUID()
+        mutate { id = $0.createPlaylist(name: name).id }
+        return id
     }
 
     func deletePlaylist(_ id: UUID) {
@@ -268,6 +289,23 @@ final class LibraryModel {
 
     func add(_ track: Track, toPlaylist id: UUID) {
         mutate { $0.addTrack(track.id, toPlaylist: id) }
+    }
+
+    /// Several at once, in the order given. With `source`, they leave that
+    /// playlist: a move instead of a copy.
+    func add(_ ids: [UUID], toPlaylist id: UUID, movingFrom source: UUID? = nil) {
+        guard !ids.isEmpty else { return }
+        mutate { library in
+            for track in ids {
+                library.addTrack(track, toPlaylist: id)
+                if let source, source != id { library.removeTrack(track, fromPlaylist: source) }
+            }
+        }
+    }
+
+    func remove(_ ids: [UUID], fromPlaylist id: UUID) {
+        guard !ids.isEmpty else { return }
+        mutate { library in ids.forEach { library.removeTrack($0, fromPlaylist: id) } }
     }
 
     func remove(_ track: Track, fromPlaylist id: UUID) {

@@ -12,12 +12,17 @@ public struct LinkedFolder: Codable, Identifiable, Equatable, Sendable {
     /// Files already brought, as paths inside the folder. A song brought
     /// once is not brought again, even if it is deleted from the library.
     public var seen: Set<String>
+    /// The playlist its music is also put in, if it was linked from one.
+    public var playlist: UUID?
 
-    public init(id: UUID = UUID(), name: String, bookmark: Data, seen: Set<String> = []) {
+    public init(
+        id: UUID = UUID(), name: String, bookmark: Data, seen: Set<String> = [], playlist: UUID? = nil
+    ) {
         self.id = id
         self.name = name
         self.bookmark = bookmark
         self.seen = seen
+        self.playlist = playlist
     }
 }
 

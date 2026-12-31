@@ -181,6 +181,16 @@
         }
       }
     },
+    "%lld marcadas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld marked"
+          }
+        }
+      }
+    },
     "%lld pistas": {
       "localizations": {
         "en": {
@@ -2117,6 +2127,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Let only one deck be heard to begin."
+          }
+        }
+      }
+    },
+    "Dejar de seleccionar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop selecting"
           }
         }
       }
@@ -4651,6 +4671,16 @@
         }
       }
     },
+    "Marca o desmarca la pista": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marks or unmarks the track"
+          }
+        }
+      }
+    },
     "Mashup": {
       "localizations": {
         "en": {
@@ -5001,6 +5031,16 @@
         }
       }
     },
+    "Mover": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move"
+          }
+        }
+      }
+    },
     "Mueve el control de un extremo al otro.": {
       "localizations": {
         "en": {
@@ -5147,6 +5187,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nothing leaves you in silence"
+          }
+        }
+      }
+    },
+    "Ninguna": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
           }
         }
       }
@@ -7231,6 +7281,16 @@
         }
       }
     },
+    "Seleccionar varias": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select several"
+          }
+        }
+      }
+    },
     "Separando batería, bajo y voz… La pista ya se puede tocar.": {
       "localizations": {
         "en": {
@@ -7917,6 +7977,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Play it with Automix"
+          }
+        }
+      }
+    },
+    "Todas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All"
           }
         }
       }

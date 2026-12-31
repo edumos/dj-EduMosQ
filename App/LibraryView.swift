@@ -39,6 +39,11 @@ struct LibraryView: View {
     @State private var isNamingSmartList = false
     @State private var smartListName = ""
     @State private var trackToLabel: Track?
+    /// Picking several tracks, to put them in a playlist together.
+    @State private var isSelecting = false
+    @State private var selected: Set<UUID> = []
+    /// Whether the playlist being named is for the tracks picked.
+    @State private var playlistTakesSelection = false
 
     var body: some View {
         // Searched once for everything on the screen that shows the result.
@@ -59,6 +64,9 @@ struct LibraryView: View {
             .listStyle(.plain)
             .overlay { emptyMessage(entries) }
             .safeAreaInset(edge: .top, spacing: 0) { filterBar(count: entries.count) }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if isSelecting { selectionBar(entries) }
+            }
             .searchable(text: $query, prompt: String(localized: "Título, artista, género, #etiqueta, 120-128…"))
             .navigationTitle(title)
             .manualHelp("biblioteca")
@@ -69,19 +77,32 @@ struct LibraryView: View {
                 allowsMultipleSelection: !linksFolder
             ) { result in
                 guard case .success(let urls) = result else { return }
+                // With a playlist open, what comes in is for that playlist.
+                var playlist: UUID?
+                if case .playlist(let id) = source { playlist = id }
                 if linksFolder {
-                    if let folder = urls.first { model.link(folder) }
+                    if let folder = urls.first { model.link(folder, into: playlist) }
                 } else {
-                    model.importFiles(urls)
+                    model.importFiles(urls, into: playlist)
                 }
             }
             .alert("Nueva playlist", isPresented: $isNamingPlaylist) {
                 TextField("Nombre", text: $playlistName)
                 Button("Crear") {
-                    model.createPlaylist(name: playlistName)
+                    // Opened at once: what is imported next goes into it.
+                    let id = model.createPlaylist(name: playlistName)
+                    if playlistTakesSelection {
+                        model.add(picked, toPlaylist: id)
+                        endSelection()
+                    }
+                    source = .playlist(id)
                     playlistName = ""
+                    playlistTakesSelection = false
                 }
-                Button("Cancelar", role: .cancel) { playlistName = "" }
+                Button("Cancelar", role: .cancel) {
+                    playlistName = ""
+                    playlistTakesSelection = false
+                }
             }
             .alert("Nueva lista inteligente", isPresented: $isNamingSmartList) {
                 TextField("Nombre", text: $smartListName)
@@ -371,6 +392,11 @@ struct LibraryView: View {
     private func row(_ track: Track, tempoChange: Double?, playlists: String?) -> some View {
         let isWide = sizeClass == .regular
         return HStack(spacing: 12) {
+            if isSelecting {
+                Image(systemName: selected.contains(track.id) ? "checkmark.circle.fill" : "circle")
+                    .font(.title3)
+                    .foregroundStyle(selected.contains(track.id) ? Neon.cyan : Color.secondary)
+            }
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(track.title).font(.body.weight(.medium)).lineLimit(1)
@@ -430,11 +456,89 @@ struct LibraryView: View {
         }
         .font(.system(.footnote, design: .monospaced))
         .contentShape(Rectangle())
-        .onTapGesture { load(track, into: target) }
+        .onTapGesture {
+            if isSelecting {
+                if selected.contains(track.id) { selected.remove(track.id) } else { selected.insert(track.id) }
+            } else {
+                load(track, into: target)
+            }
+        }
         .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityHint("Carga la pista en el deck \(target.name)")
+        .accessibilityAddTraits(isSelecting && selected.contains(track.id) ? [.isButton, .isSelected] : .isButton)
+        .accessibilityHint(isSelecting ? Text("Marca o desmarca la pista") : Text("Carga la pista en el deck \(target.name)"))
         .contextMenu { menu(for: track) }
+    }
+
+    // MARK: - Picking several
+
+    /// The tracks picked, in the order of the list on the screen.
+    @State private var picked: [UUID] = []
+
+    private func endSelection() {
+        isSelecting = false
+        selected = []
+        picked = []
+    }
+
+    /// The bar at the bottom while picking: how many, and where to put them.
+    private func selectionBar(_ entries: [Entry]) -> some View {
+        let ids = entries.map(\.id).filter { selected.contains($0) }
+        let open: UUID? = {
+            if case .playlist(let id) = source { return id }
+            return nil
+        }()
+        return HStack(spacing: 10) {
+            Text("\(ids.count) marcadas")
+                .font(.system(.footnote, design: .monospaced))
+                .foregroundStyle(.secondary)
+            Spacer(minLength: 4)
+            Button(ids.count == entries.count ? String(localized: "Ninguna") : String(localized: "Todas")) {
+                selected = ids.count == entries.count ? [] : Set(entries.map(\.id))
+            }
+            .tint(Neon.ice)
+            Menu {
+                ForEach(model.library.playlists.filter { $0.id != open }) { playlist in
+                    Button(playlist.name) {
+                        model.add(ids, toPlaylist: playlist.id)
+                        endSelection()
+                    }
+                }
+                Button("Nueva playlist…", systemImage: "plus") {
+                    picked = ids
+                    playlistTakesSelection = true
+                    isNamingPlaylist = true
+                }
+            } label: {
+                Label("Añadir a playlist", systemImage: "text.badge.plus")
+            }
+            .tint(Neon.violet)
+            .disabled(ids.isEmpty)
+            if let open {
+                Menu {
+                    ForEach(model.library.playlists.filter { $0.id != open }) { playlist in
+                        Button(playlist.name) {
+                            model.add(ids, toPlaylist: playlist.id, movingFrom: open)
+                            endSelection()
+                        }
+                    }
+                    Button("Quitar de esta playlist", systemImage: "minus.circle", role: .destructive) {
+                        model.remove(ids, fromPlaylist: open)
+                        endSelection()
+                    }
+                } label: {
+                    Label("Mover", systemImage: "arrow.right.circle")
+                }
+                .tint(Neon.amber)
+                .disabled(ids.isEmpty)
+            }
+            Button("Listo") { endSelection() }
+                .tint(Neon.cyan)
+        }
+        .buttonStyle(.neon)
+        .font(.system(size: 13, weight: .semibold))
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(Neon.background.opacity(0.95))
     }
 
     /// Artist, genre and tags on one line.
@@ -506,6 +610,13 @@ struct LibraryView: View {
             }
         }
         ToolbarItemGroup(placement: .primaryAction) {
+            Button(
+                isSelecting ? String(localized: "Dejar de seleccionar") : String(localized: "Seleccionar varias"),
+                systemImage: "checkmark.circle"
+            ) {
+                if isSelecting { endSelection() } else { isSelecting = true }
+            }
+            .disabled(entries.isEmpty && !isSelecting)
             if case .playlist(let id) = source {
                 EditButton()
                 Button("Eliminar playlist", systemImage: "trash", role: .destructive) {
