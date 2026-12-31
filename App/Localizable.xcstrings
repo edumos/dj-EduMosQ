@@ -371,6 +371,16 @@
         }
       }
     },
+    "Abre el engranaje, toca el botón de «Elegir la salida» y elige la tele.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the gear button, tap the “Choose the output” button and choose the TV."
+          }
+        }
+      }
+    },
     "Abre los detalles de la transición": {
       "localizations": {
         "en": {
@@ -527,6 +537,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "High"
+          }
+        }
+      }
+    },
+    "Altavoces o controladora": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speakers or controller"
           }
         }
       }
@@ -2691,6 +2711,16 @@
         }
       }
     },
+    "El sonido no va a la tele": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sound is not going to the TV"
+          }
+        }
+      }
+    },
     "El sonido sale por": {
       "localizations": {
         "en": {
@@ -2737,6 +2767,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "The sound is going to the TV"
+          }
+        }
+      }
+    },
+    "El sonido todavía no va a la tele. Toca el botón de «Elegir la salida», aquí arriba, y elige la tele.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sound is not going to the TV yet. Tap the “Choose the output” button, just above, and choose the TV."
           }
         }
       }
@@ -4121,6 +4161,36 @@
         }
       }
     },
+    "La música suena en la tele por AirPlay, con cerca de dos segundos de retraso y sin preescucha.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The music plays on the TV over AirPlay, about two seconds late and with no pre-listening."
+          }
+        }
+      }
+    },
+    "La música suena en la tele y la controladora solo manda. Por AirPlay el sonido llega con cerca de dos segundos de retraso, y no hay preescucha en auriculares.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The music plays on the TV and the controller only controls. Over AirPlay the sound arrives about two seconds late, and there is no headphone pre-listening."
+          }
+        }
+      }
+    },
+    "La música suena por": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The music plays through"
+          }
+        }
+      }
+    },
     "La pantalla no se apaga sola": {
       "localizations": {
         "en": {
@@ -4227,6 +4297,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "The session does not match the decks of this version."
+          }
+        }
+      }
+    },
+    "La tele (AirPlay)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The TV (AirPlay)"
           }
         }
       }
@@ -5397,16 +5477,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "There are no tracks in the library to go on with."
-          }
-        }
-      }
-    },
-    "No mandar el sonido a la tele por AirPlay": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Do not send the sound to the TV over AirPlay"
           }
         }
       }

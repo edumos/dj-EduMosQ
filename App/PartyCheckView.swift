@@ -154,7 +154,20 @@ struct PartyCheckView: View {
         }
 
         let output = mixer.outputName ?? "—"
-        if mixer.isOnAirPlay {
+        if !mixer.keepsSoundLocal {
+            // The music was asked to play in the television.
+            if mixer.isOnAirPlay {
+                items.append(Item(
+                    id: "output", status: .ready, title: String(localized: "El sonido sale por: \(output)"),
+                    detail: String(localized: "La música suena en la tele por AirPlay, con cerca de dos segundos de retraso y sin preescucha.")
+                ))
+            } else {
+                items.append(Item(
+                    id: "output", status: .problem, title: String(localized: "El sonido no va a la tele"),
+                    detail: String(localized: "Abre el engranaje, toca el botón de «Elegir la salida» y elige la tele.")
+                ))
+            }
+        } else if mixer.isOnAirPlay {
             items.append(Item(
                 id: "output", status: .problem, title: String(localized: "El sonido se va a la tele"),
                 detail: String(localized: "Desconecta el cable de la controladora del iPad y vuelve a conectarlo.")
