@@ -614,20 +614,6 @@
           "warning": "El iPad manda el sonido a lo último que se conecta. Si la tele se desconecta y se vuelve a conectar a media fiesta, repite estos pasos."
         },
         {
-          "title": "Que la música suene por la tele, con la controladora solo para mandar",
-          "intro": "Si no vas a conectar altavoces a la controladora, la música puede salir por la tele que muestra la pantalla por AirPlay.",
-          "steps": [
-            "Duplica la pantalla en la tele y conecta la controladora, en el orden que quieras.",
-            "Abre el engranaje y, en «La música suena por», elige «La tele (AirPlay)».",
-            "Si aparece un aviso en naranja, toca el botón de «Elegir la salida» y elige la tele.",
-            "Comprueba que «El sonido sale por» dice el nombre de la tele."
-          ],
-          "tips": [
-            "Cada vez que conectes la controladora el iPad se lleva el sonido a ella: vuelve a elegir la tele en «Elegir la salida»."
-          ],
-          "warning": "Por AirPlay el sonido llega con cerca de dos segundos de retraso: lo que toques en la controladora se oye después. Tampoco hay preescucha en auriculares. Para mezclar al momento, usa un cable HDMI o conecta altavoces a la controladora."
-        },
-        {
           "title": "Elegir qué se ve",
           "steps": [
             "Toca Pantalla en la barra de abajo.",

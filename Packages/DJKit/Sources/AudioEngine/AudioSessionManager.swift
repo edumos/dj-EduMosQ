@@ -75,8 +75,7 @@ public final class AudioSessionManager {
             blocksAirPlay = true
         }
         var forced = false
-        // Wanting the sound in the television rules the cable-only session out.
-        if forcesWiredOutput, keepsSoundLocal, !recordsInput {
+        if forcesWiredOutput, !recordsInput {
             // Not fatal if the system refuses: the usual way follows.
             forced = (try? session.setCategory(.multiRoute, mode: .default, options: [])) != nil
         }

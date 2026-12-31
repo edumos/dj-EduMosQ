@@ -614,20 +614,6 @@
           "warning": "The iPad sends the sound to whatever was connected last. If the TV disconnects and reconnects in the middle of the party, repeat these steps."
         },
         {
-          "title": "Playing the music through the TV, with the controller only for control",
-          "intro": "If you are not going to connect speakers to the controller, the music can come out of the TV that shows the screen over AirPlay.",
-          "steps": [
-            "Mirror the screen to the TV and connect the controller, in any order.",
-            "Open the gear button and, under “The music plays through”, choose “The TV (AirPlay)”.",
-            "If an orange notice appears, tap the “Choose the output” button and choose the TV.",
-            "Check that “Sound goes out through” shows the name of the TV."
-          ],
-          "tips": [
-            "Every time you connect the controller the iPad moves the sound to it: choose the TV again under “Choose the output”."
-          ],
-          "warning": "Over AirPlay the sound arrives about two seconds late: what you do on the controller is heard afterwards. There is no headphone pre-listening either. To mix with no delay, use an HDMI cable or connect speakers to the controller."
-        },
-        {
           "title": "Choosing what is shown",
           "steps": [
             "Tap Screen in the bar at the bottom.",

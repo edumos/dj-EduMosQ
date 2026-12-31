@@ -108,30 +108,18 @@ struct EngineStatusView: View {
                         .font(.caption.monospaced())
                         .foregroundStyle(.secondary)
                         .textSelection(.enabled)
-                    Picker("La música suena por", selection: Binding(
-                        get: { mixer.keepsSoundLocal },
-                        set: { mixer.setKeepsSoundLocal($0) }
-                    )) {
-                        Text("Altavoces o controladora").tag(true)
-                        Text("La tele (AirPlay)").tag(false)
-                    }
-                    if mixer.keepsSoundLocal {
-                        if mixer.isOnAirPlay {
-                            Text("El sonido se está yendo a la tele. Desconecta el cable de la controladora del iPad y vuelve a conectarlo: el sistema manda el sonido a lo último que se conecta.")
-                                .foregroundStyle(Neon.amber)
-                        }
-                        Toggle("Forzar el sonido por cable (en pruebas)", isOn: Binding(
-                            get: { mixer.forcesWiredOutput },
-                            set: { mixer.setForcesWiredOutput($0) }
-                        ))
-                    } else if mixer.isOnAirPlay {
-                        Text("La música suena en la tele y la controladora solo manda. Por AirPlay el sonido llega con cerca de dos segundos de retraso, y no hay preescucha en auriculares.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    } else {
-                        Text("El sonido todavía no va a la tele. Toca el botón de «Elegir la salida», aquí arriba, y elige la tele.")
+                    if mixer.isOnAirPlay, mixer.keepsSoundLocal {
+                        Text("El sonido se está yendo a la tele. Desconecta el cable de la controladora del iPad y vuelve a conectarlo: el sistema manda el sonido a lo último que se conecta.")
                             .foregroundStyle(Neon.amber)
                     }
+                    Toggle("No mandar el sonido a la tele por AirPlay", isOn: Binding(
+                        get: { mixer.keepsSoundLocal },
+                        set: { mixer.setKeepsSoundLocal($0) }
+                    ))
+                    Toggle("Forzar el sonido por cable (en pruebas)", isOn: Binding(
+                        get: { mixer.forcesWiredOutput },
+                        set: { mixer.setForcesWiredOutput($0) }
+                    ))
                     Toggle("Usar la salida de auriculares de la interfaz", isOn: Binding(
                         get: { mixer.usesHeadphoneOutput },
                         set: { mixer.setUsesHeadphoneOutput($0) }
