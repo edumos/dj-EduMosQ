@@ -277,7 +277,7 @@
           "title": "Putting several songs into a playlist at once",
           "intro": "There is no need to go one by one: mark all the ones you want and send them to a playlist together.",
           "steps": [
-            "In Library tap “Select several” (the circle with a tick, at the top).",
+            "In Library tap “Select several” (the circle with a tick, at the top). The list is left with only the songs that are not in any playlist yet.",
             "Tap each song you want: it is marked with a filled circle. “All” marks everything in the list.",
             "At the bottom tap “Add to playlist” and choose the playlist, or “New playlist…” to make one with them.",
             "Tap “Done” to leave without doing anything."
@@ -286,7 +286,8 @@
           "tips": [
             "Search or filter first and then mark “All”: only the ones you see in the list are marked.",
             "Inside a playlist there is also “Move”: it takes the marked songs to another playlist and out of this one, or removes them from this one without deleting them from the library.",
-            "While you are selecting, tapping a song marks it instead of loading it on the deck."
+            "While you are selecting, tapping a song marks it instead of loading it on the deck.",
+            "To put a song that is already in a playlist into another one, touch and hold it and choose “Add to playlist”, or open its playlist and select there: inside a playlist all of its songs are shown."
           ]
         },
         {

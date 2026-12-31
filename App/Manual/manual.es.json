@@ -277,7 +277,7 @@
           "title": "Poner varias canciones a la vez en una playlist",
           "intro": "No hace falta ir una por una: marca todas las que quieras y mándalas juntas a una playlist.",
           "steps": [
-            "En Biblioteca toca «Seleccionar varias» (el círculo con una marca, arriba).",
+            "En Biblioteca toca «Seleccionar varias» (el círculo con una marca, arriba). La lista se queda solo con las canciones que todavía no están en ninguna playlist.",
             "Toca cada canción que quieras: se marca con un círculo lleno. «Todas» marca todo lo que hay en la lista.",
             "Abajo toca «Añadir a playlist» y elige la playlist, o «Nueva playlist…» para crear una con ellas.",
             "Toca «Listo» para salir sin hacer nada."
@@ -286,7 +286,8 @@
           "tips": [
             "Primero busca o filtra y después marca «Todas»: solo se marcan las que ves en la lista.",
             "Dentro de una playlist aparece además «Mover»: pasa las marcadas a otra playlist y las saca de esta, o las quita de esta sin borrarlas de la biblioteca.",
-            "Mientras seleccionas, tocar una canción la marca en vez de cargarla en el deck."
+            "Mientras seleccionas, tocar una canción la marca en vez de cargarla en el deck.",
+            "Para poner en otra playlist una canción que ya está en alguna, mantenla pulsada y elige «Añadir a playlist», o abre su playlist y selecciona ahí: dentro de una playlist salen todas las suyas."
           ]
         },
         {

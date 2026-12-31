@@ -176,7 +176,12 @@ struct LibraryView: View {
         let prepared = model.searchIndex
         switch source {
         case .all:
-            return library.search(query, sort: sort, filter: filter, index: prepared).map { Entry(track: $0) }
+            let found = library.search(query, sort: sort, filter: filter, index: prepared)
+            // Picking several in the library is for filing what has no
+            // playlist yet: what already has one stays out of the way.
+            guard isSelecting else { return found.map { Entry(track: $0) } }
+            let filed = Set(library.playlists.flatMap(\.trackIDs))
+            return found.filter { !filed.contains($0.id) }.map { Entry(track: $0) }
         case .smart(let id):
             guard let list = library.smartList(id) else { return [] }
             let listed = library.search(list.filter.text, sort: sort, filter: list.filter, index: prepared)
@@ -372,6 +377,9 @@ struct LibraryView: View {
     private var emptyText: String {
         if !query.isEmpty || !filter.hasNoConditions {
             return String(localized: "Ninguna pista coincide con la búsqueda.")
+        }
+        if isSelecting, case .all = source, !model.library.tracks.isEmpty {
+            return String(localized: "Todas tus canciones están ya en alguna playlist.")
         }
         switch source {
         case .all:
