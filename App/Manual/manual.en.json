@@ -565,6 +565,21 @@
           "example": "The air horn right before a drop never fails at a birthday party."
         },
         {
+          "title": "The same equalization on every song",
+          "intro": "If you like a certain sound (for example, more bass and a little less treble), you can keep it for the whole party.",
+          "steps": [
+            "Set the bass, mids and treble (LOW, MID, HI) to your taste on the deck that is playing.",
+            "Open the gear button and, under Equalization, turn on “Same equalization on every song”.",
+            "From then on both decks carry that equalization. If you turn a knob on one deck, the other follows."
+          ],
+          "tips": [
+            "Automix still cuts bass or treble during the mix, but when it ends it comes back to your equalization and not to the centre.",
+            "The setting is remembered when you close the app.",
+            "To correct the sound of the room or of the speakers, the graphic equalizer behind the EQ button is the better tool."
+          ],
+          "warning": "With a controller, the physical knobs of the other deck do not move by themselves: the last knob you touch wins."
+        },
+        {
           "title": "Graphic equalizer and measuring the room",
           "steps": [
             "Tap EQ in the bar at the bottom.",

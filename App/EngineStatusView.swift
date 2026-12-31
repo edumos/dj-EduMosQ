@@ -206,6 +206,18 @@ struct EngineStatusView: View {
                 }
 
                 Section {
+                    Toggle("Misma ecualización en todas las canciones", isOn: Binding(
+                        get: { mixer.keepsEQProfile },
+                        set: { mixer.setKeepsEQProfile($0) }
+                    ))
+                    Text("Los graves, medios y agudos que pongas en un deck valen para los dos, y Automix vuelve a ellos después de cada mezcla en lugar de dejarlos en el centro.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                } header: {
+                    HUDHeader("Ecualización")
+                }
+
+                Section {
                     Toggle("Activar", isOn: Binding(
                         get: { mixer.testToneEnabled },
                         set: { mixer.setTestTone(enabled: $0) }

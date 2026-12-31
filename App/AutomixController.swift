@@ -299,10 +299,16 @@ final class AutomixController {
         let fromSide: Float = mix.from == 0 ? -1 : 1
         mixer.setCrossfader(fromSide - 2 * fromSide * Float(controls.crossfade))
 
-        if outgoing.eq(.low) != controls.outgoingLow { outgoing.setEQ(.low, controls.outgoingLow) }
-        if outgoing.eq(.high) != controls.outgoingHigh { outgoing.setEQ(.high, controls.outgoingHigh) }
-        if incoming.eq(.low) != controls.incomingLow { incoming.setEQ(.low, controls.incomingLow) }
-        if outgoing.eq(.mid) != controls.outgoingMid { outgoing.setEQ(.mid, controls.outgoingMid) }
+        // Measured from where the bands rest: the centre, or the
+        // equalisation kept for every song.
+        let outgoingLow = mixer.eqPosition(.low, moved: controls.outgoingLow)
+        let outgoingMid = mixer.eqPosition(.mid, moved: controls.outgoingMid)
+        let outgoingHigh = mixer.eqPosition(.high, moved: controls.outgoingHigh)
+        let incomingLow = mixer.eqPosition(.low, moved: controls.incomingLow)
+        if outgoing.eq(.low) != outgoingLow { outgoing.setEQ(.low, outgoingLow) }
+        if outgoing.eq(.high) != outgoingHigh { outgoing.setEQ(.high, outgoingHigh) }
+        if incoming.eq(.low) != incomingLow { incoming.setEQ(.low, incomingLow) }
+        if outgoing.eq(.mid) != outgoingMid { outgoing.setEQ(.mid, outgoingMid) }
         if outgoing.filterKnob != controls.outgoingFilter { outgoing.setFilterKnob(controls.outgoingFilter) }
         if incoming.filterKnob != controls.incomingFilter { incoming.setFilterKnob(controls.incomingFilter) }
 
@@ -396,9 +402,9 @@ final class AutomixController {
         }
         for index in [mix.from, mix.to] {
             let deck = mixer.decks[index]
-            deck.setEQ(.low, 0)
-            deck.setEQ(.mid, 0)
-            deck.setEQ(.high, 0)
+            deck.setEQ(.low, mixer.restingEQ(.low))
+            deck.setEQ(.mid, mixer.restingEQ(.mid))
+            deck.setEQ(.high, mixer.restingEQ(.high))
             deck.setFilterKnob(0)
             if mix.plan.style == .stemSwap || mix.plan.style == .vocalOver { deck.resetStems() }
         }

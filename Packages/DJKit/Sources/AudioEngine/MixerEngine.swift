@@ -114,6 +114,15 @@ public final class MixerEngine {
             setGraphicEQ(saved.map { Float($0) })
         }
         setGraphicEQEnabled(UserDefaults.standard.object(forKey: Self.graphicEQEnabledKey) as? Bool ?? true)
+        if let saved = UserDefaults.standard.array(forKey: Self.eqProfileKey) as? [Double], saved.count == 3 {
+            eqProfile = saved.map { Float($0) }
+        }
+        keepsEQProfile = UserDefaults.standard.bool(forKey: Self.keepsEQKey)
+        if keepsEQProfile {
+            for band in Self.eqBands {
+                for deck in decks { deck.setEQ(band, eqProfile[Int(band.rawValue)]) }
+            }
+        }
 
         configurationObserver = NotificationCenter.default.addObserver(
             forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main
@@ -222,6 +231,53 @@ public final class MixerEngine {
     public func setSplitCue(_ enabled: Bool) {
         splitCueEnabled = enabled
         dj_engine_set_split_cue(core.pointer, enabled)
+    }
+
+    /// When on, low, mid and high are one setting for every deck, and
+    /// automatic mixes come back to it instead of to the centre: every song
+    /// sounds with the same equalisation.
+    public private(set) var keepsEQProfile = false
+    /// The equalisation kept for every song: low, mid and high, as knob
+    /// positions from -1 to 1.
+    public private(set) var eqProfile: [Float] = [0, 0, 0]
+    private static let keepsEQKey = "keepsEQProfile"
+    private static let eqProfileKey = "eqProfile"
+    private static let eqBands: [Deck.EQBand] = [.low, .mid, .high]
+
+    /// Turning it on takes the equalisation of the deck that is playing.
+    public func setKeepsEQProfile(_ enabled: Bool) {
+        keepsEQProfile = enabled
+        UserDefaults.standard.set(enabled, forKey: Self.keepsEQKey)
+        guard enabled else { return }
+        let source = decks.first { $0.isPlaying } ?? decks[0]
+        let values = Self.eqBands.map { source.eq($0) }
+        for (band, value) in zip(Self.eqBands, values) { setEQ(band, value, on: source) }
+    }
+
+    /// Moves a band of a deck by hand. With the equalisation kept for every
+    /// song, the other decks follow.
+    public func setEQ(_ band: Deck.EQBand, _ value: Float, on deck: Deck) {
+        guard keepsEQProfile else {
+            deck.setEQ(band, value)
+            return
+        }
+        let knob = min(max(value, -1), 1)
+        eqProfile[Int(band.rawValue)] = knob
+        for each in decks { each.setEQ(band, knob) }
+        UserDefaults.standard.set(eqProfile.map { Double($0) }, forKey: Self.eqProfileKey)
+    }
+
+    /// Where a band rests when nothing is being mixed.
+    public func restingEQ(_ band: Deck.EQBand) -> Float {
+        keepsEQProfile ? eqProfile[Int(band.rawValue)] : 0
+    }
+
+    /// The position of a band that a mix wants moved by `amount` from its
+    /// rest: 0 leaves it there, -1 closes it whatever the rest is.
+    public func eqPosition(_ band: Deck.EQBand, moved amount: Float) -> Float {
+        let rest = restingEQ(band)
+        if amount >= 0 { return min(rest + amount, 1) }
+        return rest + amount * (1 + rest)
     }
 
     public func setGraphicEQBand(_ band: Int, decibels: Float) {

@@ -2451,6 +2451,16 @@
         }
       }
     },
+    "Ecualización": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equalization"
+          }
+        }
+      }
+    },
     "Ecualizador activo": {
       "localizations": {
         "en": {
@@ -4511,6 +4521,16 @@
         }
       }
     },
+    "Los graves, medios y agudos que pongas en un deck valen para los dos, y Automix vuelve a ellos después de cada mezcla en lugar de dejarlos en el centro.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The bass, mids and treble you set on one deck apply to both, and Automix comes back to them after every mix instead of leaving them at the centre."
+          }
+        }
+      }
+    },
     "Los invitados escanean el código que sale en la pantalla del evento. Tienen que estar en la misma wifi que el iPad. Solo ven títulos y artistas de tu biblioteca; no pueden cambiar nada de la mezcla.": {
       "localizations": {
         "en": {
@@ -4937,6 +4957,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Look at the button blinking in the bar below"
+          }
+        }
+      }
+    },
+    "Misma ecualización en todas las canciones": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Same equalization on every song"
           }
         }
       }

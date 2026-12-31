@@ -304,9 +304,9 @@ final class ControllerCoordinator {
             case .cueMix: mixer.setCueMix(Float(value))
             case .volume: deck?.setFaderPosition(Float(value))
             case .trim: deck?.setTrimKnob(centred)
-            case .eqLow: deck?.setEQ(.low, centred)
-            case .eqMid: deck?.setEQ(.mid, centred)
-            case .eqHigh: deck?.setEQ(.high, centred)
+            case .eqLow: if let deck { mixer.setEQ(.low, centred, on: deck) }
+            case .eqMid: if let deck { mixer.setEQ(.mid, centred, on: deck) }
+            case .eqHigh: if let deck { mixer.setEQ(.high, centred, on: deck) }
             case .filter: deck?.setFilterKnob(centred)
             case .tempo:
                 // After SYNC the fader has to move clearly to take the tempo back.

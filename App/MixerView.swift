@@ -71,6 +71,7 @@ struct MixerView: View {
 }
 
 private struct ChannelStrip: View {
+    @Environment(MixerEngine.self) private var mixer
     let deck: Deck
     let tint: Color
     var dense = false
@@ -143,7 +144,7 @@ private struct ChannelStrip: View {
     private func eqKnob(_ label: String, _ band: Deck.EQBand) -> some View {
         Knob(
             label: label,
-            value: Binding(get: { deck.eq(band) }, set: { deck.setEQ(band, $0) }),
+            value: Binding(get: { deck.eq(band) }, set: { mixer.setEQ(band, $0, on: deck) }),
             tint: tint
         )
     }

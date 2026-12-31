@@ -565,6 +565,21 @@
           "example": "La bocina justo antes de un subidón nunca falla en un cumpleaños."
         },
         {
+          "title": "La misma ecualización en todas las canciones",
+          "intro": "Si te gusta un sonido (por ejemplo, más graves y algo menos de agudos), puedes dejarlo fijo para toda la fiesta.",
+          "steps": [
+            "Pon los graves, medios y agudos (LOW, MID, HI) a tu gusto en el deck que está sonando.",
+            "Abre el engranaje y, en Ecualización, activa «Misma ecualización en todas las canciones».",
+            "Desde ese momento los dos decks llevan esa ecualización. Si mueves una perilla en un deck, el otro la sigue."
+          ],
+          "tips": [
+            "Automix sigue cortando graves o agudos durante la mezcla, pero al terminar vuelve a tu ecualización y no al centro.",
+            "El ajuste se recuerda al cerrar la app.",
+            "Para corregir el sonido de la sala o de los altavoces usa mejor el ecualizador gráfico del botón EQ."
+          ],
+          "warning": "Con una controladora, las perillas físicas del otro deck no se mueven solas: manda la última perilla que toques."
+        },
+        {
           "title": "Ecualizador gráfico y medir la sala",
           "steps": [
             "Toca EQ en la barra de abajo.",
